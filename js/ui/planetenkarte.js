@@ -488,30 +488,39 @@
   var BB = 1280, BH = 720, ASSET = "assets/karte/";
   // Bildmaße (Breite, Höhe) aus /workspace/sternenspiel-sprites/out/manifest.json – nur fürs Seitenverhältnis.
   var MASSE = {"metallmine":[[187,131],[278,210],[334,244],[380,296]],"siliziummine":[[112,96],[204,181],[295,248],[380,325]],"bohrstation":[[144,169],[289,240],[334,257],[380,275]],"solarfarm":[[166,123],[283,188],[280,210],[380,273]],"oelverbrennung":[[183,167],[289,248],[323,276],[380,325]],"kunststoffwerk_t1":[[206,180],[289,235],[334,261],[380,296]],"kunststoffwerk_t2":[[236,181],[289,220],[334,260],[380,304]],"kunststoffwerk_t3":[[205,167],[289,240],[334,284],[380,297]],"forschungseinrichtung":[[139,103],[231,210],[301,253],[380,319]],"werft":[[187,179],[278,230],[334,240],[380,288]],"verteidigungswerft":[[236,182],[289,218],[334,248],[380,253]],"geologiestation":[[236,168],[289,208],[334,250],[380,266]],"turm-rakete":[220,321],"turm-leer":[200,339],"pad-plus":[300,190],"pad":[300,192],"startfeld":[640,319]};
-  // Sichtbare Breite je Wuchsstufe relativ zur Pad-Breite (Stufe 1–4, 5–9, 10–14, 15+).
-  var WUCHS_BREITE = [0, 0.56, 0.72, 0.86, 1.0];
-  // Plätze nach den Konzeptbildern produktion-final-v3 / anlagen-final-v3 (Koordinaten 1280×720, Pad-Mitte, Pad-Breite w).
+  // 0.27.0 (Sandro pt87u/t88u): Anordnung, Größe und Perspektive wie die Frühphasen-Konzeptbilder
+  // produktion-final(-v3)-fruehphase.jpg / anlagen-final-v3-fruehphase.jpg (Koordinaten 1280×720 = Mittelpunkt am Boden).
+  // Steht ein Gebäude, gibt es KEIN Pad mehr – nur leere Plätze zeigen das „+“-Pad. Deko-Pads = freie Flächen ohne Funktion.
   var LAYOUT = {
     produktion: [
-      { id: "siliziummine",      cx: 380,  cy: 300, w: 240 },
-      { id: "bohrstation",       cx: 602,  cy: 262, w: 270 },
-      { id: "kunststoffwerk_t1", cx: 805,  cy: 250, w: 230 },
-      { id: "kunststoffwerk_t2", cx: 990,  cy: 272, w: 230 },
-      { id: "kunststoffwerk_t3", cx: 1112, cy: 390, w: 250 },
-      { id: "metallmine",        cx: 190,  cy: 410, w: 300 },
-      { id: "solarfarm",         cx: 600,  cy: 462, w: 270 },
-      { id: "oelverbrennung",    cx: 868,  cy: 505, w: 270 }
+      { id: "metallmine",        cx: 275,  cy: 372, typ: 1.05 },
+      { id: "siliziummine",      cx: 650,  cy: 345, typ: 0.55 },
+      { id: "solarfarm",         cx: 960,  cy: 395, typ: 0.85 },
+      { id: "bohrstation",       cx: 575,  cy: 233, typ: 0.85 },
+      { id: "kunststoffwerk_t1", cx: 848,  cy: 262, typ: 0.85 },
+      { id: "kunststoffwerk_t2", cx: 945,  cy: 205, typ: 0.85 },
+      { id: "kunststoffwerk_t3", cx: 1170, cy: 368, typ: 0.8 },
+      { id: "oelverbrennung",    cx: 882,  cy: 550, typ: 0.8 }
     ],
     anlagen: [
-      { id: "werft",                 cx: 452, cy: 318, w: 350 },
-      { id: "verteidigungswerft",    cx: 730, cy: 270, w: 280 },
-      { id: "forschungseinrichtung", cx: 172, cy: 430, w: 320 },
-      { id: "geologiestation",       cx: 640, cy: 500, w: 250 },
-      { id: "raumflughafen",         cx: 992, cy: 450, w: 540, gross: true }
+      { id: "verteidigungswerft",    cx: 650, cy: 262, typ: 0.75 },
+      { id: "werft",                 cx: 452, cy: 318, typ: 0.62 },
+      { id: "forschungseinrichtung", cx: 220, cy: 392, typ: 0.82 },
+      { id: "geologiestation",       cx: 640, cy: 458, typ: 0.66 },
+      { id: "raumflughafen",         cx: 955, cy: 420, w: 520, gross: true }
     ]
   };
-  // Starttürme relativ zur Feldmitte (Fußpunkt des Turms) – Reihe von hinten links nach vorne rechts wie im Konzept.
-  var TUERME = [[-165, -14], [-55, 21], [55, 56], [165, 91]];
+  var DEKO = {
+    produktion: [[380, 205], [410, 276], [102, 282], [477, 445], [291, 532]],
+    anlagen: [[330, 215], [1140, 300], [330, 520]]
+  };
+  var WUCHS = [0, 1, 1.25, 1.45, 1.65];          // Gebäudegröße je Wuchsstufe (Stufe 1–4, 5–9, 10–14, 15+)
+  var BODEN = { produktion: "#3a2315", anlagen: "#4d4160" };
+  /** Pad-Breite nach Perspektive (aus dem Konzeptbild gemessen). */
+  function padBreite(tab, y) { return tab === "anlagen" ? 196 + 0.13 * y : 49 + 0.284 * y; }
+  function padTiefe(y) { return 0.2 + Math.max(0, y - 205) * 0.00048; }
+  // Starttürme relativ zur Feldmitte (Fußpunkt) – wie im Konzept auf der Feldachse.
+  var TUERME = [[-150, 4], [-48, 34], [54, 64], [156, 94]];
 
   function bild(name) { return ASSET + name + ".webp" + (SS.VERSION ? "?v=" + SS.VERSION : ""); }
   function img(name, x, y, w, h, kl) {
@@ -528,65 +537,107 @@
     return "<path d=\"M" + r1(x - gr) + "," + r1(y) + "h" + r1(2 * gr) + "M" + r1(x) + "," + r1(y - gr * 0.62) + "v" + r1(gr * 1.24) + "\" stroke=\"#9fb2c8\" stroke-width=\"2.4\" stroke-linecap=\"round\" opacity=\".85\"/>";
   }
 
+  function defs(tab) {
+    var mx = tab === "anlagen"
+      ? "1.02 0.06 0 0 0.01  0.02 0.86 0.03 0 0  0.04 0.02 0.84 0 0.015  0 0 0 1 0"   // Sonnenuntergang: warm, leicht violette Schatten
+      : "0.86 0.05 0 0 0  0.02 0.74 0.02 0 0  0 0.03 0.66 0 0  0 0 0 1 0";             // Wüstennacht: wärmer + dunkler
+    var b = BODEN[tab] || BODEN.produktion;
+    return "<defs><filter id=\"kp-farbe\" color-interpolation-filters=\"sRGB\"><feColorMatrix type=\"matrix\" values=\"" + mx + "\"/></filter>" +
+      "<filter id=\"kp-weich\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"7\"/></filter>" +
+      "<filter id=\"kp-weich-k\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"2.2\"/></filter>" +
+      "<radialGradient id=\"kp-staub\"><stop offset=\".62\" stop-color=\"" + b + "\" stop-opacity=\"0\"/><stop offset=\".84\" stop-color=\"" + b + "\" stop-opacity=\".28\"/><stop offset=\"1\" stop-color=\"" + b + "\" stop-opacity=\"0\"/></radialGradient>" +
+      "<linearGradient id=\"kp-padflaeche\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#22262c\"/><stop offset=\"1\" stop-color=\"#15171b\"/></linearGradient></defs>";
+  }
+  /** Kontaktschatten (Licht von hinten/oben → Schatten leicht nach vorne rechts) + Erde/Staub am Fuß. */
+  function schatten(cx, cy, w, tiefe) {
+    return "<ellipse cx=\"" + r1(cx + w * 0.05) + "\" cy=\"" + r1(cy + w * 0.03) + "\" rx=\"" + r1(w * 0.56) + "\" ry=\"" + r1(w * tiefe * 0.62) + "\" fill=\"#000\" opacity=\".55\" filter=\"url(#kp-weich)\"/>";
+  }
+  function staub(cx, cy, w, tiefe) {
+    return "<ellipse cx=\"" + r1(cx) + "\" cy=\"" + r1(cy + w * 0.02) + "\" rx=\"" + r1(w * 0.54) + "\" ry=\"" + r1(w * tiefe * 0.62) + "\" fill=\"url(#kp-staub)\" pointer-events=\"none\"/>";
+  }
+  /** Produktion: frontales, perspektivisches Pad wie im Konzept (gestrichelte Kante, „+“), leicht in den Boden gesetzt. */
+  function padFrontal(cx, cy, w, plus, schloss) {
+    var h = w * padTiefe(cy), ob = w * 0.47, un = w * 0.5, d = Math.max(2, h * 0.12), s = "";
+    var P = [[cx - ob, cy - h / 2], [cx + ob, cy - h / 2], [cx + un, cy + h / 2], [cx - un, cy + h / 2]];
+    var i = 0.075, I = [[cx - ob * (1 - i * 1.2), cy - h / 2 + h * i * 1.6], [cx + ob * (1 - i * 1.2), cy - h / 2 + h * i * 1.6], [cx + un * (1 - i * 1.15), cy + h / 2 - h * i * 1.6], [cx - un * (1 - i * 1.15), cy + h / 2 - h * i * 1.6]];
+    s += "<ellipse cx=\"" + r1(cx + 4) + "\" cy=\"" + r1(cy + h * 0.35) + "\" rx=\"" + r1(un * 1.02) + "\" ry=\"" + r1(h * 0.55) + "\" fill=\"#000\" opacity=\".45\" filter=\"url(#kp-weich)\"/>";
+    s += "<polygon points=\"" + pts([[cx - un, cy + h / 2], [cx + un, cy + h / 2], [cx + un, cy + h / 2 + d], [cx - un, cy + h / 2 + d]]) + "\" fill=\"#0b0c0e\" opacity=\".9\"/>";
+    s += "<polygon points=\"" + pts(P) + "\" fill=\"url(#kp-padflaeche)\" opacity=\".93\"/>";
+    s += "<polygon points=\"" + pts(I) + "\" fill=\"none\" stroke=\"#8fb0cf\" stroke-opacity=\".62\" stroke-width=\"" + r1(Math.max(1.2, w * 0.009)) + "\" stroke-dasharray=\"" + r1(w * 0.045) + " " + r1(w * 0.03) + "\"/>";
+    s += "<polygon points=\"" + pts(P) + "\" fill=\"none\" stroke=\"" + BODEN.produktion + "\" stroke-width=\"4\" opacity=\".55\" filter=\"url(#kp-weich-k)\"/>";
+    if (plus) s += "<path d=\"M" + r1(cx - w * 0.07) + "," + r1(cy) + "h" + r1(w * 0.14) + "M" + r1(cx) + "," + r1(cy - h * 0.22) + "v" + r1(h * 0.44) + "\" stroke=\"#9fb6cc\" stroke-opacity=\".8\" stroke-width=\"" + r1(Math.max(1.6, w * 0.012)) + "\" stroke-linecap=\"round\"/>";
+    if (schloss) s += markeSchloss(cx, cy);
+    return s;
+  }
+  /** Anlagen: gedrehtes Pad (Sprite) wie im Konzept, mit Schatten und Staubrand eingebettet. */
+  function padSprite(cx, cy, w, plus, schloss) {
+    var h = w * MASSE.pad[1] / MASSE.pad[0];
+    return schatten(cx, cy, w * 0.92, 0.5) + "<g filter=\"url(#kp-farbe)\" opacity=\".9\">" + img(plus ? "pad-plus" : "pad", cx - w / 2, cy - h / 2, w, h, "kp-pad leer") + "</g>" + staub(cx, cy, w * 0.95, 0.55) + (schloss ? markeSchloss(cx, cy) : "");
+  }
+
   function raumflughafenBild(pl, n, gesperrt, sp) {
     var fw = pl.w, fh = fw * MASSE.startfeld[1] / MASSE.startfeld[0], s = "", marken = "", oben = pl.cy - fh * 0.3;
-    s += img("startfeld", pl.cx - fw / 2, pl.cy - fh / 2, fw, fh, "kp-pad" + (n === 0 ? " leer" : ""));
+    s += schatten(pl.cx, pl.cy, fw * 0.9, 0.42) + "<g filter=\"url(#kp-farbe)\" opacity=\".93\">" + img("startfeld", pl.cx - fw / 2, pl.cy - fh / 2, fw, fh, "kp-pad" + (n === 0 ? " leer" : "")) + "</g>" + staub(pl.cx, pl.cy, fw * 0.98, 0.5);
     if (n === 0) {
-      if (gesperrt) marken += markeSchloss(pl.cx, pl.cy); else s += plusZeichen(pl.cx, pl.cy, 16);
-      return { svg: s + marken, oben: pl.cy - 20, mitte: pl.cy };
+      if (gesperrt) marken += markeSchloss(pl.cx, pl.cy); else s += plusZeichen(pl.cx, pl.cy, 18);
+      return { svg: s + marken, oben: pl.cy - 30, mitte: pl.cy };
     }
     sp = sp || {};
     var gebaut = (sp.liste || []).filter(function (x) { return x.stufe > 0; });
     var zeige = gebaut.slice(0, 3), extra = gebaut.length - zeige.length;
-    var tw = 136, th = tw * MASSE["turm-rakete"][1] / MASSE["turm-rakete"][0];
-    var lw = 112, lh = lw * MASSE["turm-leer"][1] / MASSE["turm-leer"][0];
+    var tw = 150, th = tw * MASSE["turm-rakete"][1] / MASSE["turm-rakete"][0];
+    var lw = 118, lh = lw * MASSE["turm-leer"][1] / MASSE["turm-leer"][0];
     var teile = [];
     zeige.forEach(function (x, i) {
       var f = TUERME[i], bx = pl.cx + f[0], by = pl.cy + f[1];
-      teile.push({ y: by, s: img("turm-rakete", bx - tw / 2, by - th, tw, th, "kp-sprite kp-rakete") });
+      teile.push({ y: by, s: schatten(bx, by - 18, tw * 0.75, 0.4) + "<g filter=\"url(#kp-farbe)\">" + img("turm-rakete", bx - tw / 2, by - th, tw, th, "kp-sprite kp-rakete") + "</g>" });
       oben = Math.min(oben, by - th);
-      marken += markeText(bx + 6, by + 20, i === 2 && extra > 0 ? x.buchstabe + "+" + extra : x.buchstabe);
+      marken += markeText(bx + 4, by + 22, i === 2 && extra > 0 ? x.buchstabe + "+" + extra : x.buchstabe);
     });
     if (sp.naechster) {
       var f2 = TUERME[zeige.length], bx2 = pl.cx + f2[0], by2 = pl.cy + f2[1];
-      teile.push({ y: by2, s: img("turm-leer", bx2 - lw / 2, by2 - lh, lw, lh, "kp-sprite kp-turm-leer" + (sp.naechsterFrei ? "" : " gesperrt")) });
-      marken += sp.naechsterFrei ? "<g class=\"kp-marke\"><circle cx=\"" + r1(bx2 + 6) + "\" cy=\"" + r1(by2 + 20) + "\" r=\"12\" fill=\"#0e131b\" fill-opacity=\".88\" stroke=\"#56657a\" stroke-width=\"1.2\"/>" + plusZeichen(bx2 + 6, by2 + 20, 6) + "</g>" : markeSchloss(bx2 + 6, by2 + 20);
+      teile.push({ y: by2, s: "<g filter=\"url(#kp-farbe)\">" + img("turm-leer", bx2 - lw / 2, by2 - lh, lw, lh, "kp-sprite kp-turm-leer" + (sp.naechsterFrei ? "" : " gesperrt")) + "</g>" });
+      marken += sp.naechsterFrei ? "<g class=\"kp-marke\"><circle cx=\"" + r1(bx2 + 4) + "\" cy=\"" + r1(by2 + 22) + "\" r=\"12\" fill=\"#0e131b\" fill-opacity=\".88\" stroke=\"#56657a\" stroke-width=\"1.2\"/>" + plusZeichen(bx2 + 4, by2 + 22, 6) + "</g>" : markeSchloss(bx2 + 4, by2 + 22);
       oben = Math.min(oben, by2 - lh);
     }
     teile.sort(function (a, b) { return a.y - b.y; }).forEach(function (t) { s += t.s; });
-    return { svg: s + marken, oben: oben, mitte: pl.cy - 60 };
+    return { svg: s + marken, oben: oben, mitte: pl.cy - 70 };
   }
 
   function szeneBild(tab, info) {
-    var layout = LAYOUT[tab] || LAYOUT.produktion, plaetze = [];
-    var svg = "<svg class=\"kp-svg kp-bitmap\" viewBox=\"0 0 " + BB + " " + BH + "\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Planetenkarte " + (tab === "anlagen" ? "Anlagen" : "Produktion") + "\">";
-    svg += img("bg-" + (tab === "anlagen" ? "anlagen" : "produktion"), 0, 0, BB, BH, "kp-hintergrund");
-    layout.slice().sort(function (a, b) { return a.cy - b.cy; }).forEach(function (pl) {
+    tab = tab === "anlagen" ? "anlagen" : "produktion";
+    var layout = LAYOUT[tab], plaetze = [], teile = [];
+    var svg = "<svg class=\"kp-svg kp-bitmap\" viewBox=\"0 0 " + BB + " " + BH + "\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Planetenkarte " + (tab === "anlagen" ? "Anlagen" : "Produktion") + "\">" + defs(tab);
+    svg += img("bg-" + tab, 0, 0, BB, BH, "kp-hintergrund");
+    var pad = tab === "anlagen" ? padSprite : padFrontal;
+    (DEKO[tab] || []).forEach(function (d) {
+      teile.push({ y: d[1], s: "<g class=\"kp-deko\" aria-hidden=\"true\">" + pad(d[0], d[1], padBreite(tab, d[1]), true, false) + "</g>" });
+    });
+    layout.forEach(function (pl) {
       var n = (info.stufen && info.stufen[pl.id]) || 0, t = wuchs(n), gesperrt = !!(info.gesperrt && info.gesperrt[pl.id]);
-      var inhalt, oben, mitte, trefferOben, trefferUnten;
+      var inhalt, oben, mitte, tO, tU, tB;
       if (pl.gross) {
         var rf = raumflughafenBild(pl, n, gesperrt, info.startplaetze);
-        inhalt = rf.svg; oben = rf.oben; mitte = rf.mitte;
         var fh = pl.w * MASSE.startfeld[1] / MASSE.startfeld[0];
-        trefferOben = oben; trefferUnten = pl.cy + fh / 2;
+        inhalt = rf.svg; oben = rf.oben; mitte = rf.mitte; tO = oben; tU = pl.cy + fh / 2; tB = pl.w * 0.42;
       } else {
-        var pw = pl.w * 0.8, ph = pw * MASSE.pad[1] / MASSE.pad[0];
-        inhalt = img(t === 0 && !gesperrt ? "pad-plus" : "pad", pl.cx - pw / 2, pl.cy - ph / 2, pw, ph, "kp-pad" + (t === 0 ? " leer" : ""));
-        oben = pl.cy - ph * 0.3; mitte = pl.cy;
-        if (t === 0 && gesperrt) inhalt += markeSchloss(pl.cx, pl.cy);
-        if (t > 0) {
-          var m = MASSE[pl.id][t - 1], bw = pl.w * WUCHS_BREITE[t], bh = bw * m[1] / m[0];
-          var unten = pl.cy + bw * 0.33;
-          inhalt += img(pl.id + "-" + t, pl.cx - bw / 2, unten - bh, bw, bh, "kp-sprite kp-gebaeude");
-          oben = unten - bh; mitte = unten - bh * 0.55;
+        var pw = padBreite(tab, pl.cy);
+        if (t === 0) {
+          inhalt = pad(pl.cx, pl.cy, pw, !gesperrt, gesperrt);
+          var ph = pw * (tab === "anlagen" ? 0.63 : padTiefe(pl.cy));
+          oben = pl.cy - ph / 2 - 4; mitte = pl.cy; tO = pl.cy - ph / 2; tU = pl.cy + ph / 2; tB = pw * 0.5;
+        } else {
+          var m = MASSE[pl.id][t - 1], bw = pw * pl.typ * WUCHS[t], bh = bw * m[1] / m[0], unten = pl.cy + bw * 0.27;
+          inhalt = schatten(pl.cx, pl.cy, bw, 0.5) +
+            "<g filter=\"url(#kp-farbe)\">" + img(pl.id + "-" + t, pl.cx - bw / 2, unten - bh, bw, bh, "kp-sprite kp-gebaeude") + "</g>" + staub(pl.cx, pl.cy + bw * 0.04, bw, 0.5);
+          oben = unten - bh; mitte = unten - bh * 0.55; tO = oben; tU = unten; tB = bw * 0.5;
         }
-        trefferOben = Math.min(oben, pl.cy - ph / 2); trefferUnten = pl.cy + ph / 2;
       }
-      svg += "<g class=\"kp-platz" + (t === 0 ? " leer" : "") + "\" data-plot=\"" + pl.id + "\" role=\"button\" tabindex=\"-1\" aria-label=\"" + pl.id + "\">" +
-        "<rect class=\"kp-treffer\" x=\"" + r1(pl.cx - pl.w * 0.42) + "\" y=\"" + r1(trefferOben) + "\" width=\"" + r1(pl.w * 0.84) + "\" height=\"" + r1(trefferUnten - trefferOben) + "\" fill=\"transparent\"/>" +
-        inhalt + "</g>";
+      teile.push({ y: pl.cy, s: "<g class=\"kp-platz" + (t === 0 ? " leer" : "") + "\" data-plot=\"" + pl.id + "\" role=\"button\" tabindex=\"-1\" aria-label=\"" + pl.id + "\">" +
+        "<rect class=\"kp-treffer\" x=\"" + r1(pl.cx - tB) + "\" y=\"" + r1(tO) + "\" width=\"" + r1(2 * tB) + "\" height=\"" + r1(tU - tO) + "\" fill=\"transparent\"/>" + inhalt + "</g>" });
       plaetze.push({ id: pl.id, x: pl.cx / BB * 100, y: pl.cy / BH * 100, schildY: Math.max(2, (oben - 6) / BH * 100), mitteY: mitte / BH * 100, gross: !!pl.gross, stufeWuchs: t });
     });
+    teile.sort(function (a, b) { return a.y - b.y; }).forEach(function (x) { svg += x.s; });
     svg += "</svg>";
     return { svg: svg, plaetze: plaetze };
   }

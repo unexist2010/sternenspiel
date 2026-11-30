@@ -76,3 +76,5 @@
 - **Erledigt:** Bitmap-Hintergründe + Sprites (4 Wuchsstufen) im Konzeptstil, Raumflughafen mit Türmen/Raketen, Konzept-Schilder/Tabs/Menüleiste.
 - **Abweichungen vom Konzept:** Karte steht im Inhaltsbereich zwischen linker Planetenleiste und rechter Flottenleiste (Konzept: Vollbild); Rohstoffe oben in der bestehenden Leiste statt Kästen rechts oben; Produktion-Hintergrund mit Mondsichel statt großem Planeten (wie v3-Vollbild); Gebäude-Sprites sind eigene Neuzeichnungen im Stil, nicht 1:1 die Konzeptgebäude; Schilder zeigen zusätzlich die Stufe.
 - **Offen:** Popup kann auf dem Desktop Nachbargebäude verdecken; evtl. eigene Sprites für mehr als 4 Wuchsstufen; Animationen (Rauch, Lichter) fehlen.
+
+- 0.27.0: Gebäude-Seite als Vollbild-Szene; dekorative Pads ohne Funktion; Master-Schalter auf der Gebäude-Seite nicht sichtbar (Kopfzeile ausgeblendet) – auf anderen Seiten erreichbar. Anlagen-Hintergrund unverändert aus 0.26.0.

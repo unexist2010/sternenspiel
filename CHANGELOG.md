@@ -1,5 +1,18 @@
 # Changelog – Sternenspiel
 
+## [0.27.0] – 2026-11-30 – Gebäude: Vollbild-Szene wie im Konzept (Sandro t87u, t88u)
+
+- **Gebäude-Seite als 16:9-Vollbild-Szene** wie `produktion-final-fruehphase.jpg` / `produktion-final-v3-fruehphase.jpg`: keine Planeten-Leiste links, keine Flotten-Leiste rechts, keine Rohstoffleiste oben – die Karte füllt den ganzen Inhaltsbereich.
+  - Overlays: oben links Box mit Planetname + Koordinaten (aufklappbar: Planetenwechsel, Flotten, Übersicht); oben rechts Spalte mit Metall, Silizium, Rohöl, Strom x/y, Kunststoff (T2/T3 klein daneben, Antimaterie wenn freigeschaltet), live aktualisiert.
+  - Inhalte unter der Karte (Bauauftrag, Energiebilanz, Listen) bleiben unterhalb erreichbar.
+- **Neuer Produktion-Hintergrund** aus dem Konzept: Wüste mit großem Planeten, Bach, Wasserfall, Felsen und Rover (Mondsichel ersetzt).
+- **Gebäude stehen direkt auf dem Boden – kein Pad mehr unter gebauten Gebäuden** (t88u); „+“-Pads nur auf leeren Plätzen. Einbettung: weicher Kontaktschatten passend zur Lichtrichtung, Farb-/Helligkeitsangleichung je Szene (Wüste warm/dunkel, Anlagen im Abendlicht), Staub-/Erdrand am Fuß, Größe nach Perspektive (hinten kleiner). Leere Pads perspektivisch und leicht in den Boden eingelassen.
+- Gebäude bei niedriger Stufe klein; Stufe nur dezent unter dem Namen bzw. im Popup. Namen leerer Plätze erscheinen erst beim Überfahren.
+- Zusätzliche dekorative Bauplatz-Pads wie im Konzept (ohne Funktion).
+- Popup im Konzeptstil rechts (ohne Auswahl-Leuchten); Handy: Szene quer scrollbar (Höhe max. 560 px), Popup unter der Karte, Overlays überlappen nicht.
+- Raumflughafen: Starttürme in einer Reihe von hinten links nach vorne rechts.
+- Logik und Spielstände unverändert. Tests 164/164, Playtest Gebäude 86/86, Screenshots `-v027`.
+
 ## [0.26.0] – 2026-11-30 – Gebäude: Konzept-Optik mit vorgerenderten Sprites (Sandro pt86u)
 
 - **Planetenkarte mit Bitmap-Grafik statt gezeichnetem SVG** – Stil, Blickwinkel und Farben wie die Konzeptbilder `produktion-final-v3*` / `anlagen-final-v3*`:

@@ -67,3 +67,6 @@
 - Klick → Info-Popup (Stufe, Effekt, nächste Stufe, Kosten, Bauzeit, Ausbauen/Einreihen, Warteschlange); Karte darf leicht verschieben, **keine Hervorhebung** des gewählten Gebäudes (Sandro t85u).
 - Unter der Karte bleiben alle bisherigen Inhalte erreichbar (Bauauftrag, Energie, Rohstoffe, Regler, Gebäudeliste mit Fund-Log, Startplatz-Seite).
 - **0.26.0 (Sandro pt86u):** Optik wie Konzept – vorgerenderte Bitmap-Sprites (`assets/karte/*.webp`, 4 Wuchsstufen je Gebäude), Hintergrundbild je Tab, Bühne 16:9; Schilder/Badges/Tabs/Menüleiste per CSS im Konzeptstil. SVG-Zeichnung nur noch Ersatz.
+
+### Gebäude-Seite (ab 0.27.0)
+Vollbild-16:9-Szene ohne Seitenleisten/Rohstoffleiste; Overlays Planet-Box (oben links) und Rohstoff-Spalte (oben rechts). Gebaute Gebäude stehen ohne Pad direkt auf dem Boden (Schatten, Farbangleichung, Staubrand); leere Plätze als eingelassene „+“-Pads.

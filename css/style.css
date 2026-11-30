@@ -734,3 +734,78 @@ a.knopf { display: inline-flex; align-items: center; text-decoration: none; }
 .kp-schild .kp-stufe { font-size: max(9.5px, .9cqw); }
 .kp-schild.leer .kp-name { font-size: max(10px, 1cqw); opacity: .85; }
 .kp-schloss { font-size: .8em; }
+
+/* ===================== 0.27.0 Vollbild-Szene wie Konzept-Frühphase (Sandro pt87u/t88u) ===================== */
+body.vollbild-karte .kopf, body.vollbild-karte .menue, body.vollbild-karte .menue-schleier, body.vollbild-karte .flotten-leiste { display: none !important; }
+body.vollbild-karte .rahmen { display: block !important; }
+body.vollbild-karte .inhalt-feld { max-width: none; padding: 0; }
+body.vollbild-karte #bildschirm-spiel { padding-bottom: 0; }
+body.vollbild-karte .inhalt-feld > .seiten-titel, body.vollbild-karte .kp-tipp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+body.vollbild-karte .inhalt-feld > :not(.kp-karte):not(.seiten-titel):not(.kp-tipp) { max-width: 1100px; margin-left: auto; margin-right: auto; padding-left: 12px; padding-right: 12px; }
+body.vollbild-karte .inhalt-feld > .kp-karte + * { margin-top: 14px; }
+body.vollbild-karte .inhalt-feld { padding-bottom: calc(var(--leiste-hoehe) + 16px); }
+.vollbild-karte .kp-karte { height: 100vh; height: 100dvh; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: #07090c; }
+.vollbild-karte .kp-huelle { height: 100%; overflow-x: auto; overflow-y: hidden; container-type: size; scrollbar-width: none; }
+.vollbild-karte .kp-huelle::-webkit-scrollbar { display: none; }
+.vollbild-karte .kp-buehne { --bw: max(100cqw, 177.78cqh); width: var(--bw); height: calc(var(--bw) * 9 / 16); min-width: 0; aspect-ratio: auto; margin-top: calc((100cqh - var(--bw) * 9 / 16) / 2); }
+.vollbild-karte .kp-karte.popup-rechts .kp-buehne, .vollbild-karte .kp-karte.popup-links .kp-buehne { transform: none; }
+/* Beschriftung wie im Konzept: weiße freistehende Schrift, darunter kleines grünes Symbol; Stufe nur dezent */
+.vollbild-karte .kp-schild { flex-direction: column; gap: 1px; padding: 1px 6px; background: none; border-color: transparent; box-shadow: none; text-shadow: 0 1px 2px #000, 0 0 8px rgba(0,0,0,.85); font-size: max(11px, 1.05cqw); }
+.vollbild-karte .kp-anlagen .kp-schild .kp-name { background: rgba(12,16,22,.8); border: 1px solid rgba(150,165,185,.22); border-radius: 5px; padding: 2px 9px; text-shadow: none; }
+.vollbild-karte .kp-schild .kp-name { font-weight: 400; }
+.kp-unter { display: inline-flex; align-items: center; gap: 4px; min-height: 12px; }
+.vollbild-karte .kp-schild .kp-stufe { border: 0; padding: 0; font-size: max(9px, .72cqw); color: rgba(220,228,236,.55); }
+.vollbild-karte .kp-pfeil svg { width: 13px; height: 13px; }
+.vollbild-karte .kp-schild.leer { opacity: 0; transition: opacity .15s; background: none; }
+.vollbild-karte .kp-schild.leer.zeigen, .vollbild-karte .kp-schild.leer:hover, .vollbild-karte .kp-schild.leer:focus-visible { opacity: 1; }
+.vollbild-karte .kp-deko { pointer-events: none; }
+.kp-bitmap .kp-gebaeude, .kp-bitmap .kp-rakete, .kp-bitmap .kp-turm-leer, .kp-bitmap .kp-pad { filter: none; }
+.kp-bitmap .kp-platz:hover .kp-gebaeude { filter: brightness(1.08); }
+/* Kästchen oben links (Planet) */
+.vollbild-karte .kp-heimat { position: absolute; top: 10px; left: 10px; z-index: 5; display: block; min-width: 170px; padding: 0; pointer-events: auto; background: rgba(10,16,24,.78); border: 1px solid rgba(120,150,180,.3); border-radius: 6px; }
+.kp-heimat summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; padding: 6px 16px 7px 12px; }
+.kp-heimat summary::-webkit-details-marker { display: none; }
+.kp-heimat summary b { font-size: 1.3rem; font-weight: 500; color: #eef2f6; line-height: 1.2; }
+.kp-heimat summary span { font-size: .9rem; color: #a9b6c4; border-top: 1px solid rgba(150,165,185,.25); margin-top: 3px; padding-top: 2px; font-variant-numeric: tabular-nums; }
+.kp-planeten { list-style: none; margin: 0; padding: 4px 6px; border-top: 1px solid rgba(150,165,185,.2); display: grid; gap: 2px; }
+.kp-planeten a { display: block; padding: 4px 6px; color: #dfe7ef; text-decoration: none; border-radius: 4px; font-size: .85rem; }
+.kp-planeten a.aktiv, .kp-planeten a:hover { background: rgba(80,140,190,.18); }
+.kp-planeten small { color: #9fb0c2; }
+.kp-heimat-fuss { display: flex; gap: 8px; padding: 4px 12px 8px; font-size: .78rem; }
+.kp-heimat-fuss a { color: #8fd0e8; }
+/* Rohstoff-Kästchen oben rechts */
+.kp-rohstoffe { position: absolute; top: 8px; right: 8px; z-index: 5; list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; pointer-events: none; }
+.kp-rohstoffe li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; min-width: 190px; padding: 4px 12px 4px 8px; background: rgba(10,16,24,.8); border: 1px solid rgba(120,150,180,.25); border-radius: 6px; color: #e8edf2; font-size: .9rem; }
+.kp-rs-icon { width: 22px; height: 22px; }
+.kp-rohstoffe b { font-weight: 400; font-variant-numeric: tabular-nums; text-align: right; }
+.kp-rohstoffe li[data-rohstoff="rohoel"] b { color: #ffb24a; }
+/* Tabs und Menüleiste liegen auf der Karte (Konzept) */
+.vollbild-karte .gebaeude-tabs { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--leiste-hoehe) + 10px); margin: 0; width: auto; }
+.vollbild-karte .gebaeude-tabs a { min-width: 220px; }
+/* Popup: rechts unter den Rohstoffen bzw. links unter dem Planet-Kästchen */
+.vollbild-karte .kp-popup { position: absolute; top: 200px; right: 12px; left: auto; width: 300px; margin: 0; max-height: calc(100% - 200px - var(--leiste-hoehe) - 70px); z-index: 6; }
+.vollbild-karte .kp-karte.popup-links .kp-popup { left: 12px; right: auto; top: 96px; max-height: calc(100% - 96px - var(--leiste-hoehe) - 70px); }
+@media (max-width: 700px) {
+  .vollbild-karte .kp-heimat { top: 6px; left: 6px; min-width: 0; }
+  .kp-heimat summary { padding: 4px 10px 5px 8px; }
+  .kp-heimat summary b { font-size: 1rem; }
+  .kp-heimat summary span { font-size: .74rem; }
+  .kp-rohstoffe { top: 6px; right: 6px; gap: 3px; }
+  .kp-rohstoffe li { min-width: 0; grid-template-columns: 18px auto; gap: 6px; padding: 2px 8px 2px 5px; font-size: .78rem; }
+  .kp-rohstoffe .kp-rs-name { display: none; }
+  .kp-rs-icon { width: 18px; height: 18px; }
+  .vollbild-karte .gebaeude-tabs a { min-width: 120px; }
+  .vollbild-karte .kp-popup, .vollbild-karte .kp-karte.popup-links .kp-popup { position: absolute; top: auto; left: 8px; right: 8px; width: auto; bottom: calc(var(--leiste-hoehe) + 58px); max-height: calc(100% - var(--leiste-hoehe) - 58px - 190px); }
+}
+.kp-rs-mehr { display: inline-flex; align-items: baseline; gap: 6px; justify-content: flex-end; }
+.kp-rs-mehr small { font-size: .7rem; opacity: .8; }
+.kp-rs-mehr small.kunststoff_t2 { color: #8fd4ea; } .kp-rs-mehr small.kunststoff_t3 { color: #d0a2f5; }
+.kp-rohstoffe li.mangel { border-color: rgba(200,80,80,.6); }
+/* Handy: Szene nicht bildschirmhoch (sonst zu stark vergrößert) – quer scrollbar; Popup unter der Karte */
+@media (max-width: 700px) {
+  .vollbild-karte .kp-karte { height: min(100dvh, 560px); }
+  .vollbild-karte .gebaeude-tabs { bottom: 10px; }
+  .vollbild-karte .kp-popup, .vollbild-karte .kp-karte.popup-links .kp-popup { position: relative; top: auto; bottom: auto; left: auto; right: auto; width: auto; max-height: none; margin: 8px; }
+  .vollbild-karte .kp-karte:has(.kp-popup) { height: auto; }
+  .vollbild-karte .kp-karte:has(.kp-popup) .kp-huelle { height: min(100dvh, 560px); }
+}

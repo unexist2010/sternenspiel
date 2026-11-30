@@ -298,6 +298,7 @@
     schliesseInfo();
     $("inhalt").innerHTML = "<h1 class=\"seiten-titel\">" + m.name + "</h1>" + html;
     $("inhalt").setAttribute("data-seite", id);
+    document.body.classList.toggle("vollbild-karte", id === "gebaeude" && seite.teile[1] !== "raumflughafen"); // 0.27.0: Karte als Vollbild-Szene
     $("inhalt").setAttribute("data-unterseite", id === "gebaeude" ? (seite.teile[1] || gebaeudeTab()) : (seite.teile[0] || ""));
     karteScrollSetzen();
     document.title = m.name + " – Sternenspiel";
@@ -630,7 +631,7 @@
     var stufe = n === 0 ? (sperre ? "🔒 gesperrt" : "nicht gebaut") : "Stufe " + n;
     if (pl.id === "raumflughafen" && n > 0) stufe = "Startplätze " + p.startplaetze.filter(function (s) { return s.stufe > 0; }).length + "/" + B.STARTPLAETZE.MAX_ANZAHL;
     var h = "<button type=\"button\" class=\"kp-schild" + (n === 0 ? " leer" : "") + (pl.x > 84 ? " rand-rechts" : pl.x < 14 ? " rand-links" : "") + "\" data-plot=\"" + pl.id + "\" style=\"left:" + pl.x.toFixed(2) + "%;top:" + pl.schildY.toFixed(2) + "%\" aria-label=\"" + esc(d.name) + " – " + esc(stufe) + "\">" +
-      "<span class=\"kp-pfeil\" title=\"Ausbau leistbar\">" + PFEIL_SVG + "</span><span class=\"kp-name\">" + esc(d.name) + "</span>" + (n === 0 ? (sperre ? "<span class=\"kp-schloss\" title=\"gesperrt\">🔒</span>" : "") : "<span class=\"kp-stufe\">" + esc(stufe) + "</span>") + "</button>";
+      "<span class=\"kp-name\">" + esc(d.name) + "</span><span class=\"kp-unter\"><span class=\"kp-pfeil\" title=\"Ausbau leistbar\">" + PFEIL_SVG + "</span>" + (n === 0 ? (sperre ? "<span class=\"kp-schloss\" title=\"gesperrt\">🔒</span>" : "") : "<span class=\"kp-stufe\">" + esc(stufe) + "</span>") + "</span></button>";
     var au = karteAuftrag(p, pl.id);
     if (au.aktiv || au.index >= 0) {
       h += "<span class=\"kp-hammer" + (au.aktiv ? " aktiv" : " wartet") + "\" data-plot=\"" + pl.id + "\" style=\"left:" + pl.x.toFixed(2) + "%;top:" + pl.mitteY.toFixed(2) + "%\" title=\"" + (au.aktiv ? "Wird gebaut" : "In der Warteschlange (Platz " + (au.index + 1) + ") – geschätzte Restzeit") + "\">" +
@@ -700,6 +701,29 @@
     return h + kartePopupSchlange(p) + "</div>";
   }
   /** Klassische Kachel-Liste (alle Details, Fund-Log, Master-Test) unter der Karte – zuklappbar. */
+  /** 0.27.0: Kästchen oben links wie im Konzept („Heimat 1:50:7“) – aufklappbar zur Planetenwahl. */
+  function karteHeimat() {
+    var info = aktivInfo(), ak = hp();
+    var liste = zustand.planeten.map(function (p, i) {
+      var k = planetKoord(p);
+      return "<li><a href=\"#\" data-planet=\"" + esc(p.id) + "\" class=\"" + (p === ak ? "aktiv" : "") + "\">" + esc(i === 0 ? zustand.heimat.name : p.name || "Kolonie") + " <small>" + W.koordinatenText(k) + (i === 0 ? " · Heimat" : "") + "</small></a></li>";
+    }).join("");
+    return "<details class=\"kp-heimat\" id=\"kp-heimat\"><summary title=\"Planet wählen\"><b>" + esc(info.name) + "</b><span>" + esc(W.koordinatenText(info)) + "</span></summary>" +
+      "<ul class=\"kp-planeten\">" + liste + "</ul><div class=\"kp-heimat-fuss\"><a href=\"#flotte\">Flotten</a><a href=\"#uebersicht\">Übersicht / Speichern</a></div></details>";
+  }
+  /** 0.27.0: Rohstoff-Kästchen oben rechts auf der Karte (wie Konzept); live über data-live. */
+  function karteRohstoffe() {
+    var sicht = D.sichtbareRohstoffe(zustand).map(function (r) { return r.id; });
+    // wie im Konzept: Metall, Silizium, Rohöl, Strom, Kunststoff (T1 groß, T2/T3 klein daneben, sobald sichtbar); Antimaterie nur wenn freigeschaltet
+    var ids = ["metall", "silizium", "rohoel", "strom", "kunststoff_t1"].concat(sicht.indexOf("antimaterie") >= 0 ? ["antimaterie"] : []);
+    var kt = ["kunststoff_t2", "kunststoff_t3"].filter(function (x) { return sicht.indexOf(x) >= 0; });
+    return "<ul class=\"kp-rohstoffe\" aria-label=\"Rohstoffe\">" + ids.map(function (id) {
+      var r = D.rohstoffNachId(id), strom = id === "strom", kunst = id === "kunststoff_t1";
+      var wert = "<b data-live=\"" + (strom ? "strom-kurz" : "bestand-kurz:" + id) + "\">0</b>";
+      if (kunst && kt.length) wert = "<span class=\"kp-rs-mehr\">" + kt.map(function (x) { return "<small title=\"" + esc(D.rohstoffNachId(x).name) + "\" class=\"" + x + "\" data-live=\"bestand-kurz:" + x + "\">0</small>"; }).join("") + wert + "</span>";
+      return "<li data-rohstoff=\"" + id + "\" title=\"" + esc(kunst ? "Kunststoff T1" + (kt.length ? " / T2 / T3" : "") : r.name) + (strom ? " (verfügbar / Bedarf)" : "") + "\">" + icon(r, "kp-rs-icon") + "<span class=\"kp-rs-name\">" + esc(kunst ? "Kunststoff" : r.name) + "</span>" + wert + "</li>";
+    }).join("") + "</ul>";
+  }
   function gebaeudeListe(tab) {
     var ids = KARTE.ids(tab);
     var kacheln = D.gebaeude.filter(function (d) { return ids.indexOf(d.id) >= 0; }).map(anlageKachel).join("") + (tab === "produktion" ? satellitKachel() : "");
@@ -717,7 +741,7 @@
     }).join("") + "</nav>";
     var karte = "<div class=\"kp-karte kp-" + tab + seiteKl + "\" id=\"planetenkarte\" data-tab=\"" + tab + "\">" +
       "<div class=\"kp-huelle\" data-tab=\"" + tab + "\"><div class=\"kp-buehne\">" + sz.svg + "<div class=\"kp-ebene\">" + sz.plaetze.map(karteSchild).join("") + "</div></div></div>" +
-      "<div class=\"kp-heimat\"><b>" + esc(aktivInfo().name) + "</b><span>[" + esc(W.koordinatenText(aktivInfo())) + "]</span></div>" +
+      karteHeimat() + karteRohstoffe() +
       (gewaehlt ? kartePopup(auswahl) : "") + tabs + "</div>";
     var unten;
     if (tab === "produktion") {
@@ -1001,7 +1025,7 @@
       switch (art) {
         case "bestand-kurz": text = F.kurz(wert); break;
         case "rate-kurz": text = Math.abs(u.netto[id]) > 1e-9 ? vz(u.netto[id]) + "/h" : "–"; el.classList.toggle("negativ", u.netto[id] < -1e-9); break;
-        case "strom-kurz": text = F.kurz(u.strom.erzeugung) + " / " + F.kurz(u.strom.bedarf); el.closest(".rs").classList.toggle("mangel", u.strom.bilanz < -1e-9); break;
+        case "strom-kurz": text = F.kurz(u.strom.erzeugung) + " / " + F.kurz(u.strom.bedarf); var rsEl = el.closest(".rs, [data-rohstoff]"); if (rsEl) rsEl.classList.toggle("mangel", u.strom.bilanz < -1e-9); break;
         case "strom-rate": text = u.strom.faktor < 1 ? "Faktor " + Math.round(u.strom.faktor * 100) + " %" : "Bilanz " + vz(u.strom.bilanz); el.classList.toggle("negativ", u.strom.faktor < 1); break;
         case "bestand": text = wert > 0 && wert < 10 ? F.rate(Math.floor(wert * 100) / 100) : F.zahl(wert); break;
         case "prod": text = zahlFein(u.produktion[id]); break;
@@ -1349,6 +1373,13 @@
     var a = e.target.closest("a[data-seite]");
     if (a && a.getAttribute("href") === location.hash) route(); // gleiche Seite erneut gewählt → Menü trotzdem schließen
   });
+  // 0.27.0: Schilder leerer Plätze nur beim Zeigen auf den Platz einblenden (Konzept: leere Pads ohne Beschriftung)
+  an("inhalt", "mouseover", function (e) {
+    var g = e.target.closest && e.target.closest("g.kp-platz[data-plot]"), alt = document.querySelector("#inhalt .kp-schild.zeigen");
+    var neu = g && document.querySelector('#inhalt .kp-schild[data-plot="' + g.getAttribute("data-plot") + '"]');
+    if (alt && alt !== neu) alt.classList.remove("zeigen");
+    if (neu) neu.classList.add("zeigen");
+  });
   an("planeten-liste", "click", function (e) {
     var a = e.target.closest("a[data-planet]"); if (!a) return;
     e.preventDefault(); wechslePlanet(a.getAttribute("data-planet")); schliesseMenue();
@@ -1359,6 +1390,8 @@
   an("inhalt", "click", function (e) {
     var b = e.target.closest("[data-aktion]");
     var plot = !b && e.target.closest("[data-plot]");
+    var kpPlanet = e.target.closest(".kp-heimat a[data-planet]");
+    if (kpPlanet) { e.preventDefault(); wechslePlanet(kpPlanet.getAttribute("data-planet")); return; }
     if (plot) { e.preventDefault(); karteWaehle(plot.getAttribute("data-plot")); return; }
     if (!b && uiZustand.karteAuswahl && e.target.closest(".kp-buehne")) { uiZustand.karteAuswahl = null; route(true); return; }
     if (!b) return;

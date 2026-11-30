@@ -132,8 +132,8 @@ async function lauf(browser, g) {
   ok(await unterseite() === "produktion", "zurück zu Produktion");
   await klick('.gebaeude-tabs a[data-tab="anlagen"]');
 
-  // 6. Master: Raumflughafen + Startplätze, Geologiestation
-  await page.click("#knopf-master"); await sleep(300);
+  // 6. Master: Raumflughafen + Startplätze, Geologiestation (0.27.0: Kopfzeile ist auf der Vollbild-Karte ausgeblendet)
+  await Z(() => document.getElementById("knopf-master").click()); await sleep(300);
   if (await page.isVisible("#dialog")) await page.click("#dialog-ok");
   await klick('.kp-schild[data-plot="raumflughafen"]');
   await klick('#karte-popup [data-modus="sofort"]');
