@@ -64,3 +64,10 @@
 - **Platzhalter:** Spielernachrichten (nur Begrüßung vom Flottenkommando) – kein Schreiben/Antworten, keine echten Mitspieler.
 - **Offen:** KI greift den Spieler nie an → keine „Verteidigungs“-Kampfberichte; Spionage durch Gegner gibt es nicht. Kein Favorisieren/Archivieren von Nachrichten (OGame-Feature). Limits je Kategorie sind ANNAHME.
 - **Offen:** Toast-Meldungen bleiben zusätzlich bestehen (bewusst).
+
+## 0.25.0 – Gebäude-Planetenkarte (pt85u)
+- **Erledigt:** Hauptleiste unten mit Symbolen, „Gebäude“ mit Sub-Tabs Produktion | Anlagen, isometrische SVG-Karte (2 Hintergründe), wachsende Sprites, Pfeil/Hammer, Raumflughafen mit Starttürmen, Info-Popup mit Ausbauen/Einreihen/Warteschlange, Umleitung alter Adressen.
+- **ANNAHME:** Wuchsstufen 1–4 / 5–9 / 10–14 / 15+; Hammer an wartenden Gebäuden zeigt eine Schätzung (Summe der Bauzeiten, ohne Wartezeit auf Rohstoffe).
+- **ANNAHME:** Am Raumflughafen sind höchstens 3 gebaute Türme sichtbar (A–C, bei mehr „C+n“) plus 1 Turm für den nächsten Buchstaben.
+- **Offen:** Popup kann auf dem Desktop Nachbargebäude verdecken (dann × oder Klick ins Leere). Kein Zoom/Pan per Ziehen; auf dem Handy horizontales Scrollen. Mehr Landschaftsdetails/Animationen (Rauch, Schiffe) später möglich.
+- **Offen:** Ältere Browser-Playtests Kapitel 2/2b/3/4/5 nutzen noch die alten Kachelseiten (`#anlagen`, `#ressourcen`) und müssen an die neue Seite angepasst werden; Ersatz: `tests/playtest-gebaeude.js`.

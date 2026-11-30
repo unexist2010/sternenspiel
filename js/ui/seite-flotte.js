@@ -46,7 +46,7 @@
         "<dt>Belegt durch Flotten unterwegs</dt><dd id=\"fl-unterwegs\">" + F.zahl(sb.unterwegs) + "</dd>" +
         "<dt>Freie Startplätze</dt><dd id=\"fl-frei\">" + F.zahl(sb.frei) + "</dd>" +
         "<dt>Schiffe auf den Startbahnen</dt><dd id=\"fl-startbahn\">" + F.zahl(sb.aufStartbahn) + "</dd></dl>";
-      var verteid = sb.kapazitaet === 0 ? "<p class=\"forschung-fehlt\" id=\"fl-hinweis\">Keine Startplätze – im <a href=\"#anlagen/raumflughafen\">Raumflughafen</a> Startplätze ausbauen.</p>" :
+      var verteid = sb.kapazitaet === 0 ? "<p class=\"forschung-fehlt\" id=\"fl-hinweis\">Keine Startplätze – im <a href=\"#gebaeude/anlagen/raumflughafen\">Raumflughafen</a> Startplätze ausbauen.</p>" :
         sb.verteidigt ? "<p class=\"hinweis gut\" id=\"fl-verteidigung\">Die Schiffe auf den Startbahnen starten bei einem Angriff als Verteidigungsflotte.</p>" :
         "<p class=\"forschung-fehlt\" id=\"fl-verteidigung\"><b>Keine Verteidigungsflotte:</b> eine eigene Flotte belegt Startplätze. Bei einem Angriff kämpft im Orbit nur die Orbitalverteidigungsplattform, danach die Bodenverteidigung.</p>";
       var startb = h.box("Startplatz", kopf + presetSel + "<p class=\"hinweis\">" + esc(pr.text) + " (Tausch mit dem Hangar geschieht automatisch).</p>" + verteid +

@@ -515,3 +515,145 @@ a.knopf { display: inline-flex; align-items: center; text-decoration: none; }
 .nachricht-kopf { display: flex; flex-wrap: wrap; gap: 1rem; opacity: .85; margin-bottom: .6rem; font-size: .9em; }
 .wr-markiert td { background: rgba(255,210,80,.18); }
 @media (max-width: 640px) { .nachricht-zeile { grid-template-columns: auto 1fr auto; } .nachricht-zeile time, .nachricht-zeile > .koord-link { display: none; } }
+
+/* ===================== 0.25.0 Hauptleiste unten + Gebäude-Planetenkarte (Sandro pt85u, Konzept STE-1) ===================== */
+:root { --leiste-hoehe: 64px; }
+#bildschirm-spiel { padding-bottom: calc(var(--leiste-hoehe) + 10px + env(safe-area-inset-bottom)); }
+.hauptleiste { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: center; padding: 0 6px env(safe-area-inset-bottom); pointer-events: none; }
+.hauptleiste-liste {
+  pointer-events: auto; list-style: none; margin: 0; padding: 4px; display: flex; gap: 2px; width: 100%; max-width: 940px; overflow-x: auto; scrollbar-width: none;
+  background: linear-gradient(180deg, rgba(14,30,54,.97), rgba(4,12,28,.98)); border: 1px solid #24527e; border-bottom: 0; border-radius: 12px 12px 0 0;
+  box-shadow: 0 -6px 26px rgba(0,0,0,.55), inset 0 1px 0 rgba(120,200,255,.14);
+}
+.hauptleiste-liste::-webkit-scrollbar { display: none; }
+.hauptleiste-liste li { flex: 1 0 62px; }
+.hauptleiste-liste a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 54px; padding: 4px 3px;
+  color: #b4c8de; text-decoration: none; font-size: .72rem; letter-spacing: .01em; border-radius: 8px; border: 1px solid transparent;
+}
+.hauptleiste-liste a:hover { color: #fff; background: rgba(63,169,216,.1); }
+.hauptleiste-liste a.aktiv { color: #fff; background: linear-gradient(180deg, rgba(44,112,170,.5), rgba(14,42,80,.65)); border-color: #2f6ea3; box-shadow: inset 0 0 14px rgba(63,224,224,.16); }
+.hauptleiste-liste a:focus-visible { outline: 2px solid var(--tuerkis); outline-offset: -2px; }
+.hl-symbol { position: relative; display: inline-flex; color: #d6e6f6; }
+.hauptleiste-liste a.aktiv .hl-symbol { color: var(--tuerkis); filter: drop-shadow(0 0 4px rgba(63,224,224,.5)); }
+.hl-sym { width: 24px; height: 24px; }
+.hl-symbol .menue-badge { position: absolute; top: -6px; left: 15px; margin: 0; }
+.hl-text { white-space: nowrap; }
+.meldung { bottom: calc(var(--leiste-hoehe) + 14px) !important; }
+.flotten-leiste { bottom: calc(var(--leiste-hoehe) + env(safe-area-inset-bottom)); }
+@media (min-width: 860px) {
+  .menue { height: calc(100vh - var(--kopf-hoehe) - var(--leiste-hoehe)); }
+  .flotten-leiste { bottom: auto; max-height: calc(100vh - var(--kopf-hoehe) - var(--leiste-hoehe)); }
+}
+@media (max-width: 600px) {
+  .hauptleiste { padding: 0; }
+  .hauptleiste-liste { border-radius: 0; border-left: 0; border-right: 0; }
+  .hauptleiste-liste li { flex: 1 0 56px; }
+  .hauptleiste-liste a { font-size: .64rem; }
+}
+
+/* ---------- Planetenkarte ---------- */
+.inhalt-feld[data-seite="gebaeude"] .seiten-titel { margin-bottom: 4px; }
+.kp-tipp { margin: 0 0 8px; }
+.kp-karte { position: relative; border: 1px solid #24527e; border-radius: 8px; overflow: hidden; background: #050b14; box-shadow: 0 8px 30px rgba(0,0,0,.5); margin-bottom: 14px; }
+.kp-huelle { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.kp-buehne { position: relative; width: 100%; min-width: 860px; aspect-ratio: 1200 / 620; transition: transform .3s ease; }
+@supports not (aspect-ratio: 1 / 1) { .kp-buehne { height: 0; padding-top: 51.67%; } }
+.kp-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
+.kp-ebene { position: absolute; inset: 0; pointer-events: none; }
+.kp-ebene > * { pointer-events: auto; }
+.kp-platz { cursor: pointer; outline: none; }
+.kp-licht, .kp-glimm { filter: url(#kp-leuchten); }
+.kp-kristall { filter: drop-shadow(0 0 4px rgba(63,214,255,.85)); }
+/* Leichte Verschiebung der Karte, damit das Popup das gewählte Gebäude nicht verdeckt (KEINE Hervorhebung, Sandro t85u) */
+.kp-karte.popup-rechts .kp-buehne { transform: scale(1.05) translateX(-2.2%); }
+.kp-karte.popup-links .kp-buehne { transform: scale(1.05) translateX(2.2%); }
+
+.kp-schild {
+  position: absolute; transform: translate(-50%, -100%); display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 7px; margin: 0;
+  border-radius: 6px; background: rgba(8,14,24,.8); border: 1px solid rgba(140,180,220,.32); color: #eef4fb; font: inherit; font-size: .78rem; line-height: 1.25;
+  cursor: pointer; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.45);
+}
+.kp-schild:focus-visible { outline: 2px solid var(--tuerkis); outline-offset: 2px; }
+.kp-schild .kp-name { font-weight: 700; }
+.kp-schild .kp-stufe { color: #9fb7cf; font-size: .7rem; }
+.kp-schild.leer { background: rgba(8,14,24,.62); }
+.kp-schild.leer .kp-name { font-weight: 400; color: #cfdbe8; }
+.kp-pfeil { display: none; color: #4dff88; line-height: 0; }
+.kp-schild.leistbar .kp-pfeil { display: inline-flex; filter: drop-shadow(0 0 3px rgba(77,255,136,.75)); }
+.kp-hammer { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+.kp-hammer-kreis {
+  width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 40% 35%, #3c4858, #10161e);
+  border: 2px solid #9fb2c6; box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 3px 10px rgba(0,0,0,.6);
+}
+.kp-hammer.wartet .kp-hammer-kreis { width: 32px; height: 32px; border-color: #5d6b80; }
+.kp-hammer.wartet .kp-hammer-kreis svg { width: 15px; height: 15px; opacity: .8; }
+.kp-uhr { background: rgba(8,14,24,.9); border: 1px solid rgba(140,180,220,.35); border-radius: 10px; padding: 0 7px; font-size: .74rem; font-variant-numeric: tabular-nums; color: #fff; white-space: nowrap; }
+.kp-hammer.wartet .kp-uhr { color: #b9cde3; font-size: .68rem; }
+.kp-hammer.aktiv .kp-hammer-kreis svg { animation: kp-hammern 1.3s ease-in-out infinite; transform-origin: 30% 80%; }
+@keyframes kp-hammern { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(-20deg); } 60% { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .kp-hammer.aktiv .kp-hammer-kreis svg { animation: none; } .kp-buehne { transition: none; } }
+
+.gebaeude-tabs {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 3; display: flex; gap: 3px; padding: 3px;
+  background: rgba(6,14,28,.9); border: 1px solid #24527e; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.55);
+}
+.gebaeude-tabs a {
+  min-width: 150px; padding: 7px 18px; text-align: center; color: #9fb7cf; text-decoration: none; font-weight: 700; font-size: .82rem;
+  letter-spacing: .08em; text-transform: uppercase; border-radius: 6px; border: 1px solid transparent;
+}
+.gebaeude-tabs a:hover { color: #fff; }
+.gebaeude-tabs a.aktiv { color: #eafcff; background: linear-gradient(180deg, rgba(44,112,170,.55), rgba(14,42,80,.75)); border-color: #2f8fb8; box-shadow: inset 0 0 12px rgba(63,224,224,.15); }
+
+.kp-popup {
+  position: absolute; top: 10px; right: 10px; z-index: 4; width: 310px; max-height: calc(100% - 66px); overflow-y: auto;
+  background: rgba(8,16,30,.95); border: 1px solid #2c5f8c; border-radius: 10px; padding: 12px 12px 10px; box-shadow: 0 10px 30px rgba(0,0,0,.6); font-size: .84rem;
+}
+.kp-karte.popup-links .kp-popup { right: auto; left: 10px; }
+.kp-zu { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: #9fb7cf; font-size: 1.5rem; line-height: 1; cursor: pointer; padding: 4px 6px; }
+.kp-zu:hover { color: #fff; }
+.kp-kopf { display: flex; gap: 10px; align-items: center; padding-right: 22px; }
+.kp-kopf img { width: 38px; height: 38px; border-radius: 6px; border: 1px solid #24527e; background: #0a1a30; }
+.kp-kopf h3 { margin: 0; color: #fff; font-size: 1.05rem; display: flex; align-items: center; gap: 6px; }
+.kp-stufe-gross { color: #9fb7cf; }
+.kp-stufe-gross b { color: var(--gold); }
+.kp-effekt { margin: 8px 0 4px; color: #d8ecff; font-size: .8rem; }
+.kp-effekt span { color: #8fb0cc; }
+.kp-zeile { margin: 3px 0; color: #b9cde3; font-size: .78rem; }
+.kp-abschnitt { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid rgba(140,180,220,.2); font-weight: 700; color: #fff; }
+.kp-abschnitt span, .kp-abschnitt small { color: #9fb7cf; font-weight: 400; font-size: .76rem; }
+.kp-wirkung-neu { margin: 0 0 5px; color: #8fd8a8; font-size: .76rem; }
+.kp-kosten { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.kp-kosten li { display: grid; grid-template-columns: 20px 1fr auto; gap: 6px; align-items: center; }
+.kp-kosten li b { font-variant-numeric: tabular-nums; }
+.kp-kosten li.fehlt b { color: var(--schlecht); }
+.kp-bauzeit { margin: 6px 0 8px; }
+.kp-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; }
+.kp-knoepfe .knopf { min-height: 36px; }
+.kp-knoepfe .grund { grid-column: 1 / -1; margin: 0; font-size: .74rem; }
+.kp-knoepfe .grund:empty { display: none; }
+.kp-schlange { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.kp-schlange li { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 3px 7px; border: 1px solid rgba(140,180,220,.2); border-radius: 5px; background: rgba(255,255,255,.03); font-size: .76rem; }
+.kp-schlange li.aktiv { border-color: #2f8fb8; background: rgba(47,143,184,.12); }
+.kp-schlange li b { font-variant-numeric: tabular-nums; }
+.kp-weg { background: none; border: 0; color: #ff8a8a; cursor: pointer; padding: 0 2px; font-size: .9rem; }
+.kp-leer { margin: 2px 0; font-size: .76rem; }
+.kp-startplaetze { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 4px; }
+.kp-startplaetze li { display: grid; grid-template-columns: 26px 1fr auto; gap: 6px; align-items: center; font-size: .78rem; }
+.kp-startplaetze li small { color: #9fb7cf; }
+.kp-startplaetze .buchstabe { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #10141c; border: 1px solid #6f7f96; color: #fff; }
+.kp-startplaetze .knopf.klein { min-height: 28px; padding: .2rem .55rem; }
+.gebaeude-liste > summary { cursor: pointer; list-style: none; }
+.gebaeude-liste > summary::-webkit-details-marker { display: none; }
+.gebaeude-liste > summary::before { content: "▸"; margin-right: 4px; }
+.gebaeude-liste[open] > summary::before { content: "▾"; }
+@media (max-width: 700px) {
+  /* Handy: Popup unter der Karte statt darüber – die Karte bleibt frei antippbar */
+  .kp-popup, .kp-karte.popup-links .kp-popup { position: relative; top: auto; left: auto; right: auto; width: auto; max-height: none; margin: 6px; z-index: 1; }
+  .kp-karte.popup-rechts .kp-buehne, .kp-karte.popup-links .kp-buehne { transform: none; }
+  .gebaeude-tabs { position: sticky; left: auto; bottom: auto; transform: none; margin: 6px auto; width: max-content; }
+  .gebaeude-tabs a { min-width: 120px; padding: 7px 10px; }
+  .kp-schild { font-size: .72rem; padding: 2px 7px 2px 5px; }
+}
+.kp-schild.rand-rechts { transform: translate(-82%, -100%); }
+.kp-schild.rand-links { transform: translate(-18%, -100%); }

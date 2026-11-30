@@ -6,7 +6,7 @@
 ## Kurzüberblick
 
 **Sternenspiel** (Arbeitstitel, auch „Sternenreich“/„Weltraumspiel“) ist ein Offline-Aufbauspiel im Weltraum für den Browser
-im Retro-Stil klassischer Browser-Weltraumspiele: links das Menü, in der Mitte das Inhaltsfeld, oben die Rohstoffe.
+im Retro-Stil klassischer Browser-Weltraumspiele: unten die Symbolleiste (Hauptmenü), links Planet + Planetenliste, in der Mitte das Inhaltsfeld, oben die Rohstoffe. Gebäude werden auf einer isometrischen Planetenkarte gebaut (Tabs Produktion | Anlagen).
 Grafiken sind **eigene SVGs** (`assets/`, erzeugt mit `tools/erzeuge-grafiken.js`) – keine fremden Assets.
 
 - Reines **HTML/CSS/JavaScript** – kein Build, kein Server, keine externen Quellen (CDNs, Schriften).
@@ -30,7 +30,7 @@ Seite einmal selbst neu oder zeigt „Neu laden“. Spielstände bitte **nicht**
 - **Werft** (0.9.0, Schiffsliste nach Sandro 0.10.0): 25 Schiffe (Kampf/Hilf/Spezial; 0.11.4: Frachter-Leiter 5k/50k/250k/1M), 5 Waffentypen, 2 Hüllen, Werftaufträge unbegrenzt, Solarsatelliten hier gebaut, Platzhalterbilder
 
 
-- **Menü** links in fester Reihenfolge: Übersicht, Ressourcen, Anlagen, Forschung, Werft, Verteidigung, Flotte, Weltraum
+- **Menü** unten in fester Reihenfolge (0.25.0): Übersicht, Gebäude (Produktion | Anlagen), Forschung, Werft, Verteidigung, Flotte, Weltraum, Rangliste, Nachrichten
 - **Übersicht**: Hauptplanet mit Koordinaten (Sektor:System:Planet), Sektor, System; Punkte, laufender Bauauftrag;
   Knöpfe Speichern / Laden / Spieler wechseln / Zurücksetzen / **Neues Spiel (alles löschen)**
 - **Ressourcen**: Rohstofftabelle (Bestand, Produktion, Verbrauch, Netto je Std.), Energiebilanz mit Produktionsfaktor,
@@ -96,6 +96,7 @@ Grafiken neu erzeugen: `node tools/erzeuge-grafiken.js`
     geologie.js           ← Rohölvorkommen-Funde der Geologiestation (24-Std.-Takt, Fund-Log)
     speicher.js           ← Speichern/Laden/Löschen
   js/ui/format.js, app.js ← Formate + Oberfläche (Menü, Seiten, Navigation per #anker)
+  js/ui/planetenkarte.js ← 0.25.0: isometrische SVG-Planetenkarte der Seite „Gebäude“ (Hintergründe, Bauplätze, Sprites)
   tests/                  ← Node-Tests + Browser-Playtest
   playtest/               ← Screenshots kapitel3-*.png, kapitel2*-*.png (und ältere kapitel1-*.png)
   docs/                   ← SPEZIFIKATION.md, KAPITELPLAN.md, OFFENE-PUNKTE.md

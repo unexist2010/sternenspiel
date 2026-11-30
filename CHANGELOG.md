@@ -1,5 +1,22 @@
 # Changelog – Sternenspiel
 
+## [0.25.0] – 2026-11-30 – Gebäude: isometrische Planetenkarte (Sandro pt85u, Konzept STE-1)
+
+- **Hauptmenü als Symbolleiste unten** (wie in den Konzeptbildern): Übersicht · **Gebäude** · Forschung · Werft · Verteidigung · Flotte · Weltraum · Rangliste · Nachrichten – jeder Punkt mit eigenem Linien-Symbol, Ungelesen-Badge an Nachrichten. Die linke Leiste zeigt nur noch Planet, Planetenliste und Speichern/Spieler wechseln/Neues Spiel.
+- **„Ressourcen“ + „Anlagen“ → „Gebäude“** mit Sub-Tabs **Produktion | Anlagen** (unten mittig auf der Karte). Alte Adressen werden umgeleitet: `#ressourcen` → `#gebaeude/produktion`, `#anlagen` → `#gebaeude/anlagen`, `#anlagen/raumflughafen` → `#gebaeude/anlagen/raumflughafen`; alle internen Links angepasst.
+  - Produktion: Metallmine, Siliziummine, Bohrstation, Solarfarm, Ölverbrennungsstation, Kunststoffwerk T1/T2/T3.
+  - Anlagen: Forschungseinrichtung, Werft, Verteidigungswerft, Raumflughafen, Geologiestation. Solarsatelliten bleiben in der Werft.
+- **Isometrische Planetenkarte** je Tab (`js/ui/planetenkarte.js`, reines SVG, keine Bilddateien, kein 3D): breite, flache Ebene; Produktion = Wüstenplanet bei Nacht mit großem Planeten am Horizont, Anlagen = Frost-Hochebene im Sonnenuntergang mit Gasriese, Mond und Schiffen. Quadratische Bauplätze (leer = „+“, gesperrt = Schloss), Straßen mit Lichtern.
+  - Gebäude-Sprites wachsen sichtbar in 4 Stufen (1–4, 5–9, 10–14, ab 15: größer + mehr Teile), Plätze stehen leicht schräg.
+  - Schild mit Name + Stufe; **grüner Doppelpfeil**, wenn die nächste (geplante) Stufe mit den aktuellen Rohstoffen bezahlbar ist (live).
+  - **Hammer-Badge** mit Restzeit (hh:mm:ss) am Gebäude im Bau; wartende Einträge mit kleinerem Hammer und geschätzter Restzeit („≈“, ohne Wartezeit auf Rohstoffe).
+  - **Raumflughafen** als großes Startfeld mit SpaceX-artigen Starttürmen + Raketen: je gebautem Startplatz ein Turm (max. 3 sichtbar, A–C, bei mehr „C+n“), daneben ein weiterer Turm für den nächsten Buchstaben („+“ wenn baubar, sonst Schloss).
+  - Keine Verteidigungsgeschütze und keine Schilde auf der Karte.
+- **Info-Popup** per Klick auf Gebäude/Schild/Platz: Stufe, Effekt, Zusatzinfos (Ertrag jetzt, Vorkommen, Fund-Countdown, Links zu Forschung/Werft/Verteidigung), nächste Stufe mit Wirkung, Kosten (fehlende rot), Bauzeit, **Ausbauen** (nur wenn sofort startbar) und **Einreihen** (auch ohne Rohstoffe), Warteschlange mit Entfernen. Raumflughafen-Popup mit Startplatz-Liste (Bauen/Ausbauen) und „Startplätze verwalten“. Geologiestation: „Fund-Log anzeigen“, im Master „Fund sofort auslösen“. Die Karte verschiebt sich leicht zur Seite; **keine Hervorhebung** des gewählten Gebäudes. Schließen mit ×, Klick ins Leere oder Esc. Handy: Popup unter der Karte, Karte horizontal scrollbar.
+- **Nichts entfällt:** unter der Karte stehen weiter Bauauftrag + Warteschlange, Energiebilanz, Rohstofftabelle, „Produktion je Gebäude“ mit Reglern (Produktion) bzw. Planet-Box (Anlagen) und zuklappbar die bisherige **Gebäudeliste mit allen Details** (inkl. Fund-Log, Solarsatelliten-Kachel). Startplatz-Seite A–Z unverändert.
+- Spiellogik unverändert (Warteschlange 10, Einreihen ohne Rohstoffe, Kosten/Bauzeiten aus `gebaeude.js`, Tempo 5×, Punkte); Spielstände kompatibel (keine Migration).
+- Tests: `tests/planetenkarte.test.js` (2), Menü-Test angepasst – 163/163. Neuer Browser-Playtest `tests/playtest-gebaeude.js` (Desktop + Handy, 84/84). Die alten Playtests Kapitel 2/2b/3/4/5 rufen noch die früheren Seiten `#anlagen`/`#ressourcen` als Kachelansicht auf und sind dafür veraltet.
+
 ## [0.24.1] – 2026-11-01 – Universums-Tempo 5× (Sandro pt74u)
 
 - `SS.BALANCE.WIRTSCHAFT` = { PRODUKTION_FAKTOR: 5, BAU_TEMPO: 5, FORSCHUNG_TEMPO: 5 } (vorher 2/2/2): Produktion ×5, Bau-/Werft-/Verteidigungs- und Forschungszeiten ÷5. Strom/Ölverbrennung unverändert.

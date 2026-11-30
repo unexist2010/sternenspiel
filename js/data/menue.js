@@ -1,7 +1,9 @@
 /*
- * Sternenspiel – Hauptmenü (linke Leiste).
+ * Sternenspiel – Hauptmenü (0.25.0: Symbolleiste unten).
  * FEST (Sandro): diese Punkte (0.21.0: + Rangliste als 9.) in genau dieser Reihenfolge:
  *   Übersicht, Ressourcen, Anlagen, Forschung, Werft, Verteidigung, Flotte, Weltraum.
+ * 0.25.0 (Sandro pt85u): Ressourcen + Anlagen → ein Punkt „Gebäude“ (Sub-Tabs Produktion | Anlagen, Planetenkarte);
+ *   das Hauptmenü ist jetzt eine Symbolleiste unten (wie in den Konzeptbildern).
  * Inhalt haben: Übersicht, Ressourcen (Kapitel 1/2), Anlagen (Kapitel 2) und Forschung (Kapitel 3). Alle anderen Seiten zeigen nur
  * Titel + neutralen Platzhalter.
  * Jeder Menüpunkt bzw. einzelne Mechaniken bekommen später eigene Kapitel (docs/KAPITELPLAN.md).
@@ -15,8 +17,7 @@
 
   SS.DATEN.menue = Object.freeze([
     Object.freeze({ id: "uebersicht",   name: "Übersicht",    platzhalter: false }),
-    Object.freeze({ id: "ressourcen",   name: "Ressourcen",   platzhalter: false }),
-    Object.freeze({ id: "anlagen",      name: "Anlagen",      platzhalter: false }),
+    Object.freeze({ id: "gebaeude",     name: "Gebäude",      platzhalter: false }), // 0.25.0 (Sandro pt85u): Ressourcen + Anlagen zusammengelegt
     Object.freeze({ id: "forschung",    name: "Forschung",    platzhalter: false }),
     Object.freeze({ id: "werft",        name: "Werft",        platzhalter: false }),
     Object.freeze({ id: "verteidigung", name: "Verteidigung", platzhalter: false }),
@@ -25,6 +26,9 @@
     Object.freeze({ id: "rangliste",    name: "Rangliste",    platzhalter: false }), // 0.21.0 (Sandro pt61u)
     Object.freeze({ id: "nachrichten",  name: "Nachrichten",  platzhalter: false })  // 0.23.0 (Sandro pt67u)
   ]);
+
+  /** 0.25.0: alte Menüpunkte → neue Adresse (alte Links/Lesezeichen bleiben gültig). */
+  SS.DATEN.menueAlias = Object.freeze({ ressourcen: "gebaeude/produktion", anlagen: "gebaeude/anlagen" });
 
   SS.DATEN.menuePunkt = function (id) {
     for (var i = 0; i < SS.DATEN.menue.length; i++) if (SS.DATEN.menue[i].id === id) return SS.DATEN.menue[i];

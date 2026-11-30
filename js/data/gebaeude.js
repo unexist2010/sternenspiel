@@ -22,7 +22,7 @@
  *  sperre        { flag }                     → nur baubar ab BALANCE.KUNSTSTOFFWERK_FREISCHALT_PUNKTE[flag] Punkten bzw. wenn
  *                                               zustand.freigeschaltet[flag] === true (wird beim Erreichen gesetzt); Master ignoriert
  *  info          ausführliche Beschreibung für das Info-Fenster (ⓘ)
- *  regler        true = Produktionsregler 0–100 % (Seite Ressourcen)
+ *  regler        true = Produktionsregler 0–100 % (Gebäude › Produktion, Tabelle „Produktion je Gebäude“)
  */
 (function (g) {
   "use strict";
@@ -61,7 +61,7 @@
       stromErzeugt: 20, regler: true },
     { id: "oelverbrennung", name: "Ölverbrennungsstation", gruppe: "energie", bild: "assets/gebaeude/oelverbrennung.svg",
       beschreibung: "Erzeugt mehr Strom als die Solarfarm, verbrennt dafür laufend Rohöl. Ohne Rohöl steht sie still.",
-      info: "Liefert je Stufe etwa doppelt so viel Strom wie die Solarfarm, verbraucht dafür dauerhaft Rohöl aus dem Lager. Mit dem Regler (Seite Ressourcen) lässt sich der Verbrauch drosseln.",
+      info: "Liefert je Stufe etwa doppelt so viel Strom wie die Solarfarm, verbraucht dafür dauerhaft Rohöl aus dem Lager. Mit dem Regler (Gebäude › Produktion, Tabelle „Produktion je Gebäude“) lässt sich der Verbrauch drosseln.",
       kosten: { metall: 900, silizium: 360, rohoel: 180 }, faktor: 1.8,
       stromErzeugt: 40, verbrauch: { rohoel: 10 }, regler: true },
     // ---- Kunststoffproduktion ----

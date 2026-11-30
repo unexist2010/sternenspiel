@@ -52,8 +52,8 @@
     function auftragBox(aufSeite) {
       var pp = p(), q = pp.verteidigungsauftraege || [], ohne = !(VT.vwStufe(pp) > 0);
       var inhalt = q.length ? q.map(auftragZeile).join("") :
-        "<p class=\"hinweis\">" + (ohne ? "Noch keine Verteidigungswerft – zuerst unter Anlagen bauen." : "Keine Anlagen im Bau. Die Warteschlange läuft unabhängig von Werft, Bau und Forschung.") + "</p>";
-      if (!aufSeite) inhalt += "<a class=\"knopf klein\" href=\"" + (ohne ? "#anlagen" : "#verteidigung") + "\">" + (ohne ? "Verteidigungswerft bauen" : "Zur Verteidigung") + "</a>";
+        "<p class=\"hinweis\">" + (ohne ? "Noch keine Verteidigungswerft – zuerst unter Gebäude › Anlagen bauen." : "Keine Anlagen im Bau. Die Warteschlange läuft unabhängig von Werft, Bau und Forschung.") + "</p>";
+      if (!aufSeite) inhalt += "<a class=\"knopf klein\" href=\"" + (ohne ? "#gebaeude/anlagen" : "#verteidigung") + "\">" + (ohne ? "Verteidigungswerft bauen" : "Zur Verteidigung") + "</a>";
       return h.box("Verteidigungs-Aufträge", inhalt, "<span class=\"box-zahl\">" + q.length + "</span>", " id=\"def-box\"");
     }
 
@@ -89,7 +89,7 @@
       var zz = z(), pp = p(), st = VT.vwStufe(pp), master = VT.istMaster(zz);
       if (!(st > 0)) {
         return h.box("Verteidigung", "<p class=\"forschung-fehlt\" id=\"def-hinweis\"><b>Verteidigungswerft bauen</b> – Verteidigungsanlagen und die Orbitalverteidigungsplattform werden in der Verteidigungswerft gebaut (Stufe 1 nötig, auch im Master-Modus).</p>" +
-          "<a class=\"knopf primaer\" href=\"#anlagen\" id=\"knopf-vw-bauen\">Verteidigungswerft bauen</a>", "", " id=\"def-info\"") + waffenTabelle();
+          "<a class=\"knopf primaer\" href=\"#gebaeude/anlagen\" id=\"knopf-vw-bauen\">Verteidigungswerft bauen</a>", "", " id=\"def-info\"") + waffenTabelle();
       }
       var vt = KA.verteilung(pp, zz), sum = function (o) { return Object.keys(o).reduce(function (s, k) { return s + o[k]; }, 0); };
       var bestand = D.verteidigung.reduce(function (s, d) { return s + (d.schutzschild ? 0 : VT.anzahl(pp, d.id)); }, 0);

@@ -61,8 +61,8 @@
     function auftragBox(aufSeite) {
       var pp = p(), q = pp.werftauftraege || [], ohne = !(WF.werftStufe(pp) > 0);
       var inhalt = q.length ? q.map(auftragZeile).join("") :
-        "<p class=\"hinweis\">" + (ohne ? "Noch keine Werft – zuerst unter Anlagen bauen." : "Keine Schiffe im Bau. Die Werft-Warteschlange läuft unabhängig von Bau und Forschung.") + "</p>";
-      if (!aufSeite) inhalt += "<a class=\"knopf klein\" href=\"" + (ohne ? "#anlagen" : "#werft") + "\">" + (ohne ? "Werft bauen" : "Zur Werft") + "</a>";
+        "<p class=\"hinweis\">" + (ohne ? "Noch keine Werft – zuerst unter Gebäude › Anlagen bauen." : "Keine Schiffe im Bau. Die Werft-Warteschlange läuft unabhängig von Bau und Forschung.") + "</p>";
+      if (!aufSeite) inhalt += "<a class=\"knopf klein\" href=\"" + (ohne ? "#gebaeude/anlagen" : "#werft") + "\">" + (ohne ? "Werft bauen" : "Zur Werft") + "</a>";
       return h.box("Werft-Aufträge", inhalt, "<span class=\"box-zahl\">" + q.length + "</span>", " id=\"werft-box\"");
     }
 
@@ -70,7 +70,7 @@
       var zz = z(), pp = p(), st = WF.werftStufe(pp), master = WF.istMaster(zz);
       if (!(st > 0)) {
         return h.box("Werft", "<p class=\"forschung-fehlt\" id=\"werft-hinweis\"><b>Werft bauen</b> – Schiffe und Solarsatelliten werden in der Werft gebaut (Stufe 1 nötig, auch im Master-Modus).</p>" +
-          "<a class=\"knopf primaer\" href=\"#anlagen\" id=\"knopf-werft-bauen\">Werft bauen</a>", "", " id=\"werft-info\"");
+          "<a class=\"knopf primaer\" href=\"#gebaeude/anlagen\" id=\"knopf-werft-bauen\">Werft bauen</a>", "", " id=\"werft-info\"");
       }
       var bestand = D.schiffe.reduce(function (s, x) { return s + (x.id === "solarsatellit" ? 0 : WF.anzahl(pp, x.id)); }, 0);
       var info = h.box("Werft", "<dl class=\"werte\"><dt>Stufe</dt><dd id=\"werft-stufe\">" + st + "</dd><dt>Bauzeit</dt><dd>÷ " + (1 + st) + " (1 + Stufe) × Roboter</dd>" +

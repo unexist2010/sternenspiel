@@ -59,3 +59,10 @@
 
 ## Universums-Tempo (0.24.0, Sandro pt72u)
 - `SS.BALANCE.WIRTSCHAFT`: PRODUKTION_FAKTOR 5 (Eco-Speed: Minen, Kunststoffwerke, Grundproduktion), BAU_TEMPO 5 (Gebäude, Startplätze, Werft, Verteidigung: Zeit ÷5), FORSCHUNG_TEMPO 5 (Forschungszeit ÷5); 0.24.0: 2/2/2. Strom/Ölverbrennung unverändert. 1/1/1 = OGame-Standard-Uni (Stand bis 0.23.1).
+
+## Gebäude-Seite / Planetenkarte (0.25.0, Sandro pt85u – FEST, Konzept STE-1)
+- Hauptmenü = Symbolleiste **unten** (Übersicht, Gebäude, Forschung, Werft, Verteidigung, Flotte, Weltraum, Rangliste, Nachrichten). „Ressourcen“ und „Anlagen“ sind zu **„Gebäude“** zusammengelegt; alte Adressen `#ressourcen`/`#anlagen[/raumflughafen]` leiten auf `#gebaeude/produktion` bzw. `#gebaeude/anlagen[/raumflughafen]` um (`SS.DATEN.menueAlias`).
+- Sub-Tabs **Produktion | Anlagen**. Produktion: Metallmine, Siliziummine, Bohrstation, Solarfarm, Ölverbrennungsstation, Kunststoffwerk T1–T3. Anlagen: Forschungseinrichtung, Werft, Verteidigungswerft, Raumflughafen, Geologiestation. Solarsatelliten in der Werft.
+- Isometrische Karte je Tab (SVG, `js/ui/planetenkarte.js`): Produktion Wüste/Planet, Anlagen Sonnenuntergang/Gasriese/Mond/Frostplateau. Feste quadratische Bauplätze, leer = „+“. Sprites wachsen in 4 Stufen (1–4 · 5–9 · 10–14 · 15+). Schild Name + Stufe, grüner Pfeil = nächste Stufe bezahlbar, Hammer-Badge mit Restzeit (laufend) bzw. geschätzter Restzeit (Warteschlange). Raumflughafen = großes Startfeld mit Starttürmen je gebautem Startplatz (A–C beschriftet) + 1 Turm für den nächsten (frei/gesperrt). Keine Verteidigung/Schilde auf der Karte.
+- Klick → Info-Popup (Stufe, Effekt, nächste Stufe, Kosten, Bauzeit, Ausbauen/Einreihen, Warteschlange); Karte darf leicht verschieben, **keine Hervorhebung** des gewählten Gebäudes (Sandro t85u).
+- Unter der Karte bleiben alle bisherigen Inhalte erreichbar (Bauauftrag, Energie, Rohstoffe, Regler, Gebäudeliste mit Fund-Log, Startplatz-Seite).
