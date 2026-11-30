@@ -96,7 +96,8 @@ Grafiken neu erzeugen: `node tools/erzeuge-grafiken.js`
     geologie.js           ← Rohölvorkommen-Funde der Geologiestation (24-Std.-Takt, Fund-Log)
     speicher.js           ← Speichern/Laden/Löschen
   js/ui/format.js, app.js ← Formate + Oberfläche (Menü, Seiten, Navigation per #anker)
-  js/ui/planetenkarte.js ← 0.25.0: isometrische SVG-Planetenkarte der Seite „Gebäude“ (Hintergründe, Bauplätze, Sprites)
+  js/ui/planetenkarte.js ← Planetenkarte der Seite „Gebäude“ (0.26.0: Bitmap-Sprites aus assets/karte/, SVG nur Ersatz)
+  assets/karte/, assets/menue/ ← 0.26.0: vorgerenderte WebP-Sprites, Hintergründe, Menüsymbole
   tests/                  ← Node-Tests + Browser-Playtest
   playtest/               ← Screenshots kapitel3-*.png, kapitel2*-*.png (und ältere kapitel1-*.png)
   docs/                   ← SPEZIFIKATION.md, KAPITELPLAN.md, OFFENE-PUNKTE.md

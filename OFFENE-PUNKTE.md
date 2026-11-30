@@ -71,3 +71,8 @@
 - **ANNAHME:** Am Raumflughafen sind höchstens 3 gebaute Türme sichtbar (A–C, bei mehr „C+n“) plus 1 Turm für den nächsten Buchstaben.
 - **Offen:** Popup kann auf dem Desktop Nachbargebäude verdecken (dann × oder Klick ins Leere). Kein Zoom/Pan per Ziehen; auf dem Handy horizontales Scrollen. Mehr Landschaftsdetails/Animationen (Rauch, Schiffe) später möglich.
 - **Offen:** Ältere Browser-Playtests Kapitel 2/2b/3/4/5 nutzen noch die alten Kachelseiten (`#anlagen`, `#ressourcen`) und müssen an die neue Seite angepasst werden; Ersatz: `tests/playtest-gebaeude.js`.
+
+## 0.26.0 – Konzept-Optik (pt86u)
+- **Erledigt:** Bitmap-Hintergründe + Sprites (4 Wuchsstufen) im Konzeptstil, Raumflughafen mit Türmen/Raketen, Konzept-Schilder/Tabs/Menüleiste.
+- **Abweichungen vom Konzept:** Karte steht im Inhaltsbereich zwischen linker Planetenleiste und rechter Flottenleiste (Konzept: Vollbild); Rohstoffe oben in der bestehenden Leiste statt Kästen rechts oben; Produktion-Hintergrund mit Mondsichel statt großem Planeten (wie v3-Vollbild); Gebäude-Sprites sind eigene Neuzeichnungen im Stil, nicht 1:1 die Konzeptgebäude; Schilder zeigen zusätzlich die Stufe.
+- **Offen:** Popup kann auf dem Desktop Nachbargebäude verdecken; evtl. eigene Sprites für mehr als 4 Wuchsstufen; Animationen (Rauch, Lichter) fehlen.

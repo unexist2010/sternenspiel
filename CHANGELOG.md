@@ -1,5 +1,18 @@
 # Changelog – Sternenspiel
 
+## [0.26.0] – 2026-11-30 – Gebäude: Konzept-Optik mit vorgerenderten Sprites (Sandro pt86u)
+
+- **Planetenkarte mit Bitmap-Grafik statt gezeichnetem SVG** – Stil, Blickwinkel und Farben wie die Konzeptbilder `produktion-final-v3*` / `anlagen-final-v3*`:
+  - Je Tab ein Hintergrundbild ohne Gebäude: Produktion = Wüste bei Nacht mit Mondsichel, Anlagen = Frostplateau im Sonnenuntergang mit Gasriese, Mond und Schiffen.
+  - Je Gebäude 4 vorgerenderte Wuchsstufen (WebP mit Transparenz; Stufe 1–4 · 5–9 · 10–14 · 15+), die sichtbar größer und ausgebauter werden: Metallmine, Siliziummine, Bohrstation, Solarfarm, Ölverbrennung, Kunststoffwerk T1/T2/T3, Forschungseinrichtung, Werft, Verteidigungswerft, Geologiestation.
+  - Raumflughafen: Startfeld, je gebautem Startplatz ein Startturm mit Rakete (A–C, ab 4 „C+n“), daneben ein leerer Turm für den nächsten Platz („+“ oder Schloss).
+  - Bauplatz-Pads: leer mit „+“, belegt; gesperrte Plätze mit Schloss.
+  - Plätze nach den Konzeptbildern angeordnet; Bühne jetzt 16:9 (1280×720) wie das Konzept.
+- **Schilder, Badges, Tabs, Menüleiste wie im Konzept:** Produktion mit freistehender Schrift, Anlagen mit dunkler Pille; grüner Doppelpfeil; Hammer-Kreis mit Zeit-Pille; Sub-Tabs PRODUKTION | ANLAGEN mit türkisem Aktiv-Rahmen; Planet-Box oben links auf der Karte; Popup im Konzeptstil (Ausbauen gefüllt, Einreihen umrandet); untere Menüleiste mit grauen 3D-Symbolen (Bitmap, SVG-Linien als Ersatz). Leere Plätze zeigen nur den Namen (ohne „nicht gebaut“). Weiterhin **kein Leuchten/Rahmen** am gewählten Gebäude.
+- Logik aus 0.25.0 unverändert (Popup, Ausbauen/Einreihen, Warteschlange, Routing, Spielstände). Die bisherige SVG-Zeichnung bleibt als Ersatz, falls die Bilder nicht laden (`SS.ui.planetenkarte.nurSvg`).
+- Neue Dateien: `assets/karte/` (55 WebP, ≈1,2 MB) und `assets/menue/` (9 WebP, ≈40 KB). Rohbilder und Freistell-Skript: `/workspace/sternenspiel-sprites/` (nicht im Repo).
+- Tests: Planetenkarte-Test um Sprites/Ersatz-SVG erweitert (164/164); Playtest Gebäude 86/86 (Desktop + Handy), Screenshots mit `SHOT_SUFFIX=-v026`.
+
 ## [0.25.0] – 2026-11-30 – Gebäude: isometrische Planetenkarte (Sandro pt85u, Konzept STE-1)
 
 - **Hauptmenü als Symbolleiste unten** (wie in den Konzeptbildern): Übersicht · **Gebäude** · Forschung · Werft · Verteidigung · Flotte · Weltraum · Rangliste · Nachrichten – jeder Punkt mit eigenem Linien-Symbol, Ungelesen-Badge an Nachrichten. Die linke Leiste zeigt nur noch Planet, Planetenliste und Speichern/Spieler wechseln/Neues Spiel.

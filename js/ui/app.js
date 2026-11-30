@@ -186,6 +186,7 @@
     zeige("spiel");
     baueRessourcenLeiste();
     baueMenue();
+    kartenBilderPruefen();
     aktualisiereMaster();
     route();
     aktualisiereLive();
@@ -225,7 +226,7 @@
 
   function baueMenue() {
     $("menue-liste").innerHTML = D.menue.map(function (m) {
-      return "<li><a href=\"#" + m.id + "\" data-seite=\"" + m.id + "\" title=\"" + m.name + "\"><span class=\"hl-symbol\">" + SS.ui.symbole.menue(m.id) +
+      return "<li><a href=\"#" + m.id + "\" data-seite=\"" + m.id + "\" title=\"" + m.name + "\"><span class=\"hl-symbol\"><img class=\"hl-bild\" src=\"assets/menue/" + m.id + ".webp?v=" + SS.VERSION + "\" alt=\"\" width=\"30\" height=\"30\" onerror=\"this.parentNode.classList.add('ohne-bild')\">" + SS.ui.symbole.menue(m.id) +
         (m.id === "nachrichten" ? "<span class=\"menue-badge\" id=\"nachrichten-badge\" hidden></span>" : "") + "</span><span class=\"hl-text\">" + m.name + "</span></a></li>";
     }).join("");
     nachrichtenBadge();
@@ -590,6 +591,13 @@
   var KARTE = SS.ui.planetenkarte;
   var PFEIL_SVG = "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M3 8.5l5-4.5 5 4.5M3 13l5-4.5 5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
   var HAMMER_SVG = "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path d=\"M13.5 4.5l6 6-2.2 2.2-2.1-2.1-8.7 8.7a1.6 1.6 0 0 1-2.3-2.3l8.7-8.7-1.6-1.6z\" fill=\"#e6edf5\"/><path d=\"M12 3l3.6-.4 4.8 4.8-1.2 1.2\" fill=\"none\" stroke=\"#e6edf5\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></svg>";
+  /** 0.26.0: Laden die Bitmap-Sprites nicht (z. B. Datei fehlt), zeichnet die Karte wieder die SVG-Ersatzgrafik. */
+  function kartenBilderPruefen() {
+    if (typeof Image === "undefined" || KARTE.nurSvg) return;
+    var probe = new Image();
+    probe.onerror = function () { KARTE.nurSvg = true; if (seite && seite.id === "gebaeude") route(true); };
+    probe.src = KARTE.bilder()[0];
+  }
   function gebaeudeTab() {
     var t = seite && seite.id === "gebaeude" ? seite.teile[0] : null;
     if (t === "produktion" || t === "anlagen") uiZustand.gebaeudeTab = t;
@@ -622,7 +630,7 @@
     var stufe = n === 0 ? (sperre ? "🔒 gesperrt" : "nicht gebaut") : "Stufe " + n;
     if (pl.id === "raumflughafen" && n > 0) stufe = "Startplätze " + p.startplaetze.filter(function (s) { return s.stufe > 0; }).length + "/" + B.STARTPLAETZE.MAX_ANZAHL;
     var h = "<button type=\"button\" class=\"kp-schild" + (n === 0 ? " leer" : "") + (pl.x > 84 ? " rand-rechts" : pl.x < 14 ? " rand-links" : "") + "\" data-plot=\"" + pl.id + "\" style=\"left:" + pl.x.toFixed(2) + "%;top:" + pl.schildY.toFixed(2) + "%\" aria-label=\"" + esc(d.name) + " – " + esc(stufe) + "\">" +
-      "<span class=\"kp-pfeil\" title=\"Ausbau leistbar\">" + PFEIL_SVG + "</span><span class=\"kp-name\">" + esc(d.name) + "</span><span class=\"kp-stufe\">" + esc(stufe) + "</span></button>";
+      "<span class=\"kp-pfeil\" title=\"Ausbau leistbar\">" + PFEIL_SVG + "</span><span class=\"kp-name\">" + esc(d.name) + "</span>" + (n === 0 ? (sperre ? "<span class=\"kp-schloss\" title=\"gesperrt\">🔒</span>" : "") : "<span class=\"kp-stufe\">" + esc(stufe) + "</span>") + "</button>";
     var au = karteAuftrag(p, pl.id);
     if (au.aktiv || au.index >= 0) {
       h += "<span class=\"kp-hammer" + (au.aktiv ? " aktiv" : " wartet") + "\" data-plot=\"" + pl.id + "\" style=\"left:" + pl.x.toFixed(2) + "%;top:" + pl.mitteY.toFixed(2) + "%\" title=\"" + (au.aktiv ? "Wird gebaut" : "In der Warteschlange (Platz " + (au.index + 1) + ") – geschätzte Restzeit") + "\">" +
@@ -709,6 +717,7 @@
     }).join("") + "</nav>";
     var karte = "<div class=\"kp-karte kp-" + tab + seiteKl + "\" id=\"planetenkarte\" data-tab=\"" + tab + "\">" +
       "<div class=\"kp-huelle\" data-tab=\"" + tab + "\"><div class=\"kp-buehne\">" + sz.svg + "<div class=\"kp-ebene\">" + sz.plaetze.map(karteSchild).join("") + "</div></div></div>" +
+      "<div class=\"kp-heimat\"><b>" + esc(aktivInfo().name) + "</b><span>[" + esc(W.koordinatenText(aktivInfo())) + "]</span></div>" +
       (gewaehlt ? kartePopup(auswahl) : "") + tabs + "</div>";
     var unten;
     if (tab === "produktion") {

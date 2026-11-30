@@ -1,4 +1,4 @@
-// Browser-Playtest 0.25.0 „Gebäude“ (Sandro pt85u): Hauptleiste unten, Sub-Tabs Produktion | Anlagen, Planetenkarte,
+// Browser-Playtest 0.25.0/0.26.0 „Gebäude“ (Sandro pt85u): Hauptleiste unten, Sub-Tabs Produktion | Anlagen, Planetenkarte,
 // Popup (Ausbauen/Einreihen/Warteschlange), Raumflughafen-Startplätze, Geologiestation, Umleitung alter Adressen.
 // Aufruf:  node tests/playtest-gebaeude.js                  → file:// (ohne Server)
 //          LIVE_URL=https://unexist2010.github.io/sternenspiel/ node tests/playtest-gebaeude.js
@@ -21,6 +21,7 @@ const LIVE = process.env.LIVE_URL || "";
 const URL_ = LIVE || pathToFileURL(path.join(__dirname, "..", "index.html")).href;
 const OUT = path.join(__dirname, "..", "playtest");
 const EXTRA = process.env.SCREENS_DIR || "";
+const SUFFIX = process.env.SHOT_SUFFIX || ""; // z. B. -v026
 fs.mkdirSync(OUT, { recursive: true }); if (EXTRA) fs.mkdirSync(EXTRA, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let fehlschlaege = 0, pruefungen = 0;
@@ -39,20 +40,27 @@ async function lauf(browser, g) {
   page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") fehler.push("console." + m.type() + ": " + m.text()); });
   const shot = async (n, voll) => {
     await page.evaluate(() => { document.getElementById("meldung").className = "meldung"; }); await sleep(350);
-    const datei = "gebaeude-" + n + (g.name === "handy" ? "-handy" : "") + ".png";
+    const datei = "gebaeude-" + n + (g.name === "handy" ? "-handy" : "") + SUFFIX + ".png";
     await page.screenshot({ path: path.join(OUT, datei), fullPage: !!voll });
     if (EXTRA) fs.copyFileSync(path.join(OUT, datei), path.join(EXTRA, datei));
   };
   const Z = (fn, arg) => page.evaluate(fn, arg);
   const unterseite = () => Z(() => document.getElementById("inhalt").getAttribute("data-unterseite"));
   const geheZu = async (hash) => { await Z((h) => { location.hash = h; }, hash); await sleep(300); };
-  const klick = async (sel) => { await page.click(sel); await sleep(250); };
+  const klick = async (sel) => {
+    try { await page.click(sel, { timeout: 8000 }); }
+    catch (e) { await page.screenshot({ path: path.join(OUT, "gebaeude-fehler-" + g.name + ".png") }); throw e; }
+    await sleep(250);
+  };
 
   await page.goto(URL_); await Z(() => localStorage.clear()); await page.reload();
   await page.fill("#eingabe-name", "Sandro"); await page.click("#knopf-neues-spiel");
   await page.waitForSelector('#inhalt[data-seite="uebersicht"]');
   if (await page.isVisible("#dialog")) await page.click("#dialog-ok");
 
+  // 0.26.0: Menüsymbole als Bitmap geladen
+  await sleep(300);
+  ok(await Z(() => Array.from(document.querySelectorAll("#menue-liste img.hl-bild")).filter((i) => i.complete && i.naturalWidth > 0).length === 9), "Menüsymbole (Bitmap, Konzept-Stil) geladen");
   // 1. Hauptleiste unten
   const menue = await Z(() => Array.from(document.querySelectorAll("#hauptleiste #menue-liste a")).map((a) => a.getAttribute("data-seite")));
   ok(JSON.stringify(menue) === JSON.stringify(["uebersicht", "gebaeude", "forschung", "werft", "verteidigung", "flotte", "weltraum", "rangliste", "nachrichten"]), "Hauptleiste unten: 9 Punkte, „Gebäude“ statt Ressourcen/Anlagen");
@@ -96,6 +104,7 @@ async function lauf(browser, g) {
   ok(await Z(() => document.querySelector("#karte-popup").getAttribute("data-gebaeude")) === "siliziummine", "Popup wechselt zur Siliziummine");
   ok(await Z(() => document.querySelector('#karte-popup [data-modus="sofort"]').disabled && !document.querySelector('#karte-popup [data-modus="einreihen"]').disabled), "Ausbauen gesperrt (Bau läuft), Einreihen frei");
   await klick('#karte-popup [data-modus="einreihen"]');
+  await klick('#karte-popup [data-aktion="karte-zu"]'); // Popup kann Nachbarn verdecken → erst schließen
   await klick('.kp-schild[data-plot="oelverbrennung"]');
   await klick('#karte-popup [data-modus="einreihen"]'); // ohne genug Rohstoffe einreihbar
   const schlange = await Z(() => (SS.app.zustand.planeten[0].bauschlange || []).map((q) => q.id));

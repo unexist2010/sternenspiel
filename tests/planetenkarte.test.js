@@ -23,5 +23,20 @@ test("Planetenkarte: Wuchsstufen und Szene", () => {
   assert.ok(leer.plaetze.every((p) => p.x > 0 && p.x < 100 && p.schildY >= 0 && p.schildY < 100));
   const a = K.szene("anlagen", { stufen: { raumflughafen: 1, werft: 12 }, gesperrt: {}, startplaetze: { liste: [{ buchstabe: "A", stufe: 10 }, { buchstabe: "B", stufe: 2 }, { buchstabe: "C", stufe: 0 }], naechster: "C", naechsterFrei: false } });
   assert.ok(/>A<\/text>/.test(a.svg) && />B<\/text>/.test(a.svg), "Starttürme A und B beschriftet");
-  assert.strictEqual((a.svg.match(/url\(#kp-rakete\)/g) || []).length, 2, "zwei Raketen für zwei gebaute Startplätze");
+  assert.strictEqual((a.svg.match(/turm-rakete\.webp/g) || []).length, 2, "zwei Raketen für zwei gebaute Startplätze");
+  assert.ok(/werft-3\.webp/.test(a.svg), "Werft Stufe 12 → Wuchsstufe 3");
+  assert.ok(/turm-leer\.webp/.test(a.svg), "nächster Turm (gesperrt) sichtbar");
+  assert.ok(/pad-plus\.webp/.test(a.svg), "leere Plätze mit +");
+});
+
+test("Planetenkarte 0.26.0: Bitmap-Sprites, SVG nur als Ersatz", () => {
+  const SS = ladeSpiel(), K = SS.ui.planetenkarte;
+  const fs = require("fs"), path = require("path");
+  K.bilder().forEach((u) => { const f = path.join(__dirname, "..", u.split("?")[0]); assert.ok(fs.existsSync(f), "Asset fehlt: " + f); });
+  const b = K.szene("produktion", { stufen: { metallmine: 16 }, gesperrt: {} });
+  assert.ok(/bg-produktion\.webp/.test(b.svg) && /metallmine-4\.webp/.test(b.svg));
+  K.nurSvg = true;
+  const f = K.szene("produktion", { stufen: { metallmine: 16 }, gesperrt: {} });
+  assert.ok(!/\.webp/.test(f.svg) && f.plaetze.length === 8, "Ersatz-SVG ohne Bilddateien");
+  K.nurSvg = false;
 });
