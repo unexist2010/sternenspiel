@@ -200,7 +200,8 @@ async function lauf(browser, g) {
       await shot("szene-" + tab + "-" + name);
     }
   }
-  ok(await Z(() => Array.from(document.querySelectorAll("#inhalt g.kp-marke text")).map((t) => t.textContent).join(",")) === "A,B,C", "Raumflughafen 15+: Buchten A, B, C beschriftet");
+  ok(await Z(() => Array.from(document.querySelectorAll("#inhalt g.kp-marke text")).map((t) => t.textContent).join(",")) === "A,B,C", "Raumflughafen 15+: Buchten A, B, C beschriftet (kein „C+n“)");
+  ok(await Z(() => !document.querySelector("#inhalt .kp-szene").classList.contains("kp-hd") && !/\/hd\//.test(document.querySelector("#inhalt .kp-szene").innerHTML)), g.name + ": Standardbilder (kein HD bei " + g.viewport.width + " px × DPR " + g.deviceScaleFactor + ")");
   ok(await Z(() => { const im = Array.from(document.querySelectorAll("#inhalt .kp-szene image")); return im.every((i) => getComputedStyle(i).filter === "none"); }), "keine Filter/Leuchten auf den Ausschnitten");
   ok(fehler.length === 0, "keine Konsolenfehler" + (fehler.length ? ": " + fehler.join(" | ") : ""));
   await ctx.close();

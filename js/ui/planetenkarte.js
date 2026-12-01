@@ -499,9 +499,19 @@
     LAYOUT[tab] = Object.keys(SZ[tab] || {}).map(function (id) { var e = SZ[tab][id]; return { id: id, cx: e.plot[0], cy: e.plot[1], gross: id === "raumflughafen" }; });
   });
 
-  function bild(name) { return ASSET + name + ".webp" + (SS.VERSION ? "?v=" + SS.VERSION : ""); }
+  // 0.28.1 (Sandro pt103u): HD-Bilder (2×, assets/szene/hd/) für große Bildschirme – nur wenn Fensterbreite ≥ 900 px
+  // und devicePixelRatio × Breite > 1280 (Handys bekommen immer die normalen Bilder). Erzwingen: SS.ui.planetenkarte.hd = true/false.
+  function hdAktiv() {
+    var k = SS.ui && SS.ui.planetenkarte;
+    if (k && typeof k.hd === "boolean") return k.hd;
+    if (typeof window === "undefined" || !window.innerWidth) return false;
+    var w = window.innerWidth, dpr = window.devicePixelRatio || 1;
+    return w >= 900 && w * dpr > 1280 * 1.15;
+  }
+  function bild(name, hd) { return ASSET + (hd ? "hd/" : "") + name + ".webp" + (SS.VERSION ? "?v=" + SS.VERSION : ""); }
+  var HD = false; // gilt für die gerade gezeichnete Szene
   function img(name, r, kl) {
-    return "<image class=\"" + (kl || "kp-sprite") + "\" href=\"" + bild(name) + "\" x=\"" + r[0] + "\" y=\"" + r[1] + "\" width=\"" + r[2] + "\" height=\"" + r[3] + "\" preserveAspectRatio=\"none\"/>";
+    return "<image class=\"" + (kl || "kp-sprite") + "\" href=\"" + bild(name, HD) + "\" x=\"" + r[0] + "\" y=\"" + r[1] + "\" width=\"" + r[2] + "\" height=\"" + r[3] + "\" preserveAspectRatio=\"none\"/>";
   }
   function markeText(x, y, text) {
     return "<g class=\"kp-marke\"><circle cx=\"" + r1(x) + "\" cy=\"" + r1(y) + "\" r=\"10\" fill=\"#0e121a\" fill-opacity=\".9\" stroke=\"#96aabe\" stroke-opacity=\".9\" stroke-width=\"1\"/><text x=\"" + r1(x) + "\" y=\"" + r1(y + 4) + "\" text-anchor=\"middle\" font-size=\"" + (text.length > 1 ? 8.5 : 11.5) + "\" font-weight=\"700\" fill=\"#ebf0f5\" font-family=\"DejaVu Sans, Segoe UI, Roboto, Verdana, sans-serif\">" + text + "</text></g>";
@@ -520,10 +530,10 @@
     sp = sp || {};
     var gebaut = (sp.liste || []).filter(function (x) { return x.stufe > 0; });
     var buchten = ["A", "B", "C"].filter(function (k) { return b[k]; });
-    var extra = Math.max(0, gebaut.length - buchten.length), naechsteMarke = false;
+    var naechsteMarke = false;
     buchten.forEach(function (k, i) {
       var p = b[k];
-      if (gebaut[i]) s += markeText(p[0], p[1], i === buchten.length - 1 && extra > 0 ? gebaut[i].buchstabe + "+" + extra : gebaut[i].buchstabe);
+      if (gebaut[i]) s += markeText(p[0], p[1], gebaut[i].buchstabe); // 0.28.1: nur A–C, kein „C+n“ (Sandro pt103u)
       else if (!naechsteMarke && sp.naechster) { naechsteMarke = true; s += sp.naechsterFrei ? markePlus(p[0], p[1]) : markeSchloss(p[0], p[1]); }
     });
     if (b.lock && !naechsteMarke && sp.naechster) s += sp.naechsterFrei ? markePlus(b.lock[0], b.lock[1]) : markeSchloss(b.lock[0], b.lock[1]);
@@ -533,7 +543,8 @@
   function szeneBild(tab, info) {
     tab = tab === "anlagen" ? "anlagen" : "produktion";
     var daten = SZ[tab] || {}, plaetze = [], teile = [];
-    var svg = "<svg class=\"kp-svg kp-bitmap kp-szene\" viewBox=\"0 0 " + BB + " " + BH + "\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Planetenkarte " + (tab === "anlagen" ? "Anlagen" : "Produktion") + "\">";
+    HD = hdAktiv();
+    var svg = "<svg class=\"kp-svg kp-bitmap kp-szene" + (HD ? " kp-hd" : "") + "\" viewBox=\"0 0 " + BB + " " + BH + "\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Planetenkarte " + (tab === "anlagen" ? "Anlagen" : "Produktion") + "\">";
     svg += img("bg-" + tab, [0, 0, BB, BH], "kp-hintergrund");
     LAYOUT[tab].forEach(function (pl) {
       var e = daten[pl.id], n = (info.stufen && info.stufen[pl.id]) || 0, t = wuchs(n), gesperrt = !!(info.gesperrt && info.gesperrt[pl.id]);
@@ -563,7 +574,8 @@
 
   SS.ui.planetenkarte = {
     szene: szene, szeneSvg: szeneSvg, szeneBild: szeneBild, wuchs: wuchs, LAYOUT: LAYOUT, BREITE: BB, HOEHE: BH, nurSvg: false,
-    bilder: function () { var l = ["bg-produktion", "bg-anlagen"]; ["produktion", "anlagen"].forEach(function (tab) { LAYOUT[tab].forEach(function (p) { l.push("pad-" + p.id); for (var i = 1; i <= 4; i++) l.push(p.id + "-" + i); }); }); return l.map(bild); },
+    bilder: function () { var l = ["bg-produktion", "bg-anlagen"]; ["produktion", "anlagen"].forEach(function (tab) { LAYOUT[tab].forEach(function (p) { l.push("pad-" + p.id); for (var i = 1; i <= 4; i++) l.push(p.id + "-" + i); }); }); return l.map(function (n) { return bild(n); }).concat(l.map(function (n) { return bild(n, true); })); },
+    hdAktiv: hdAktiv,
     tabVon: function (id) { return LAYOUT.anlagen.some(function (p) { return p.id === id; }) ? "anlagen" : LAYOUT.produktion.some(function (p) { return p.id === id; }) ? "produktion" : null; },
     ids: function (tab) { return (LAYOUT[tab] || []).map(function (p) { return p.id; }); }
   };

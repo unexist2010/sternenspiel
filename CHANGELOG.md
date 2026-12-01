@@ -1,5 +1,13 @@
 # Changelog – Sternenspiel
 
+## [0.28.1] – 2026-12-01 – Gebäude: HD-Bilder für große Bildschirme (Sandro pt103u)
+
+- **HD-Versionen (2×, Szene 2560×1440)** aller Szenenbilder in `assets/szene/hd/`: 2 Hintergründe, 13 Pad-Overlays, 52 Gebäude-Ausschnitte (67 WebP, ≈2,2 MB; Standard-Satz unverändert ≈1,1 MB).
+  - Echte höher aufgelöste Quellen gibt es nicht (Hintergründe nativ 1280×720, Gebäude-Gens nur ≈1,2–1,7× der Szene) → hochskaliert mit Real-ESRGAN x2plus, kantenabhängig gemischt mit Lanczos (Bodenkorn bleibt erhalten, kein Überschärfen); Alpha weich per Lanczos, Farbe gegen den HD-Hintergrund entmischt (saubere Kanten). Erzeugt mit `/workspace/sternenspiel-konzept/hd/hd_export.py` (nicht im Repo).
+  - **Automatische Wahl:** HD wenn Fensterbreite ≥ 900 px und Breite × devicePixelRatio > 1280 × 1,15 (z. B. 2560×1440, Retina/DPR 2). Handys und normale Desktop-Fenster (z. B. 1366 × DPR 1) laden weiter die Standard-Bilder. Beim Ändern der Fenstergröße wird bei Bedarf umgeschaltet. Override zum Testen: `SS.ui.planetenkarte.hd = true/false`.
+- **Raumflughafen:** nur noch die Buchstaben A–C an den Buchten; das Kürzel „C+n“ entfällt – weitere Startplätze über die sichtbaren Buchten hinaus bekommen keine Beschriftung in der Szene.
+- Neuer Test `tests/screenshot-hd.js` (2560×1440 DPR 1 und 1280×720 DPR 2, HD vs. Standard inkl. 1:1-Ausschnitten). Tests 164/164, Playtest Gebäude 104/104 (neu: Standard-Bilder auf Desktop 1366 und Handy), Screenshots `-v0281` und `playtest/hd-*.png`.
+
 ## [0.28.0] – 2026-12-01 – Gebäude: fertige Szenen aus dem Konzept sketch-v2 (Sandro pt102u)
 
 - **Produktion und Anlagen 1:1 aus dem freigegebenen Konzept `sketch-v2`** (Produktion + Anlagen inkl. Hangar-Raumflughafen mit Schlachtschiff):

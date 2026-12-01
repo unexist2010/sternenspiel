@@ -68,7 +68,7 @@
 ## 0.25.0 – Gebäude-Planetenkarte (pt85u)
 - **Erledigt:** Hauptleiste unten mit Symbolen, „Gebäude“ mit Sub-Tabs Produktion | Anlagen, isometrische SVG-Karte (2 Hintergründe), wachsende Sprites, Pfeil/Hammer, Raumflughafen mit Starttürmen, Info-Popup mit Ausbauen/Einreihen/Warteschlange, Umleitung alter Adressen.
 - **ANNAHME:** Wuchsstufen 1–4 / 5–9 / 10–14 / 15+; Hammer an wartenden Gebäuden zeigt eine Schätzung (Summe der Bauzeiten, ohne Wartezeit auf Rohstoffe).
-- **ANNAHME:** Am Raumflughafen sind höchstens 3 gebaute Türme sichtbar (A–C, bei mehr „C+n“) plus 1 Turm für den nächsten Buchstaben.
+- **ANNAHME:** Am Raumflughafen sind höchstens 3 gebaute Türme sichtbar (A–C; weitere ohne Beschriftung, seit 0.28.1 kein „C+n“) plus 1 Turm für den nächsten Buchstaben.
 - **Offen:** Popup kann auf dem Desktop Nachbargebäude verdecken (dann × oder Klick ins Leere). Kein Zoom/Pan per Ziehen; auf dem Handy horizontales Scrollen. Mehr Landschaftsdetails/Animationen (Rauch, Schiffe) später möglich.
 - **Offen:** Ältere Browser-Playtests Kapitel 2/2b/3/4/5 nutzen noch die alten Kachelseiten (`#anlagen`, `#ressourcen`) und müssen an die neue Seite angepasst werden; Ersatz: `tests/playtest-gebaeude.js`.
 
@@ -78,4 +78,4 @@
 - **Offen:** Popup kann auf dem Desktop Nachbargebäude verdecken; evtl. eigene Sprites für mehr als 4 Wuchsstufen; Animationen (Rauch, Lichter) fehlen.
 
 - 0.27.0: Gebäude-Seite als Vollbild-Szene; dekorative Pads ohne Funktion; Master-Schalter auf der Gebäude-Seite nicht sichtbar (Kopfzeile ausgeblendet) – auf anderen Seiten erreichbar. Anlagen-Hintergrund unverändert aus 0.26.0.
-- 0.28.0: Szenen aus sketch-v2 eingebaut. Offen: Popup (rechts) verdeckt auf dem Desktop Siliziummine/Ölverbrennung bzw. Raumflughafen – erst schließen; Hangar-Zahl folgt der Raumflughafen-Stufe, nicht der Zahl der Startplätze (bei mehr Startplätzen als Buchten „C+n“); Ausschnitte nur in 1280×720 (auf großen/Retina-Bildschirmen leicht weich); Deko-Pads entfallen (Konzept hat keine).
+- 0.28.0: Szenen aus sketch-v2 eingebaut. Offen: Popup (rechts) verdeckt auf dem Desktop Siliziummine/Ölverbrennung bzw. Raumflughafen – erst schließen; Hangar-Zahl folgt der Raumflughafen-Stufe, nicht der Zahl der Startplätze (weitere Startplätze ohne Beschriftung); HD-Bilder seit 0.28.1 nur hochskaliert (keine echten 2×-Quellen); Deko-Pads entfallen (Konzept hat keine).

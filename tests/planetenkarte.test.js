@@ -24,7 +24,7 @@ test("Planetenkarte: Wuchsstufen und Szene", () => {
   const sp = { liste: [{ buchstabe: "A", stufe: 10 }, { buchstabe: "B", stufe: 2 }, { buchstabe: "C", stufe: 0 }], naechster: "C", naechsterFrei: false };
   // 0.28.0: Hangar-Komplex nach Raumflughafen-Stufe; Buchstaben der gebauten Startplätze an den Buchten
   const a = K.szene("anlagen", { stufen: { raumflughafen: 1, werft: 12 }, gesperrt: {}, startplaetze: sp });
-  assert.ok(/raumflughafen-1\.webp/.test(a.svg) && />A\+1<\/text>/.test(a.svg), "Stufe 1: ein Hangar, A+1 (B gebaut, keine eigene Bucht)");
+  assert.ok(/raumflughafen-1\.webp/.test(a.svg) && />A<\/text>/.test(a.svg) && !/\+1</.test(a.svg), "Stufe 1: ein Hangar, nur A (kein „+n“, 0.28.1)");
   assert.ok(/werft-3\.webp/.test(a.svg), "Werft Stufe 12 → Wuchsstufe 3");
   assert.ok(/pad-forschungseinrichtung\.webp/.test(a.svg) && !/pad-werft\.webp/.test(a.svg), "Pad nur auf leeren Plätzen");
   const b = K.szene("anlagen", { stufen: { raumflughafen: 10 }, gesperrt: {}, startplaetze: sp });
@@ -39,6 +39,12 @@ test("Planetenkarte 0.26.0: Bitmap-Sprites, SVG nur als Ersatz", () => {
   K.bilder().forEach((u) => { const f = path.join(__dirname, "..", u.split("?")[0]); assert.ok(fs.existsSync(f), "Asset fehlt: " + f); });
   const b = K.szene("produktion", { stufen: { metallmine: 16 }, gesperrt: {} });
   assert.ok(/bg-produktion\.webp/.test(b.svg) && /metallmine-4\.webp/.test(b.svg) && /assets\/szene\//.test(b.svg));
+  K.hd = true;
+  const hd = K.szene("anlagen", { stufen: { werft: 3 }, gesperrt: {} });
+  assert.ok(/assets\/szene\/hd\/bg-anlagen\.webp/.test(hd.svg) && /hd\/werft-1\.webp/.test(hd.svg) && /kp-hd/.test(hd.svg), "HD-Bilder (0.28.1)");
+  K.hd = false;
+  assert.ok(!/\/hd\//.test(K.szene("anlagen", { stufen: {}, gesperrt: {} }).svg), "Standardbilder ohne HD");
+  delete K.hd;
   K.nurSvg = true;
   const f = K.szene("produktion", { stufen: { metallmine: 16 }, gesperrt: {} });
   assert.ok(!/\.webp/.test(f.svg) && f.plaetze.length === 8, "Ersatz-SVG ohne Bilddateien");

@@ -1487,7 +1487,16 @@
   });
   window.addEventListener("scroll", function () { if (info.knopf && !info.angeheftet) schliesseInfo(); else if (info.knopf) positioniereInfo(); }, { passive: true });
   window.addEventListener("hashchange", function () { schliesseInfo(); route(); });
-  window.addEventListener("resize", function () { passeKopfAn(); if (info.knopf) positioniereInfo(); });
+  window.addEventListener("resize", function () { passeKopfAn(); if (info.knopf) positioniereInfo(); hdPruefen(); });
+  // 0.28.1: HD-Bilder der Gebäude-Szene nachladen bzw. abschalten, wenn sich Fenstergröße/Zoom ändert
+  var hdZeit = null;
+  function hdPruefen() {
+    clearTimeout(hdZeit);
+    hdZeit = setTimeout(function () {
+      var sz = document.querySelector("#inhalt .kp-szene");
+      if (sz && KARTE.hdAktiv && KARTE.hdAktiv() !== sz.classList.contains("kp-hd")) route(true);
+    }, 300);
+  }
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if (!$("dialog").hidden) $(!$("dialog-abbrechen").hidden ? "dialog-abbrechen" : "dialog-ok").click();
