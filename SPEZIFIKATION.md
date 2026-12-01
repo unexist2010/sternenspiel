@@ -73,3 +73,11 @@ Szenen aus dem Konzept `sketch-v2`: Hintergrund ohne Pads je Tab (`assets/szene/
 
 ### Gebäude-Seite (ab 0.27.0)
 Vollbild-16:9-Szene ohne Seitenleisten/Rohstoffleiste; Overlays Planet-Box (oben links) und Rohstoff-Spalte (oben rechts). Gebaute Gebäude stehen ohne Pad direkt auf dem Boden (Schatten, Farbangleichung, Staubrand); leere Plätze als eingelassene „+“-Pads.
+
+## Übersicht als Planeten-Szene (0.29.0, Sandro pt105u–pt107u – FEST, Konzept A2)
+- Übersicht = Vollbild-Szene (wie Gebäude: Kopf/Seitenmenü/Flottenleiste aus, Hauptleiste unten). Mitte: Planetenbild `planet.bild` vor Raumhintergrund `planet.hintergrund`; Name, Planettyp, Sektor/System/Position.
+- **Planetenleiste oben:** je Planet Kachel (Bild, Name, Koordinaten, ★ Heimat, erster laufender Auftrag mit Restzeit + Balken, weitere als Symbole). Aktiv = türkis, angegriffen = rot + „!“. Wechsel: Klick, ‹ ›, Q / E (rundum; Q/E global außer in Eingabefeldern/Dialogen). 7 Kacheln sichtbar, danach scrollen; „+ Kolonie gründen (n frei)“ wenn `maxKolonien − kolonien > 0`.
+- Links: Kommandant (Punkte, Rang), Laufende Aufträge (Bau, Forschung, Werft, Verteidigung des aktiven Planeten), Nachrichten (letzte 4). Rechts: Rohstoffe, Flottenbewegungen. Angriffsbanner aus `z.eingehendeAngriffe` = [{ id, planet, von, anzahl, ankunft }] (nur ausstehende, auf eigene Planeten).
+- **Planetenbilder:** 10 Bilder (Wüste, Eis, Ozean, Dschungel, Lava, Gasriese, Giftwelt, Ringplanet, Kristall, Fels), 4 Hintergründe. Zuteilung `SS.kern.zustand.bildZuteilen(z, p, zufall)`: bei erster Besiedelung (Heimat, Kolonie, Testkolonie) zufällig aus unbenutzten Bildern, sonst aus allen; Hintergrund unabhängig. Spielstand v13: fehlende/ungültige Werte werden beim Laden zugeteilt.
+- Handy (≤ 820 px): Elemente untereinander, Leiste wischbar. HD-Hintergrund nach `SS.ui.planetenkarte.hdAktiv()`.
+

@@ -164,7 +164,7 @@
     // Zweitplanet + Gegner auf Nachbar-Positionen im Heimatsystem
     var nb = nachbarn(z, 3);
     var kol = z.planeten.filter(function (p) { return p.id === "test-kolonie"; })[0];
-    if (!kol) { kol = SS.kern.zustand.neuerPlanet(false); kol.id = "test-kolonie"; z.planeten.push(kol); }
+    if (!kol) { kol = SS.kern.zustand.neuerPlanet(false); kol.id = "test-kolonie"; z.planeten.push(kol); SS.kern.zustand.bildZuteilen(z, kol); }
     kol.name = "Testkolonie"; kol.koordinaten = nb[0]; kol.schiffe = { kleiner_frachter: 1 }; kol.verteidigung = {};
     kol.gebaeude.raumflughafen = 1; kol.startplaetze[0].stufe = 1;
     z.gegner = [

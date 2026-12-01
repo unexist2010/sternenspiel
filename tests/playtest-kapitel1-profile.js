@@ -60,6 +60,8 @@ function neueSeite(ctx, basis) {
 }
 
 async function menueKnopf(page, handy, sel) {
+  // 0.29.0: Übersicht/Gebäude sind Vollbild-Szenen ohne Kopf und Seitenmenü → für Menüknöpfe auf eine normale Seite wechseln
+  if (await page.evaluate(() => document.body.classList.contains("vollbild-karte"))) { await page.evaluate(() => { location.hash = "#forschung"; }); await sleep(300); }
   if (handy) { await page.click("#knopf-menue-auf"); await sleep(280); }
   await page.click(sel);
 }
@@ -192,11 +194,11 @@ async function hauptablauf(browser, bname, g, basis) {
   ok(await page.isVisible("#bildschirm-spiel"), "Neuer Spieler trotzdem möglich");
   // Alle 8 Seiten erreichbar
   let seitenOk = true;
-  for (const id of ["uebersicht", "ressourcen", "anlagen", "forschung", "werft", "verteidigung", "flotte", "weltraum"]) {
+  for (const id of ["uebersicht", "gebaeude", "forschung", "werft", "verteidigung", "flotte", "weltraum", "rangliste", "nachrichten"]) { // 0.25.0: #ressourcen/#anlagen → #gebaeude
     await page.evaluate((i) => { location.hash = "#" + i; }, id);
     try { await page.waitForSelector(`#inhalt[data-seite="${id}"]`, { timeout: 3000 }); } catch (e) { seitenOk = false; }
   }
-  ok(seitenOk, "Alle 8 Menüseiten laufen weiter");
+  ok(seitenOk, "Alle 9 Menüseiten laufen weiter");
   const echteFehler = fehler.filter((f) => !/console\.error: (Spielstand|Alter|Spielerliste)/.test(f));
   ok(echteFehler.length === 0, "Keine Seitenfehler/fremden Anfragen" + (echteFehler.length ? ":\n  " + echteFehler.join("\n  ") : ""));
   if (bname === "chromium") { await page.evaluate(() => { localStorage.clear(); }); }

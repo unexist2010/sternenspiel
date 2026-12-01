@@ -65,6 +65,8 @@
   function jetzt() { return Date.now(); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function icon(r, cls) { return "<img class=\"" + (cls || "rs-icon") + "\" src=\"" + r.icon + "\" alt=\"\" width=\"22\" height=\"22\">"; }
+  /** 0.29.0: eigenes Planetenbild (planet.bild, klein = 128er Thumb). */
+  function planetFoto(p, cls, klein) { var b = D.planetBildNachNr(p && p.bild); return "<img class=\"" + (cls || "") + "\" src=\"" + D.planetBildPfad(p && p.bild, klein !== false) + "\" alt=\"" + esc(b.name) + "\">"; }
   function planetBild(p, cls) { return "<img class=\"" + cls + "\" src=\"assets/planeten/" + p.typ.id + ".svg\" alt=\"" + esc(p.typ.name) + "\">"; }
 
   // Speicher: localStorage kann bei file:// in manchen Browsern gesperrt sein → Ersatz im Arbeitsspeicher
@@ -242,11 +244,11 @@
   /** 0.18.0 (Sandro t49u): Planetenliste links wie OGame – Heimat + Kolonien anklickbar, aktiver Planet markiert. */
   function bauePlanetenListe() {
     var h = aktivInfo(), pl = W.planet(h.system, h.planet), ak = hp();
-    $("menue-planet").innerHTML = planetBild(pl, "") + "<div><b>" + esc(h.name) + "</b><span>[" + W.koordinatenText(h) + "]</span><small>" + esc(zustand.name) + "</small></div>";
+    $("menue-planet").innerHTML = planetFoto(ak, "") + "<div><b>" + esc(h.name) + "</b><span>[" + W.koordinatenText(h) + "]</span><small>" + esc(zustand.name) + "</small></div>";
     var liste = $("planeten-liste"); if (!liste) return;
     liste.innerHTML = "<div class=\"planeten-kopf\">Planeten <span>" + zustand.planeten.length + "</span></div><ul>" + zustand.planeten.map(function (p, i) {
       var k = planetKoord(p), bild = W.planet(k.system, k.planet);
-      return "<li><a href=\"#\" data-planet=\"" + esc(p.id) + "\" class=\"" + (p === ak ? "aktiv" : "") + "\"" + (p === ak ? " aria-current=\"true\"" : "") + ">" + planetBild(bild, "") +
+      return "<li><a href=\"#\" data-planet=\"" + esc(p.id) + "\" class=\"" + (p === ak ? "aktiv" : "") + "\"" + (p === ak ? " aria-current=\"true\"" : "") + ">" + planetFoto(p, "") +
         "<span><b>" + esc(i === 0 ? zustand.heimat.name : p.name || "Kolonie") + schildSymbol(p) + "</b><small>[" + W.koordinatenText(k) + "]" + (i === 0 ? " · Heimat" : "") + "</small></span></a></li>";
     }).join("") + "</ul>";
   }
@@ -257,7 +259,7 @@
     return box("Angriffsschild", "<p class=\"hinweis\">Bonusgegenstand (vorerst frei): wehrt " + S.DAUER_H + " Std. lang jeden Angriff auf den Planeten ohne Kampf ab (keine Verluste, keine Beute). Kosten " + F.zahl(S.KOSTEN_ROHOEL) + " Rohöl, danach " + S.ABKLING_H + " Std. Abklingzeit. Ein eigener Angriff von diesem Planeten beendet den Schild. <span class=\"annahme-marke\">Annahme</span></p>" +
       "<ul class=\"schild-liste\" id=\"schild-liste\">" + zustand.planeten.map(function (p, i) {
         var st = BG.schildStatus(p, t), pr = BG.schildPruefe(zustand, p, t), k = planetKoord(p);
-        return "<li data-planet=\"" + esc(p.id) + "\"" + (st.aktiv ? " class=\"aktiv\"" : "") + ">" + planetBild(W.planet(k.system, k.planet), "") + "<span><b>" + esc(i === 0 ? zustand.heimat.name : p.name || "Kolonie") + schildSymbol(p) + "</b><small>[" + W.koordinatenText(k) + "] · " +
+        return "<li data-planet=\"" + esc(p.id) + "\"" + (st.aktiv ? " class=\"aktiv\"" : "") + ">" + planetFoto(p, "") + "<span><b>" + esc(i === 0 ? zustand.heimat.name : p.name || "Kolonie") + schildSymbol(p) + "</b><small>[" + W.koordinatenText(k) + "] · " +
           (st.aktiv ? "aktiv noch " + F.dauer(st.rest) : st.abklingen ? "lädt nach: " + F.dauer(st.rest) : "aus") + "</small></span>" +
           (st.aktiv ? "" : "<button type=\"button\" class=\"knopf klein\" data-aktion=\"schild-an\" data-id=\"" + esc(p.id) + "\"" + (pr.ok ? "" : " disabled title=\"" + esc(pr.grund) + "\"") + ">🛡 Aktivieren" + (pr.kosten ? " (" + F.zahl(pr.kosten) + " Rohöl)" : "") + "</button>") + "</li>";
       }).join("") + "</ul>", "", " id=\"schild-box\"");
@@ -298,7 +300,8 @@
     schliesseInfo();
     $("inhalt").innerHTML = "<h1 class=\"seiten-titel\">" + m.name + "</h1>" + html;
     $("inhalt").setAttribute("data-seite", id);
-    document.body.classList.toggle("vollbild-karte", id === "gebaeude" && seite.teile[1] !== "raumflughafen"); // 0.27.0: Karte als Vollbild-Szene
+    document.body.classList.toggle("vollbild-karte", (id === "gebaeude" && seite.teile[1] !== "raumflughafen") || id === "uebersicht"); // 0.27.0: Karte als Vollbild-Szene · 0.29.0: Übersicht (Konzept A2)
+    if (id === "uebersicht") UE().nachRender($("inhalt"));
     $("inhalt").setAttribute("data-unterseite", id === "gebaeude" ? (seite.teile[1] || gebaeudeTab()) : (seite.teile[0] || ""));
     karteScrollSetzen();
     document.title = m.name + " – Sternenspiel";
@@ -316,6 +319,11 @@
   function WU() {
     return werftUi || (werftUi = SS.ui.werft({ esc: esc, box: box, kostenHtml: kostenHtml, infoKnopf: infoKnopf,
       zustand: function () { return zustand; }, hp: hp }));
+  }
+  var uebersichtUi = null;
+  function UE() {
+    return uebersichtUi || (uebersichtUi = SS.ui.uebersicht({ esc: esc, zustand: function () { return zustand; }, hp: hp, planetKoord: planetKoord, schildSymbol: schildSymbol,
+      planetName: function (p) { return p === zustand.planeten[0] ? zustand.heimat.name : (p.name || "Kolonie"); } }));
   }
   var flotteUi = null;
   function FU() {
@@ -453,9 +461,9 @@
 
   // ---------- Seiten ----------
   function seiteUebersicht() {
-    var h = aktivInfo(), pl = W.planet(h.system, h.planet), sys = W.system(h.system);
+    var h = aktivInfo();
     var planetBox = box(hp() === zustand.planeten[0] ? "Hauptplanet" : "Kolonie",
-      "<div class=\"planet-karte\">" + planetBild(pl, "planet-bild") + "<dl class=\"werte\">" +
+      "<div class=\"planet-karte\">" + planetFoto(hp(), "planet-bild") + "<dl class=\"werte\">" +
       "<dt>Planet</dt><dd id=\"uebersicht-planet\">" + esc(h.name) + schildSymbol(hp()) + "</dd>" +
       "<dt>Koordinaten</dt><dd><span class=\"koord\" id=\"uebersicht-koordinaten\" title=\"Sektor:System:Planet\">[" + W.koordinatenText(h) + "]</span></dd>" +
       "<dt>Sektor</dt><dd>" + W.sektor(h.sektor).name + "</dd>" +
@@ -482,7 +490,9 @@
       "<dt>Reicht noch</dt><dd data-live=\"reichweite\"></dd>" +
       "<dt>Nächster Fund in</dt><dd data-live=\"geo-countdown\"></dd></dl>" +
       "<p class=\"hinweis\">Die Bohrstation fördert aus dem Vorkommen; die Geologiestation findet alle 24 Std. ein neues Feld.</p>", "", " id=\"rohoel-box\"");
-    return planetBox + "<div class=\"zwei-spalten\">" + kommandant + bauBox() + "</div><div class=\"zwei-spalten\">" + forschungBox() + WU().auftragBox(false) + "</div><div class=\"zwei-spalten\">" + VU().auftragBox(false) + rohoel + "</div>" + schildBox() + spielstand;
+    // 0.29.0 (Konzept A2): Planeten-Szene als Vollbild, darunter die bisherigen Kästen (Details, Schild, Spielstand)
+    var szene = UE().szene({ hd: !!(KARTE.hdAktiv && KARTE.hdAktiv()), rohstoffe: karteRohstoffe() });
+    return szene + "<h2 class=\"ue-details-titel\" id=\"ue-details\">Details &amp; Spielstand</h2>" + planetBox + "<div class=\"zwei-spalten\">" + kommandant + bauBox() + "</div><div class=\"zwei-spalten\">" + forschungBox() + WU().auftragBox(false) + "</div><div class=\"zwei-spalten\">" + VU().auftragBox(false) + rohoel + "</div>" + schildBox() + spielstand;
   }
 
   function leistungText(obj, vorzeichen) {
@@ -1021,6 +1031,7 @@
       var text;
       if (art.indexOf("vert-") === 0) { var vl = VU().live(el, art, id, t); if (vl === null || vl === undefined) return; if (el.textContent !== vl) el.textContent = vl; return; }
       if (art.indexOf("flug-") === 0) { var fl = FU().live(el, art, id, t); if (fl === null || fl === undefined) return; if (el.textContent !== fl) el.textContent = fl; return; }
+      if (art.indexOf("ue-") === 0) { var ul = UE().live(el, art, id, t); if (ul === null || ul === undefined) return; if (el.textContent !== ul) el.textContent = ul; return; }
       if (art.indexOf("werft-") === 0) { var wl = WU().live(el, art, id, t); if (wl === null || wl === undefined) return; if (el.textContent !== wl) el.textContent = wl; return; }
       switch (art) {
         case "bestand-kurz": text = F.kurz(wert); break;
@@ -1390,13 +1401,15 @@
   an("inhalt", "click", function (e) {
     var b = e.target.closest("[data-aktion]");
     var plot = !b && e.target.closest("[data-plot]");
-    var kpPlanet = e.target.closest(".kp-heimat a[data-planet]");
+    var kpPlanet = e.target.closest(".kp-heimat a[data-planet], .ue-szene a[data-planet]");
     if (kpPlanet) { e.preventDefault(); wechslePlanet(kpPlanet.getAttribute("data-planet")); return; }
     if (plot) { e.preventDefault(); karteWaehle(plot.getAttribute("data-plot")); return; }
     if (!b && uiZustand.karteAuswahl && e.target.closest(".kp-buehne")) { uiZustand.karteAuswahl = null; route(true); return; }
     if (!b) return;
     var a = b.getAttribute("data-aktion");
     if (a === "karte-zu") { uiZustand.karteAuswahl = null; route(true); return; }
+    if (a === "ue-details") { var dt = $("ue-details"); if (dt && dt.scrollIntoView) dt.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (a === "ue-vorher" || a === "ue-weiter") { var nb = UE().nachbar(a === "ue-vorher" ? -1 : 1); if (nb) wechslePlanet(nb); return; }
     if (a === "liste-zeigen") {
       e.preventDefault(); var tabL = gebaeudeTab(); uiZustand.listeOffen[tabL] = true; if (b.getAttribute("data-ziel") === "fund-log") uiZustand.fundLogOffen = true; route(true);
       var listeEl = $("gebaeude-liste-" + tabL); if (listeEl) listeEl.open = true; // route() schließt zuvor geschlossene <details> wieder
@@ -1495,8 +1508,20 @@
     hdZeit = setTimeout(function () {
       var sz = document.querySelector("#inhalt .kp-szene");
       if (sz && KARTE.hdAktiv && KARTE.hdAktiv() !== sz.classList.contains("kp-hd")) route(true);
+      var ue = document.querySelector("#inhalt .ue-szene"); // 0.29.0: HD-Raumhintergrund der Übersicht
+      if (ue && KARTE.hdAktiv && KARTE.hdAktiv() !== ue.classList.contains("ue-hd")) route(true);
     }, 300);
   }
+  // 0.29.0 (Konzept A2): Q / E = vorheriger / nächster Planet (nicht in Eingabefeldern, nicht mit Strg/Alt/Meta, nicht bei offenem Dialog)
+  document.addEventListener("keydown", function (e) {
+    var k = (e.key || "").toLowerCase();
+    if ((k !== "q" && k !== "e") || e.ctrlKey || e.altKey || e.metaKey || e.repeat || !zustand) return;
+    var ziel = e.target, tag = ziel && ziel.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (ziel && ziel.isContentEditable)) return;
+    if (!$("dialog").hidden || !$("bildschirm-spiel") || $("bildschirm-spiel").hidden) return;
+    var nb = UE().nachbar(k === "q" ? -1 : 1); if (!nb) return;
+    e.preventDefault(); wechslePlanet(nb);
+  });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if (!$("dialog").hidden) $(!$("dialog-abbrechen").hidden ? "dialog-abbrechen" : "dialog-ok").click();

@@ -46,6 +46,7 @@
     p.schiffe = rest;
     if (f.ladung) Object.keys(f.ladung).forEach(function (rid) { z.rohstoffe[rid] = (z.rohstoffe[rid] || 0) + f.ladung[rid]; });
     z.planeten.push(p);
+    SS.kern.zustand.bildZuteilen(z, p); // 0.29.0: eigenes Planetenbild + Hintergrund (zufällig, unbenutzte zuerst)
     return { planet: p, schiffe: rest, ladung: f.ladung || {} };
   }
 

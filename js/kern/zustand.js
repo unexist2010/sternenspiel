@@ -12,6 +12,7 @@
  *            v6 (0.8.0): T2/T3-Freischaltung über Punkte, keine Gebäude-Obergrenze, Forschung (Stufen + Forschungsauftrag) ·
  *            v11 (0.14.1): z.gegner (Test-Gegner), z.letzterKampfbericht/letzterSpionagebericht, Planet-Koordinaten weiterer Planeten
  *            v7 (0.9.0): Werft – planet.schiffe {id: Anzahl} + planet.werftauftraege (Warteschlange)
+ *            v13 (0.29.0): planet.bild (1–10) + planet.hintergrund (1–4) – zufällig zugeteilt, alte Planeten beim Laden
  */
 (function (g) {
   "use strict";
@@ -69,10 +70,43 @@
     };
   }
 
+  /**
+   * 0.29.0 (Sandro pt106u/pt107u): Planetenbild + Raumhintergrund zuteilen, falls noch nicht vorhanden.
+   * Bild: zufällig aus den noch nicht benutzten der 10 (danach aus allen 10); Hintergrund unabhängig zufällig (1–4).
+   * Gilt auch für den Heimatplaneten. Bereits zugeteilte Werte bleiben unverändert.
+   */
+  function bildZuteilen(z, p, zufallFn) {
+    if (!p) return p;
+    var r = typeof zufallFn === "function" ? zufallFn : Math.random, N = SS.BALANCE.PLANETENBILDER || 10, H = SS.BALANCE.RAUMHINTERGRUENDE || 4;
+    var gueltig = function (v, max) { return Math.floor(v) === v && v >= 1 && v <= max; };
+    if (!gueltig(p.bild, N)) {
+      var benutzt = ((z && z.planeten) || []).filter(function (q) { return q && q !== p && gueltig(q.bild, N); }).map(function (q) { return q.bild; });
+      var alle = [], frei = [];
+      for (var i = 1; i <= N; i++) { alle.push(i); if (benutzt.indexOf(i) < 0) frei.push(i); }
+      var pool = frei.length ? frei : alle;
+      p.bild = pool[Math.min(pool.length - 1, Math.floor(r() * pool.length))];
+    }
+    if (!gueltig(p.hintergrund, H)) p.hintergrund = 1 + Math.min(H - 1, Math.floor(r() * H));
+    return p;
+  }
+
+  /**
+   * 0.29.0: Haken für die Angriffswarnung der Übersicht (Konzept A2). z.eingehendeAngriffe = [{ id, planet: Planet-ID, von, anzahl, ankunft }].
+   * Bisher füllt das nur die Testphase/Playtests – spätere KI-Angriffe tragen sich hier ein. Liefert die noch ausstehenden (ankunft > jetzt).
+   */
+  function eingehendeAngriffe(z, jetzt) {
+    var t = jetzt || Date.now(), ids = {};
+    (z.planeten || []).forEach(function (p) { ids[p.id] = true; });
+    return (Array.isArray(z.eingehendeAngriffe) ? z.eingehendeAngriffe : []).filter(function (a) { return a && ids[a.planet] && isFinite(a.ankunft) && a.ankunft > t; })
+      .sort(function (a, b) { return a.ankunft - b.ankunft; });
+  }
+
   function planetBereinigen(p, istHaupt) {
     var neu = neuerPlanet(istHaupt);
     if (!p || typeof p !== "object") return neu;
     neu.id = typeof p.id === "string" ? p.id : neu.id;
+    if (Math.floor(p.bild) === p.bild && p.bild >= 1 && p.bild <= (SS.BALANCE.PLANETENBILDER || 10)) neu.bild = p.bild; // v13
+    if (Math.floor(p.hintergrund) === p.hintergrund && p.hintergrund >= 1 && p.hintergrund <= (SS.BALANCE.RAUMHINTERGRUENDE || 4)) neu.hintergrund = p.hintergrund;
     if (isFinite(Number(p.rohoelVorkommen)) && p.rohoelVorkommen != null) neu.rohoelVorkommen = Math.max(0, Number(p.rohoelVorkommen));
     var geo = p.geologie;
     if (geo && typeof geo === "object") {
@@ -172,10 +206,12 @@
       letzterKampfbericht: null, kampfberichte: [], // 0.15.1
       letzterSpionagebericht: null,
       truemmerfelder: [],    // späteres Kapitel
+      eingehendeAngriffe: [], // 0.29.0: Angriffswarnung der Übersicht (Haken für spätere KI-Angriffe)
       ereignisse: [],
       nachrichten: [], nachrichtenZaehler: 0, // 0.23.0 Nachrichten
       einstellungen: { schildAutoaktivierung: true, master: false } // Schild: Solo-Regel (Wirkung später) · master: Testmodus je Profil
     };
+    bildZuteilen(neu, neu.planeten[0], opt.zufall); // 0.29.0: auch der Heimatplanet bekommt ein zufälliges Bild (Sandro pt107u)
     if (SS.kern.nachrichten) SS.kern.nachrichten.willkommen(neu); // 0.23.0
     return neu;
   }
@@ -255,6 +291,9 @@
       });
     });
     z.planeten = (Array.isArray(z.planeten) && z.planeten.length ? z.planeten : [null]).map(function (p, i) { return planetBereinigen(p, i === 0); });
+    z.eingehendeAngriffe = (Array.isArray(z.eingehendeAngriffe) ? z.eingehendeAngriffe : []).filter(function (a) { return a && typeof a.planet === "string" && isFinite(a.ankunft); })
+      .map(function (a, i) { return { id: String(a.id || "a" + (i + 1)), planet: a.planet, von: String(a.von || "Unbekannt"), anzahl: Math.max(0, Math.floor(Number(a.anzahl) || 0)), ankunft: Number(a.ankunft) }; });
+    z.planeten.forEach(function (p) { bildZuteilen(z, p, zufallFn); }); // v13 (0.29.0): fehlende Planetenbilder/Hintergründe zufällig zuteilen
     // v4 → v5: Rohölfelder entfallen (Hauptplanet bekommt 1.000.000 Vorkommen über planetBereinigen); vorhandene
     // Geologiestation startet ihren 24-h-Takt ab dem letzten Tick; Startplätze über Stufe 10 werden auf 10 gekappt.
     if (vorher < 5) z.planeten.forEach(function (p) {
@@ -300,5 +339,5 @@
     return z;
   }
 
-  SS.kern.zustand = { hauptplanet: hauptplanet, neuerPlanet: neuerPlanet, neuerSpielstand: neuerSpielstand, istGueltig: istGueltig, migriere: migriere };
+  SS.kern.zustand = { bildZuteilen: bildZuteilen, eingehendeAngriffe: eingehendeAngriffe, hauptplanet: hauptplanet, neuerPlanet: neuerPlanet, neuerSpielstand: neuerSpielstand, istGueltig: istGueltig, migriere: migriere };
 })(typeof globalThis !== "undefined" ? globalThis : this);

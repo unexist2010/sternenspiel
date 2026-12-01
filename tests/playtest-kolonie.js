@@ -94,7 +94,9 @@ async function lauf(browser, g) {
   ok((await page.textContent("#menue-planet")).includes(g1.koord), "Wechsel: Kolonie aktiv im Menü");
   await geheZu("#flotte", "flotte");
   ok(!!(await page.$('input[data-send-menge="korvette"]')) && !!(await page.$("#send-planeten")), "Kolonie-Flotte im Sendefenster + Schnellwahl eigene Planeten");
-  await geheZu("#anlagen", "anlagen"); await shot("anlagen" + (handy ? "-handy" : ""));
+  await geheZu("#gebaeude/anlagen", "gebaeude"); await shot("anlagen" + (handy ? "-handy" : "")); // 0.25.0: #anlagen → #gebaeude/anlagen
+  const bilder = await Z(() => window.SS.app.zustand.planeten.map((p) => p.bild));
+  ok(bilder.every((b) => b >= 1 && b <= 10) && new Set(bilder).size === bilder.length, "0.29.0: jede Kolonie eigenes Planetenbild (" + bilder.join(",") + ")");
   // Schnellwahl → Heimat stationieren
   await geheZu("#flotte", "flotte");
   const heim = await Z(() => window.SS.DATEN.weltraum.koordinatenText(window.SS.app.zustand.heimat));

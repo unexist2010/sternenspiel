@@ -1,5 +1,18 @@
 # Changelog – Sternenspiel
 
+## [0.29.0] – 2026-12-01 – Übersicht als Planeten-Szene (Konzept A2, Sandro pt105u–pt107u)
+
+- **Übersicht = Vollbild-Szene** wie Konzept A2 (Kopf und Seitenmenü aus, Hauptleiste unten bleibt): großes Planetenbild in der Mitte vor einem Raumhintergrund, darunter Name, Planettyp, Sektor/System/Position.
+  - **Planetenleiste oben:** Kachel je Planet mit Bild, Name, Koordinaten, ★ = Heimatplanet, laufendem Auftrag (Symbol Bau/Forschung/Werft/Verteidigung + Restzeit + Fortschrittsbalken, weitere Aufträge als kleine Symbole). Aktiver Planet türkis, angegriffener Planet rot mit „!“. Wechsel per Klick, Pfeile ‹ › oder Tasten **Q / E** (rundum, auf allen Seiten, nicht in Eingabefeldern). Ab 8 Planeten scrollt die Leiste (7 sichtbar), der aktive Planet wird hineingescrollt. Gestrichelte Kachel „+ Kolonie gründen (n frei)“, solange das Astrophysik-Limit Platz hat.
+  - **Links:** Kommandant (Spielerpunkte, Rang x / y), Laufende Aufträge des Planeten mit Restzeit + Balken und „danach …“ aus der Warteschlange, die letzten 4 Nachrichten. **Rechts:** Rohstoff-Kästchen wie auf der Gebäude-Seite, Flottenbewegungen mit Restzeit.
+  - **Angriffswarnung** unter der Leiste (rotes Banner mit Countdown, „Schild“ bzw. „Hinwechseln“). Haken `z.eingehendeAngriffe` (`SS.kern.zustand.eingehendeAngriffe`) – bisher füllt ihn nur der Test, spätere KI-Angriffe tragen sich dort ein.
+  - Die bisherigen Kästen (Planet, Kommandant, Aufträge, Rohöl, Angriffsschild, Spielstand) bleiben unter der Szene („Details & Spielstand ▾“).
+  - **Handy:** Szene fließt untereinander (Leiste wischbar mit kleineren Kacheln, Rohstoffe als Reihe, Planet, Aufträge, Flotten, Kommandant, Nachrichten). Große Bildschirme (≥ 1680 × 940): Bedienelemente 1,3× größer.
+- **10 Planetenbilder + 4 Raumhintergründe** (`assets/planeten/bild/` 1024 px + 128-px-Thumbs, `assets/hintergrund/raum/` 1280×720 + HD 2560×1440 über die HD-Logik aus 0.28.1). Planetenliste im Menü und Schild-Kasten zeigen ebenfalls das eigene Bild.
+  - **Zuteilung:** bei der ersten Besiedelung zufällig aus den noch unbenutzten Bildern (erst wenn alle 10 vergeben sind, aus allen 10); Hintergrund unabhängig zufällig. **Auch der Heimatplanet** bekommt ein zufälliges Bild. Gespeichert als `planet.bild` (1–10) und `planet.hintergrund` (1–4).
+- **Spielstand v13:** bestehende Planeten bekommen beim ersten Laden ein zufälliges Bild + Hintergrund (unbenutzte zuerst); `z.eingehendeAngriffe` neu.
+- Tests 169/169 (neu `tests/planetenbilder.test.js`), neuer Playtest `tests/playtest-uebersicht.js` (1280×720, 1920×1080 HD, Handy 412×915) 98/98; Playtests Gebäude 104/104, Kolonie, Testphase 46/46, Nachrichten 38/38, Kapitel 6 64/64, Kapitel 1 Profile 67/67 (die letzten drei an die Vollbild-Übersicht bzw. `#gebaeude` angepasst). Screenshots `playtest/uebersicht-*-v0290.png`.
+
 ## [0.28.1] – 2026-12-01 – Gebäude: HD-Bilder für große Bildschirme (Sandro pt103u)
 
 - **HD-Versionen (2×, Szene 2560×1440)** aller Szenenbilder in `assets/szene/hd/`: 2 Hintergründe, 13 Pad-Overlays, 52 Gebäude-Ausschnitte (67 WebP, ≈2,2 MB; Standard-Satz unverändert ≈1,1 MB).

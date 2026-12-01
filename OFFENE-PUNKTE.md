@@ -79,3 +79,12 @@
 
 - 0.27.0: Gebäude-Seite als Vollbild-Szene; dekorative Pads ohne Funktion; Master-Schalter auf der Gebäude-Seite nicht sichtbar (Kopfzeile ausgeblendet) – auf anderen Seiten erreichbar. Anlagen-Hintergrund unverändert aus 0.26.0.
 - 0.28.0: Szenen aus sketch-v2 eingebaut. Offen: Popup (rechts) verdeckt auf dem Desktop Siliziummine/Ölverbrennung bzw. Raumflughafen – erst schließen; Hangar-Zahl folgt der Raumflughafen-Stufe, nicht der Zahl der Startplätze (weitere Startplätze ohne Beschriftung); HD-Bilder seit 0.28.1 nur hochskaliert (keine echten 2×-Quellen); Deko-Pads entfallen (Konzept hat keine).
+
+## 0.29.0 – Übersicht als Planeten-Szene (pt105u–pt107u)
+- **Erledigt:** Konzept A2 (Planetenleiste mit Aufträgen, Q/E/‹ ›, Angriffsbanner, Kolonie-Kachel, Handy-Ansicht), 10 Planetenbilder + 4 Hintergründe, zufällige Zuteilung inkl. Heimatplanet, Migration v13.
+- **Offen:** Angriffswarnung hat noch keine echte Quelle – KI greift den Spieler nicht an; `z.eingehendeAngriffe` ist der Haken dafür.
+- **Offen:** Rang ohne Verlauf (kein ▲/▼ wie im Konzept, keine Rang-Historie gespeichert).
+- **Offen:** Planetenbilder nur 1024 px (bei großem Planeten + DPR 2 leicht hochskaliert); ein 2048er-Satz liegt im Konzeptordner, ist wegen der Repo-Größe (≈ 12 MB) nicht eingebaut.
+- **Offen:** Master-Schalter, Schnellspeichern und „Spieler wechseln“ aus der Kopfzeile sind auf der Übersicht nicht sichtbar (Vollbild) – Speichern/Spieler wechseln unter „Details & Spielstand“, Master auf anderen Seiten.
+- **Offen:** Planetennamen der Kolonien können noch nicht umbenannt werden; Bild/Hintergrund nicht wählbar (bewusst zufällig).
+

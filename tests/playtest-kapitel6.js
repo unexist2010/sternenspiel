@@ -62,6 +62,8 @@ async function lauf(browser, g) {
   await page.click("#knopf-neues-spiel");
   await page.waitForSelector('#inhalt[data-seite="uebersicht"]');
   if (await page.isVisible("#dialog")) await page.click("#dialog-ok");
+  ok(await page.isVisible(".ue-flotten") && /Keine Flotte unterwegs/.test(await page.textContent(".ue-flotten")), "Übersicht (0.29.0): Flottenbewegungen – keine Flotte");
+  await page.evaluate(() => { location.hash = "#forschung"; }); await sleep(300);
   ok(await page.isVisible("#flotten-leiste") && /Keine Flotte unterwegs/.test(await page.textContent("#flotten-leiste")), "Seitenleiste sichtbar: keine Flotte");
 
   // Leerer Planet
