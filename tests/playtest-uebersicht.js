@@ -38,7 +38,7 @@ async function lauf(browser, g) {
   const page = await ctx.newPage();
   const fehler = [];
   page.on("pageerror", (e) => fehler.push("pageerror: " + e.message));
-  page.on("requestfailed", (r) => fehler.push("fehlt: " + r.url().replace(/^.*sternenspiel\//, "")));
+  page.on("requestfailed", (r) => { if (!/favicon/.test(r.url())) fehler.push("fehlt: " + r.url().replace(/^.*sternenspiel\//, "")); }); // Favicon-Abbruch beim Neuladen ist harmlos
   page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") fehler.push("console." + m.type() + ": " + m.text()); });
   const Z = (fn, arg) => page.evaluate(fn, arg);
   const shot = async (n, voll) => {
