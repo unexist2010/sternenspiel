@@ -100,8 +100,9 @@ async function lauf(browser, g) {
   await sleep(1200);
   ok(/^\d\d:\d\d:\d\d$/.test(await Z(() => document.querySelector('.kp-hammer.aktiv .kp-uhr').textContent)), "Hammer zeigt Restzeit hh:mm:ss");
   ok(await page.isVisible("#karte-popup"), "Popup bleibt offen, Warteschlange sichtbar");
+  await klick('#karte-popup [data-aktion="karte-zu"]'); // 0.28.0: Siliziummine liegt rechts unter dem Popup → erst schließen
   await klick('.kp-schild[data-plot="siliziummine"]');
-  ok(await Z(() => document.querySelector("#karte-popup").getAttribute("data-gebaeude")) === "siliziummine", "Popup wechselt zur Siliziummine");
+  ok(await Z(() => document.querySelector("#karte-popup").getAttribute("data-gebaeude")) === "siliziummine", "Popup zeigt die Siliziummine");
   ok(await Z(() => document.querySelector('#karte-popup [data-modus="sofort"]').disabled && !document.querySelector('#karte-popup [data-modus="einreihen"]').disabled), "Ausbauen gesperrt (Bau läuft), Einreihen frei");
   await klick('#karte-popup [data-modus="einreihen"]');
   await klick('#karte-popup [data-aktion="karte-zu"]'); // Popup kann Nachbarn verdecken → erst schließen
@@ -179,6 +180,28 @@ async function lauf(browser, g) {
   ok(await Z(() => SS.app.zustand.planeten[0].bauauftrag.id === "solarfarm" && SS.app.zustand.planeten[0].bauschlange.length === 1), "ausgebaut: Solarfarm im Bau, Kunststoffwerk T1 eingereiht");
   await Z(() => window.scrollTo(0, 0));
   await shot("produktion-popup-ausgebaut");
+  // 0.28.0: Szene aus sketch-v2 – Früh/Mittel/Voll in beiden Tabs (Master-Modus), Pads nur auf leeren Plätzen
+  await klick("#karte-popup .kp-zu");
+  await Z(() => document.getElementById("knopf-master").click()); await sleep(300);
+  if (await page.isVisible("#dialog")) await page.click("#dialog-ok");
+  const STAENDE = {
+    frueh: { p: { metallmine: 2, siliziummine: 1, solarfarm: 2, bohrstation: 0, oelverbrennung: 0, kunststoffwerk_t1: 0, kunststoffwerk_t2: 0, kunststoffwerk_t3: 0 }, a: { forschungseinrichtung: 1, werft: 1, verteidigungswerft: 0, raumflughafen: 1, geologiestation: 0 }, sp: [1, 0, 0], frei: false },
+    mittel: { p: { metallmine: 10, siliziummine: 7, solarfarm: 10, bohrstation: 5, oelverbrennung: 3, kunststoffwerk_t1: 2, kunststoffwerk_t2: 0, kunststoffwerk_t3: 0 }, a: { forschungseinrichtung: 10, werft: 5, verteidigungswerft: 5, raumflughafen: 5, geologiestation: 1 }, sp: [10, 1, 0], frei: false },
+    voll: { p: { metallmine: 18, siliziummine: 16, solarfarm: 17, bohrstation: 15, oelverbrennung: 15, kunststoffwerk_t1: 15, kunststoffwerk_t2: 15, kunststoffwerk_t3: 15 }, a: { forschungseinrichtung: 16, werft: 15, verteidigungswerft: 15, raumflughafen: 15, geologiestation: 15 }, sp: [10, 10, 10], frei: true },
+  };
+  for (const [name, st] of Object.entries(STAENDE)) {
+    await Z((st) => { const z = SS.app.zustand, p = z.planeten[0]; p.bauauftrag = null; p.bauschlange = []; Object.assign(p.gebaeude, st.p, st.a); st.sp.forEach((n, i) => { p.startplaetze[i].stufe = n; }); z.freigeschaltet.kunststoff_t2 = st.frei; z.freigeschaltet.kunststoff_t3 = st.frei; }, st);
+    for (const tab of ["produktion", "anlagen"]) {
+      await geheZu("#gebaeude/" + tab); await Z(() => { SS.app.route(true); window.scrollTo(0, 0); }); await sleep(500);
+      const r = await Z((tab) => { const svg = document.querySelector("#inhalt .kp-szene"); const imgs = Array.from(svg.querySelectorAll("image")).map((i) => i.getAttribute("href"));
+        return { pads: imgs.filter((h) => /\/pad-/.test(h)).length, tiles: imgs.filter((h) => /-[1-4]\.webp/.test(h)).length, bg: imgs.some((h) => /bg-/.test(h)) }; }, tab);
+      const gebaut = Object.values(tab === "produktion" ? st.p : st.a).filter((n) => n > 0).length, alle = tab === "produktion" ? 8 : 5;
+      ok(r.bg && r.tiles === gebaut && r.pads === alle - gebaut, `Szene ${name}/${tab}: ${r.tiles} Gebäude, ${r.pads} Pads (leer) – erwartet ${gebaut}/${alle - gebaut}`);
+      await shot("szene-" + tab + "-" + name);
+    }
+  }
+  ok(await Z(() => Array.from(document.querySelectorAll("#inhalt g.kp-marke text")).map((t) => t.textContent).join(",")) === "A,B,C", "Raumflughafen 15+: Buchten A, B, C beschriftet");
+  ok(await Z(() => { const im = Array.from(document.querySelectorAll("#inhalt .kp-szene image")); return im.every((i) => getComputedStyle(i).filter === "none"); }), "keine Filter/Leuchten auf den Ausschnitten");
   ok(fehler.length === 0, "keine Konsolenfehler" + (fehler.length ? ": " + fehler.join(" | ") : ""));
   await ctx.close();
 }

@@ -1,5 +1,17 @@
 # Changelog – Sternenspiel
 
+## [0.28.0] – 2026-12-01 – Gebäude: fertige Szenen aus dem Konzept sketch-v2 (Sandro pt102u)
+
+- **Produktion und Anlagen 1:1 aus dem freigegebenen Konzept `sketch-v2`** (Produktion + Anlagen inkl. Hangar-Raumflughafen mit Schlachtschiff):
+  - Je Tab ein Hintergrund **ohne Pads** (Boden, Wege, Himmel): Produktion = ruhige Wüste mit Planet, Anlagen = Frostplateau im Sonnenuntergang mit Gasriese und Mond.
+  - Je Platz ein eigenes **Pad-Overlay mit „+“** – nur auf leeren Plätzen (gesperrt: Pad + Schloss). Steht ein Gebäude, verdeckt sein Ausschnitt den Platz, kein Pad mehr sichtbar.
+  - Je Gebäude 4 fertig eingebettete Ausschnitte (Wuchsstufe Stufe 1–4 · 5–9 · 10–14 · 15+) mit Boden, Schatten und Licht aus dem Konzept; Lage aus `bauplaetze.json` → neu `js/data/szene.js`.
+  - Neue Bauplatz-Anordnung wie im Konzept (Produktion: hinten Bohrstation, Kunststoffwerk T1–T3, rechts Ölverbrennung, vorne Metallmine, Solarfarm, Siliziummine; Anlagen: Werft, Verteidigungswerft, Forschungseinrichtung, Geologiestation, Raumflughafen rechts).
+  - **Raumflughafen als Hangar-Komplex:** Stufe 1 kleiner Hangar mit Aufklärer · 5 + Hangar mit Großem Frachter · 10 + zweiter Großer Frachter · 15+ Riesenhangar mit Schlachtschiff, 4. Box als Gerüst. Buchstaben A/B/C an den Buchten zeigen die **gebauten Startplätze** (mehr als Buchten: „C+n“); nächster Startplatz an der nächsten freien Bucht als „+“ (baubar) oder Schloss.
+- Keine Filter, kein Hover-Aufhellen und kein Auswahl-Leuchten auf den Ausschnitten. Overlays (Planet-Box, Rohstoffe, Tabs PRODUKTION | ANLAGEN, Menüleiste mit „Gebäude“), Schilder, Hammer-Badges und Popup unverändert.
+- Assets: `assets/szene/` (66 WebP mit Alpha + 2 Hintergründe, ≈1,1 MB) ersetzt `assets/karte/`. Erzeugt mit `/workspace/sternenspiel-konzept/sketch-v2/export_spiel.py` (nicht im Repo).
+- Logik und Spielstände unverändert. Tests 164/164 (Planetenkarte-Test angepasst), Playtest Gebäude 102/102 inkl. neuer Szenen-Prüfung Früh/Mittel/Voll in beiden Tabs (Master), Screenshots `-v028`.
+
 ## [0.27.0] – 2026-11-30 – Gebäude: Vollbild-Szene wie im Konzept (Sandro t87u, t88u)
 
 - **Gebäude-Seite als 16:9-Vollbild-Szene** wie `produktion-final-fruehphase.jpg` / `produktion-final-v3-fruehphase.jpg`: keine Planeten-Leiste links, keine Flotten-Leiste rechts, keine Rohstoffleiste oben – die Karte füllt den ganzen Inhaltsbereich.

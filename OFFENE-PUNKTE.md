@@ -78,3 +78,4 @@
 - **Offen:** Popup kann auf dem Desktop Nachbargebäude verdecken; evtl. eigene Sprites für mehr als 4 Wuchsstufen; Animationen (Rauch, Lichter) fehlen.
 
 - 0.27.0: Gebäude-Seite als Vollbild-Szene; dekorative Pads ohne Funktion; Master-Schalter auf der Gebäude-Seite nicht sichtbar (Kopfzeile ausgeblendet) – auf anderen Seiten erreichbar. Anlagen-Hintergrund unverändert aus 0.26.0.
+- 0.28.0: Szenen aus sketch-v2 eingebaut. Offen: Popup (rechts) verdeckt auf dem Desktop Siliziummine/Ölverbrennung bzw. Raumflughafen – erst schließen; Hangar-Zahl folgt der Raumflughafen-Stufe, nicht der Zahl der Startplätze (bei mehr Startplätzen als Buchten „C+n“); Ausschnitte nur in 1280×720 (auf großen/Retina-Bildschirmen leicht weich); Deko-Pads entfallen (Konzept hat keine).

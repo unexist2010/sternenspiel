@@ -809,3 +809,8 @@ body.vollbild-karte .inhalt-feld { padding-bottom: calc(var(--leiste-hoehe) + 16
   .vollbild-karte .kp-karte:has(.kp-popup) { height: auto; }
   .vollbild-karte .kp-karte:has(.kp-popup) .kp-huelle { height: min(100dvh, 560px); }
 }
+
+/* ===================== 0.28.0 Szene aus Konzept sketch-v2 (Sandro pt102u) ===================== */
+/* Ausschnitte sind fertig eingebettet (Boden, Schatten, Licht) – keine Filter, kein Hover-Aufhellen, kein Auswahl-Leuchten. */
+.kp-szene .kp-tile, .kp-szene .kp-pad, .kp-bitmap.kp-szene .kp-platz:hover .kp-gebaeude { filter: none; opacity: 1; }
+.kp-szene .kp-marke { pointer-events: none; }

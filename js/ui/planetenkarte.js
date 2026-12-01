@@ -1,6 +1,6 @@
 /*
  * Sternenspiel – Isometrische Planetenkarte (0.25.0, Sandro pt85u, Konzept STE-1).
- * 0.26.0: Standard sind vorgerenderte Bitmap-Sprites (szeneBild, assets/karte/*.webp); die SVG-Zeichnung (szeneSvg) ist nur noch Ersatz.
+ * 0.28.0: Standard ist die Szene aus dem Konzept sketch-v2 (szeneBild, assets/szene/*.webp + js/data/szene.js); die SVG-Zeichnung (szeneSvg) ist nur noch Ersatz.
  * Ursprünglich reine SVG-Zeichnung (kein 3D): Himmel/Landschaft je Tab, quadratische Bauplätze, Gebäude-Sprites
  * aus einfachen isometrischen Körpern (Quader, Zylinder, Kuppel, Gittertürme, Raketen …), die mit der Stufe wachsen.
  * DOM-frei: liefert nur Strings + Positionen; Schilder/Badges/Popup baut js/ui/app.js als HTML darüber.
@@ -485,157 +485,72 @@
   // Bühne 1280×720 (16:9 wie die Konzeptbilder). Jedes Gebäude: Pad + Sprite in 4 Wuchsstufen.
   // Das SVG oben (szeneSvg) bleibt als Ersatz, falls die Bilder nicht laden (SS.ui.planetenkarte.nurSvg).
   // =====================================================================================================
-  var BB = 1280, BH = 720, ASSET = "assets/karte/";
-  // Bildmaße (Breite, Höhe) aus /workspace/sternenspiel-sprites/out/manifest.json – nur fürs Seitenverhältnis.
-  var MASSE = {"metallmine":[[187,131],[278,210],[334,244],[380,296]],"siliziummine":[[112,96],[204,181],[295,248],[380,325]],"bohrstation":[[144,169],[289,240],[334,257],[380,275]],"solarfarm":[[166,123],[283,188],[280,210],[380,273]],"oelverbrennung":[[183,167],[289,248],[323,276],[380,325]],"kunststoffwerk_t1":[[206,180],[289,235],[334,261],[380,296]],"kunststoffwerk_t2":[[236,181],[289,220],[334,260],[380,304]],"kunststoffwerk_t3":[[205,167],[289,240],[334,284],[380,297]],"forschungseinrichtung":[[139,103],[231,210],[301,253],[380,319]],"werft":[[187,179],[278,230],[334,240],[380,288]],"verteidigungswerft":[[236,182],[289,218],[334,248],[380,253]],"geologiestation":[[236,168],[289,208],[334,250],[380,266]],"turm-rakete":[220,321],"turm-leer":[200,339],"pad-plus":[300,190],"pad":[300,192],"startfeld":[640,319]};
-  // 0.27.0 (Sandro pt87u/t88u): Anordnung, Größe und Perspektive wie die Frühphasen-Konzeptbilder
-  // produktion-final(-v3)-fruehphase.jpg / anlagen-final-v3-fruehphase.jpg (Koordinaten 1280×720 = Mittelpunkt am Boden).
-  // Steht ein Gebäude, gibt es KEIN Pad mehr – nur leere Plätze zeigen das „+“-Pad. Deko-Pads = freie Flächen ohne Funktion.
-  var LAYOUT = {
-    produktion: [
-      { id: "metallmine",        cx: 275,  cy: 372, typ: 1.05 },
-      { id: "siliziummine",      cx: 650,  cy: 345, typ: 0.55 },
-      { id: "solarfarm",         cx: 960,  cy: 395, typ: 0.85 },
-      { id: "bohrstation",       cx: 575,  cy: 233, typ: 0.85 },
-      { id: "kunststoffwerk_t1", cx: 848,  cy: 262, typ: 0.85 },
-      { id: "kunststoffwerk_t2", cx: 945,  cy: 205, typ: 0.85 },
-      { id: "kunststoffwerk_t3", cx: 1170, cy: 368, typ: 0.8 },
-      { id: "oelverbrennung",    cx: 882,  cy: 550, typ: 0.8 }
-    ],
-    anlagen: [
-      { id: "verteidigungswerft",    cx: 650, cy: 262, typ: 0.75 },
-      { id: "werft",                 cx: 452, cy: 318, typ: 0.62 },
-      { id: "forschungseinrichtung", cx: 220, cy: 392, typ: 0.82 },
-      { id: "geologiestation",       cx: 640, cy: 458, typ: 0.66 },
-      { id: "raumflughafen",         cx: 955, cy: 420, w: 520, gross: true }
-    ]
-  };
-  var DEKO = {
-    produktion: [[380, 205], [410, 276], [102, 282], [477, 445], [291, 532]],
-    anlagen: [[330, 215], [1140, 300], [330, 520]]
-  };
-  var WUCHS = [0, 1, 1.25, 1.45, 1.65];          // Gebäudegröße je Wuchsstufe (Stufe 1–4, 5–9, 10–14, 15+)
-  var BODEN = { produktion: "#3a2315", anlagen: "#4d4160" };
-  /** Pad-Breite nach Perspektive (aus dem Konzeptbild gemessen). */
-  function padBreite(tab, y) { return tab === "anlagen" ? 196 + 0.13 * y : 49 + 0.284 * y; }
-  function padTiefe(y) { return 0.2 + Math.max(0, y - 205) * 0.00048; }
-  // Starttürme relativ zur Feldmitte (Fußpunkt) – wie im Konzept auf der Feldachse.
-  var TUERME = [[-150, 4], [-48, 34], [54, 64], [156, 94]];
+  // =====================================================================================================
+  // 0.28.0 (Sandro pt102u): Szene aus dem fertigen Konzept sketch-v2 (Produktion + Anlagen).
+  // Je Tab ein Hintergrund OHNE Pads (Boden, Wege, Himmel), je Platz ein Pad-Overlay (nur leer/gesperrt) und je Gebäude
+  // 4 fertig eingebettete Ausschnitte (Wuchsstufe 1–4 = Stufe 1–4 · 5–9 · 10–14 · 15+), Lage aus SS.DATEN.szene
+  // (js/data/szene.js, erzeugt aus bauplaetze.json). Gebautes Gebäude verdeckt sein Pad. Kein Auswahl-Leuchten.
+  // Die SVG-Zeichnung oben (szeneSvg) bleibt als Ersatz (SS.ui.planetenkarte.nurSvg).
+  // =====================================================================================================
+  var BB = 1280, BH = 720, ASSET = "assets/szene/";
+  var SZ = (SS.DATEN && SS.DATEN.szene) || { produktion: {}, anlagen: {} };
+  var LAYOUT = {};
+  ["produktion", "anlagen"].forEach(function (tab) {
+    LAYOUT[tab] = Object.keys(SZ[tab] || {}).map(function (id) { var e = SZ[tab][id]; return { id: id, cx: e.plot[0], cy: e.plot[1], gross: id === "raumflughafen" }; });
+  });
 
   function bild(name) { return ASSET + name + ".webp" + (SS.VERSION ? "?v=" + SS.VERSION : ""); }
-  function img(name, x, y, w, h, kl) {
-    return "<image class=\"" + (kl || "kp-sprite") + "\" href=\"" + bild(name) + "\" x=\"" + r1(x) + "\" y=\"" + r1(y) + "\" width=\"" + r1(w) + "\" height=\"" + r1(h) + "\" preserveAspectRatio=\"none\"/>";
+  function img(name, r, kl) {
+    return "<image class=\"" + (kl || "kp-sprite") + "\" href=\"" + bild(name) + "\" x=\"" + r[0] + "\" y=\"" + r[1] + "\" width=\"" + r[2] + "\" height=\"" + r[3] + "\" preserveAspectRatio=\"none\"/>";
   }
   function markeText(x, y, text) {
-    return "<g class=\"kp-marke\"><circle cx=\"" + r1(x) + "\" cy=\"" + r1(y) + "\" r=\"12\" fill=\"#0e131b\" fill-opacity=\".88\" stroke=\"#56657a\" stroke-width=\"1.2\"/><text x=\"" + r1(x) + "\" y=\"" + r1(y + 4.5) + "\" text-anchor=\"middle\" font-size=\"" + (text.length > 1 ? 10 : 13) + "\" font-weight=\"600\" fill=\"#e6eef8\" font-family=\"Segoe UI, Roboto, Verdana, sans-serif\">" + text + "</text></g>";
+    return "<g class=\"kp-marke\"><circle cx=\"" + r1(x) + "\" cy=\"" + r1(y) + "\" r=\"10\" fill=\"#0e121a\" fill-opacity=\".9\" stroke=\"#96aabe\" stroke-opacity=\".9\" stroke-width=\"1\"/><text x=\"" + r1(x) + "\" y=\"" + r1(y + 4) + "\" text-anchor=\"middle\" font-size=\"" + (text.length > 1 ? 8.5 : 11.5) + "\" font-weight=\"700\" fill=\"#ebf0f5\" font-family=\"DejaVu Sans, Segoe UI, Roboto, Verdana, sans-serif\">" + text + "</text></g>";
   }
   function markeSchloss(x, y) {
-    return "<g class=\"kp-marke\"><circle cx=\"" + r1(x) + "\" cy=\"" + r1(y) + "\" r=\"12\" fill=\"#0e131b\" fill-opacity=\".88\" stroke=\"#56657a\" stroke-width=\"1.2\"/>" +
-      "<rect x=\"" + r1(x - 4.5) + "\" y=\"" + r1(y - 1) + "\" width=\"9\" height=\"7\" rx=\"1.2\" fill=\"#dfe6ee\"/><path d=\"M" + r1(x - 2.8) + "," + r1(y - 1) + " v-2.6 a2.8,2.8 0 0 1 5.6,0 v2.6\" fill=\"none\" stroke=\"#dfe6ee\" stroke-width=\"1.5\"/></g>";
+    return "<g class=\"kp-marke\"><circle cx=\"" + r1(x) + "\" cy=\"" + r1(y) + "\" r=\"10\" fill=\"#0e121a\" fill-opacity=\".9\" stroke=\"#96aabe\" stroke-opacity=\".9\" stroke-width=\"1\"/>" +
+      "<rect x=\"" + r1(x - 4) + "\" y=\"" + r1(y - 1) + "\" width=\"8\" height=\"6\" rx=\"1\" fill=\"#e1e6ec\"/><path d=\"M" + r1(x - 2.6) + "," + r1(y - 1) + " v-2.4 a2.6,2.6 0 0 1 5.2,0 v2.4\" fill=\"none\" stroke=\"#e1e6ec\" stroke-width=\"1.5\"/></g>";
   }
-  function plusZeichen(x, y, gr) {
-    return "<path d=\"M" + r1(x - gr) + "," + r1(y) + "h" + r1(2 * gr) + "M" + r1(x) + "," + r1(y - gr * 0.62) + "v" + r1(gr * 1.24) + "\" stroke=\"#9fb2c8\" stroke-width=\"2.4\" stroke-linecap=\"round\" opacity=\".85\"/>";
-  }
-
-  function defs(tab) {
-    var mx = tab === "anlagen"
-      ? "1.02 0.06 0 0 0.01  0.02 0.86 0.03 0 0  0.04 0.02 0.84 0 0.015  0 0 0 1 0"   // Sonnenuntergang: warm, leicht violette Schatten
-      : "0.86 0.05 0 0 0  0.02 0.74 0.02 0 0  0 0.03 0.66 0 0  0 0 0 1 0";             // Wüstennacht: wärmer + dunkler
-    var b = BODEN[tab] || BODEN.produktion;
-    return "<defs><filter id=\"kp-farbe\" color-interpolation-filters=\"sRGB\"><feColorMatrix type=\"matrix\" values=\"" + mx + "\"/></filter>" +
-      "<filter id=\"kp-weich\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"7\"/></filter>" +
-      "<filter id=\"kp-weich-k\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"2.2\"/></filter>" +
-      "<radialGradient id=\"kp-staub\"><stop offset=\".62\" stop-color=\"" + b + "\" stop-opacity=\"0\"/><stop offset=\".84\" stop-color=\"" + b + "\" stop-opacity=\".28\"/><stop offset=\"1\" stop-color=\"" + b + "\" stop-opacity=\"0\"/></radialGradient>" +
-      "<linearGradient id=\"kp-padflaeche\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#22262c\"/><stop offset=\"1\" stop-color=\"#15171b\"/></linearGradient></defs>";
-  }
-  /** Kontaktschatten (Licht von hinten/oben → Schatten leicht nach vorne rechts) + Erde/Staub am Fuß. */
-  function schatten(cx, cy, w, tiefe) {
-    return "<ellipse cx=\"" + r1(cx + w * 0.05) + "\" cy=\"" + r1(cy + w * 0.03) + "\" rx=\"" + r1(w * 0.56) + "\" ry=\"" + r1(w * tiefe * 0.62) + "\" fill=\"#000\" opacity=\".55\" filter=\"url(#kp-weich)\"/>";
-  }
-  function staub(cx, cy, w, tiefe) {
-    return "<ellipse cx=\"" + r1(cx) + "\" cy=\"" + r1(cy + w * 0.02) + "\" rx=\"" + r1(w * 0.54) + "\" ry=\"" + r1(w * tiefe * 0.62) + "\" fill=\"url(#kp-staub)\" pointer-events=\"none\"/>";
-  }
-  /** Produktion: frontales, perspektivisches Pad wie im Konzept (gestrichelte Kante, „+“), leicht in den Boden gesetzt. */
-  function padFrontal(cx, cy, w, plus, schloss) {
-    var h = w * padTiefe(cy), ob = w * 0.47, un = w * 0.5, d = Math.max(2, h * 0.12), s = "";
-    var P = [[cx - ob, cy - h / 2], [cx + ob, cy - h / 2], [cx + un, cy + h / 2], [cx - un, cy + h / 2]];
-    var i = 0.075, I = [[cx - ob * (1 - i * 1.2), cy - h / 2 + h * i * 1.6], [cx + ob * (1 - i * 1.2), cy - h / 2 + h * i * 1.6], [cx + un * (1 - i * 1.15), cy + h / 2 - h * i * 1.6], [cx - un * (1 - i * 1.15), cy + h / 2 - h * i * 1.6]];
-    s += "<ellipse cx=\"" + r1(cx + 4) + "\" cy=\"" + r1(cy + h * 0.35) + "\" rx=\"" + r1(un * 1.02) + "\" ry=\"" + r1(h * 0.55) + "\" fill=\"#000\" opacity=\".45\" filter=\"url(#kp-weich)\"/>";
-    s += "<polygon points=\"" + pts([[cx - un, cy + h / 2], [cx + un, cy + h / 2], [cx + un, cy + h / 2 + d], [cx - un, cy + h / 2 + d]]) + "\" fill=\"#0b0c0e\" opacity=\".9\"/>";
-    s += "<polygon points=\"" + pts(P) + "\" fill=\"url(#kp-padflaeche)\" opacity=\".93\"/>";
-    s += "<polygon points=\"" + pts(I) + "\" fill=\"none\" stroke=\"#8fb0cf\" stroke-opacity=\".62\" stroke-width=\"" + r1(Math.max(1.2, w * 0.009)) + "\" stroke-dasharray=\"" + r1(w * 0.045) + " " + r1(w * 0.03) + "\"/>";
-    s += "<polygon points=\"" + pts(P) + "\" fill=\"none\" stroke=\"" + BODEN.produktion + "\" stroke-width=\"4\" opacity=\".55\" filter=\"url(#kp-weich-k)\"/>";
-    if (plus) s += "<path d=\"M" + r1(cx - w * 0.07) + "," + r1(cy) + "h" + r1(w * 0.14) + "M" + r1(cx) + "," + r1(cy - h * 0.22) + "v" + r1(h * 0.44) + "\" stroke=\"#9fb6cc\" stroke-opacity=\".8\" stroke-width=\"" + r1(Math.max(1.6, w * 0.012)) + "\" stroke-linecap=\"round\"/>";
-    if (schloss) s += markeSchloss(cx, cy);
-    return s;
-  }
-  /** Anlagen: gedrehtes Pad (Sprite) wie im Konzept, mit Schatten und Staubrand eingebettet. */
-  function padSprite(cx, cy, w, plus, schloss) {
-    var h = w * MASSE.pad[1] / MASSE.pad[0];
-    return schatten(cx, cy, w * 0.92, 0.5) + "<g filter=\"url(#kp-farbe)\" opacity=\".9\">" + img(plus ? "pad-plus" : "pad", cx - w / 2, cy - h / 2, w, h, "kp-pad leer") + "</g>" + staub(cx, cy, w * 0.95, 0.55) + (schloss ? markeSchloss(cx, cy) : "");
+  function markePlus(x, y) {
+    return "<g class=\"kp-marke\"><circle cx=\"" + r1(x) + "\" cy=\"" + r1(y) + "\" r=\"10\" fill=\"#0e121a\" fill-opacity=\".9\" stroke=\"#96aabe\" stroke-opacity=\".9\" stroke-width=\"1\"/><path d=\"M" + r1(x - 4.5) + "," + r1(y) + "h9M" + r1(x) + "," + r1(y - 4.5) + "v9\" stroke=\"#e1e6ec\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></g>";
   }
 
-  function raumflughafenBild(pl, n, gesperrt, sp) {
-    var fw = pl.w, fh = fw * MASSE.startfeld[1] / MASSE.startfeld[0], s = "", marken = "", oben = pl.cy - fh * 0.3;
-    s += schatten(pl.cx, pl.cy, fw * 0.9, 0.42) + "<g filter=\"url(#kp-farbe)\" opacity=\".93\">" + img("startfeld", pl.cx - fw / 2, pl.cy - fh / 2, fw, fh, "kp-pad" + (n === 0 ? " leer" : "")) + "</g>" + staub(pl.cx, pl.cy, fw * 0.98, 0.5);
-    if (n === 0) {
-      if (gesperrt) marken += markeSchloss(pl.cx, pl.cy); else s += plusZeichen(pl.cx, pl.cy, 18);
-      return { svg: s + marken, oben: pl.cy - 30, mitte: pl.cy };
-    }
+  /** Raumflughafen: Buchstaben der gebauten Startplätze an den Hangar-Buchten der aktuellen Wuchsstufe. */
+  function startplatzMarken(e, t, sp) {
+    var b = (e.buchten || {})[t] || {}, s = "";
     sp = sp || {};
     var gebaut = (sp.liste || []).filter(function (x) { return x.stufe > 0; });
-    var zeige = gebaut.slice(0, 3), extra = gebaut.length - zeige.length;
-    var tw = 150, th = tw * MASSE["turm-rakete"][1] / MASSE["turm-rakete"][0];
-    var lw = 118, lh = lw * MASSE["turm-leer"][1] / MASSE["turm-leer"][0];
-    var teile = [];
-    zeige.forEach(function (x, i) {
-      var f = TUERME[i], bx = pl.cx + f[0], by = pl.cy + f[1];
-      teile.push({ y: by, s: schatten(bx, by - 18, tw * 0.75, 0.4) + "<g filter=\"url(#kp-farbe)\">" + img("turm-rakete", bx - tw / 2, by - th, tw, th, "kp-sprite kp-rakete") + "</g>" });
-      oben = Math.min(oben, by - th);
-      marken += markeText(bx + 4, by + 22, i === 2 && extra > 0 ? x.buchstabe + "+" + extra : x.buchstabe);
+    var buchten = ["A", "B", "C"].filter(function (k) { return b[k]; });
+    var extra = Math.max(0, gebaut.length - buchten.length), naechsteMarke = false;
+    buchten.forEach(function (k, i) {
+      var p = b[k];
+      if (gebaut[i]) s += markeText(p[0], p[1], i === buchten.length - 1 && extra > 0 ? gebaut[i].buchstabe + "+" + extra : gebaut[i].buchstabe);
+      else if (!naechsteMarke && sp.naechster) { naechsteMarke = true; s += sp.naechsterFrei ? markePlus(p[0], p[1]) : markeSchloss(p[0], p[1]); }
     });
-    if (sp.naechster) {
-      var f2 = TUERME[zeige.length], bx2 = pl.cx + f2[0], by2 = pl.cy + f2[1];
-      teile.push({ y: by2, s: "<g filter=\"url(#kp-farbe)\">" + img("turm-leer", bx2 - lw / 2, by2 - lh, lw, lh, "kp-sprite kp-turm-leer" + (sp.naechsterFrei ? "" : " gesperrt")) + "</g>" });
-      marken += sp.naechsterFrei ? "<g class=\"kp-marke\"><circle cx=\"" + r1(bx2 + 4) + "\" cy=\"" + r1(by2 + 22) + "\" r=\"12\" fill=\"#0e131b\" fill-opacity=\".88\" stroke=\"#56657a\" stroke-width=\"1.2\"/>" + plusZeichen(bx2 + 4, by2 + 22, 6) + "</g>" : markeSchloss(bx2 + 4, by2 + 22);
-      oben = Math.min(oben, by2 - lh);
-    }
-    teile.sort(function (a, b) { return a.y - b.y; }).forEach(function (t) { s += t.s; });
-    return { svg: s + marken, oben: oben, mitte: pl.cy - 70 };
+    if (b.lock && !naechsteMarke && sp.naechster) s += sp.naechsterFrei ? markePlus(b.lock[0], b.lock[1]) : markeSchloss(b.lock[0], b.lock[1]);
+    return s;
   }
 
   function szeneBild(tab, info) {
     tab = tab === "anlagen" ? "anlagen" : "produktion";
-    var layout = LAYOUT[tab], plaetze = [], teile = [];
-    var svg = "<svg class=\"kp-svg kp-bitmap\" viewBox=\"0 0 " + BB + " " + BH + "\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Planetenkarte " + (tab === "anlagen" ? "Anlagen" : "Produktion") + "\">" + defs(tab);
-    svg += img("bg-" + tab, 0, 0, BB, BH, "kp-hintergrund");
-    var pad = tab === "anlagen" ? padSprite : padFrontal;
-    (DEKO[tab] || []).forEach(function (d) {
-      teile.push({ y: d[1], s: "<g class=\"kp-deko\" aria-hidden=\"true\">" + pad(d[0], d[1], padBreite(tab, d[1]), true, false) + "</g>" });
-    });
-    layout.forEach(function (pl) {
-      var n = (info.stufen && info.stufen[pl.id]) || 0, t = wuchs(n), gesperrt = !!(info.gesperrt && info.gesperrt[pl.id]);
-      var inhalt, oben, mitte, tO, tU, tB;
-      if (pl.gross) {
-        var rf = raumflughafenBild(pl, n, gesperrt, info.startplaetze);
-        var fh = pl.w * MASSE.startfeld[1] / MASSE.startfeld[0];
-        inhalt = rf.svg; oben = rf.oben; mitte = rf.mitte; tO = oben; tU = pl.cy + fh / 2; tB = pl.w * 0.42;
+    var daten = SZ[tab] || {}, plaetze = [], teile = [];
+    var svg = "<svg class=\"kp-svg kp-bitmap kp-szene\" viewBox=\"0 0 " + BB + " " + BH + "\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Planetenkarte " + (tab === "anlagen" ? "Anlagen" : "Produktion") + "\">";
+    svg += img("bg-" + tab, [0, 0, BB, BH], "kp-hintergrund");
+    LAYOUT[tab].forEach(function (pl) {
+      var e = daten[pl.id], n = (info.stufen && info.stufen[pl.id]) || 0, t = wuchs(n), gesperrt = !!(info.gesperrt && info.gesperrt[pl.id]);
+      var inhalt, r;
+      if (t === 0) {
+        r = e.pad;
+        inhalt = img("pad-" + pl.id, e.pad, "kp-pad leer") + (gesperrt ? markeSchloss(pl.cx, pl.cy) : "");
       } else {
-        var pw = padBreite(tab, pl.cy);
-        if (t === 0) {
-          inhalt = pad(pl.cx, pl.cy, pw, !gesperrt, gesperrt);
-          var ph = pw * (tab === "anlagen" ? 0.63 : padTiefe(pl.cy));
-          oben = pl.cy - ph / 2 - 4; mitte = pl.cy; tO = pl.cy - ph / 2; tU = pl.cy + ph / 2; tB = pw * 0.5;
-        } else {
-          var m = MASSE[pl.id][t - 1], bw = pw * pl.typ * WUCHS[t], bh = bw * m[1] / m[0], unten = pl.cy + bw * 0.27;
-          inhalt = schatten(pl.cx, pl.cy, bw, 0.5) +
-            "<g filter=\"url(#kp-farbe)\">" + img(pl.id + "-" + t, pl.cx - bw / 2, unten - bh, bw, bh, "kp-sprite kp-gebaeude") + "</g>" + staub(pl.cx, pl.cy + bw * 0.04, bw, 0.5);
-          oben = unten - bh; mitte = unten - bh * 0.55; tO = oben; tU = unten; tB = bw * 0.5;
-        }
+        var st = e.stufen[t]; r = st.inhalt;
+        inhalt = img(pl.id + "-" + t, st.bild, "kp-tile kp-gebaeude");
+        if (pl.gross) inhalt += startplatzMarken(e, t, info.startplaetze);
       }
+      // Klickfläche: sichtbarer Inhalt (bzw. Pad), leicht vergrößert
+      var x0 = r[0] - 6, y0 = r[1] - 6, w = r[2] + 12, h = r[3] + 12;
       teile.push({ y: pl.cy, s: "<g class=\"kp-platz" + (t === 0 ? " leer" : "") + "\" data-plot=\"" + pl.id + "\" role=\"button\" tabindex=\"-1\" aria-label=\"" + pl.id + "\">" +
-        "<rect class=\"kp-treffer\" x=\"" + r1(pl.cx - tB) + "\" y=\"" + r1(tO) + "\" width=\"" + r1(2 * tB) + "\" height=\"" + r1(tU - tO) + "\" fill=\"transparent\"/>" + inhalt + "</g>" });
-      plaetze.push({ id: pl.id, x: pl.cx / BB * 100, y: pl.cy / BH * 100, schildY: Math.max(2, (oben - 6) / BH * 100), mitteY: mitte / BH * 100, gross: !!pl.gross, stufeWuchs: t });
+        inhalt + "<rect class=\"kp-treffer\" x=\"" + x0 + "\" y=\"" + y0 + "\" width=\"" + w + "\" height=\"" + h + "\" fill=\"transparent\"/></g>" });
+      plaetze.push({ id: pl.id, x: pl.cx / BB * 100, y: pl.cy / BH * 100, schildY: Math.max(2, (r[1] - 6) / BH * 100), mitteY: (r[1] + r[3] * 0.45) / BH * 100, gross: !!pl.gross, stufeWuchs: t });
     });
     teile.sort(function (a, b) { return a.y - b.y; }).forEach(function (x) { svg += x.s; });
     svg += "</svg>";
@@ -648,7 +563,7 @@
 
   SS.ui.planetenkarte = {
     szene: szene, szeneSvg: szeneSvg, szeneBild: szeneBild, wuchs: wuchs, LAYOUT: LAYOUT, BREITE: BB, HOEHE: BH, nurSvg: false,
-    bilder: function () { var l = ["bg-produktion", "bg-anlagen", "pad", "pad-plus", "startfeld", "turm-rakete", "turm-leer"]; Object.keys(MASSE).forEach(function (k) { if (Array.isArray(MASSE[k][0])) for (var i = 1; i <= 4; i++) l.push(k + "-" + i); }); return l.map(bild); },
+    bilder: function () { var l = ["bg-produktion", "bg-anlagen"]; ["produktion", "anlagen"].forEach(function (tab) { LAYOUT[tab].forEach(function (p) { l.push("pad-" + p.id); for (var i = 1; i <= 4; i++) l.push(p.id + "-" + i); }); }); return l.map(bild); },
     tabVon: function (id) { return LAYOUT.anlagen.some(function (p) { return p.id === id; }) ? "anlagen" : LAYOUT.produktion.some(function (p) { return p.id === id; }) ? "produktion" : null; },
     ids: function (tab) { return (LAYOUT[tab] || []).map(function (p) { return p.id; }); }
   };
