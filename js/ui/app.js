@@ -395,17 +395,20 @@
     if (t[3] === "keine-sonde" && $("send-grund")) meldung("Keine Spionagesonde verfügbar – Mission + Ziel sind vorausgefüllt.", "schlecht");
   }
   /** Spionage aus dem Weltraum: wie OGame sofort 1 Spionagesonde losschicken; sonst Flottenfenster mit Hinweis. */
+  // 0.29.1 (Sandro pt109u): Spio-Knopf in der Weltraum-Ansicht schickt sofort 1 Sonde und BLEIBT auf der Seite
+  // (kleiner Toast + Sonden-Symbol an der Zielzeile). Mehr Sonden bringen keine Zusatzinfos – nur die Spionage-Technologie.
   function spionageSchnell(koord) {
     P.tick(zustand, jetzt());
     var ziel = D.weltraum.leseKoordinaten(koord), a = { schiffe: { spionagesonde: 1 }, ziel: ziel, mission: "spionieren", ladung: {} };
     var r = (hp().schiffe.spionagesonde || 0) > 0 ? SS.kern.flotte.senden(zustand, hp(), a, jetzt()) : { ok: false, grund: "keine-sonde" };
     if (!r.ok) {
-      if (r.grund !== "keine-sonde") meldung(r.grund, "schlecht");
-      location.hash = SS.ui.weltraum.link("spionieren", koord) + (r.grund === "keine-sonde" ? "/keine-sonde" : ""); return;
+      meldung(r.grund === "keine-sonde" ? "Keine Spionagesonde auf " + (hp().name || "diesem Planeten") + " – in der Werft bauen." : r.grund, "schlecht");
+      return;
     }
-    meldung("Spionagesonde unterwegs → " + koord + (r.dauer ? " (Ankunft in " + F.dauer(r.dauer) + ")." : " (Master: Ankunft sofort)."), "gut");
-    if (r.meldungen && r.meldungen.length) meldeFertig(r.meldungen);
-    speichern(true); location.hash = SS.ui.weltraum.link("spionieren", koord);
+    var bericht = (r.meldungen || []).filter(function (m) { return /^Spionagebericht/.test(m.text || ""); })[0];
+    if (bericht) meldung(bericht.text, "gut"); // Master: Bericht sofort
+    else meldung("Spionagesonde unterwegs → [" + koord + "]" + (r.dauer ? " · Ankunft in " + F.dauer(r.dauer) : "") + ".", "gut");
+    speichern(true); baueMenue(); route(true);
   }
   var vertUi = null;
   function VU() {

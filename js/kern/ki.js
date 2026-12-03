@@ -32,8 +32,8 @@
     NACHWUCHS: { siedler: 0.15, pirat: 0.35, rivale: 0.25 } // Anteil des Defizits, der pro Tag nachwächst
   };
   var MIX = { // Aufteilung des Werts (Rohstoff-Äquivalent)
-    siedler: { def: 0.65, schiffe: 0.35, zivil: 0.8, lager: 0.6, defListe: ["raketenbatterie", "laserturm", "maschinennest", "pulslaser", "schildkuppel"], kampf: ["kleine_drohne", "aufklaerer"], ziv: ["kleiner_frachter", "mittlerer_frachter", "grosser_frachter"] },
-    pirat: { def: 0.2, schiffe: 0.8, zivil: 0.1, lager: 0.15, defListe: ["raketenbatterie", "laserturm"], kampf: ["kleine_drohne", "mittlere_drohne", "korvette", "fregatte"], ziv: ["kleiner_frachter"] },
+    siedler: { def: 0.75, schiffe: 0.25, zivil: 0.8, lager: 0.6, defListe: ["raketenbatterie", "laserturm", "maschinennest", "pulslaser", "schildkuppel"], kampf: ["kleine_drohne", "aufklaerer"], ziv: ["kleiner_frachter", "mittlerer_frachter", "grosser_frachter"] },
+    pirat: { def: 0.15, schiffe: 0.85, zivil: 0.1, lager: 0.15, defListe: ["raketenbatterie", "laserturm"], kampf: ["kleine_drohne", "mittlere_drohne", "korvette", "fregatte"], ziv: ["kleiner_frachter"] },
     rivale: { def: 0.45, schiffe: 0.55, zivil: 0.3, lager: 0.3, defListe: ["raketenbatterie", "laserturm", "pulslaser", "ionengeschuetz"], kampf: ["kleine_drohne", "korvette", "fregatte", "zerstoerer"], ziv: ["kleiner_frachter", "mittlerer_frachter"] }
   };
   var NAMEN = { siedler: "Siedlung", pirat: "Piratennest", rivale: "Rivale" };
@@ -59,15 +59,23 @@
   function aktiv(n, tag) { return n.ki.art !== "rivale" || tag - n.ki.seit >= K.RIVALEN_AKTIV_TAGE; }
   function punkte(z, n, tag) { return Math.round(Math.max(K.MIN_PUNKTE * n.ki.faktor, (z.punkte || 0) * effFaktor(n, tag))); }
 
-  /** Zielbestand aus Punkten (Rohstoff-Äquivalent = Punkte × JE_ROHSTOFFE). */
+  /**
+   * 0.29.1 (Sandro pt109u): Anteil der Punkte, der als Flotte + Verteidigung existiert. Der Rest = Gebäude/Forschung (unsichtbar,
+   * zählt in der Rangliste als Gebäude/Forschung). Früh (≤ START_PUNKTE) gar kein Militär, linear bis VOLL_PUNKTE auf ANTEIL[art].
+   */
+  function militaerAnteil(art, pkt) {
+    var M = SS.BALANCE.KI_MILITAER, a = (M.ANTEIL && M.ANTEIL[art]) || 0.1;
+    return a * Math.max(0, Math.min(1, (pkt - M.START_PUNKTE) / Math.max(1, M.VOLL_PUNKTE - M.START_PUNKTE)));
+  }
+  /** Zielbestand aus Punkten (Rohstoff-Äquivalent = Punkte × JE_ROHSTOFFE; davon nur militaerAnteil als Flotte/Verteidigung). */
   function zielBestand(n, pkt) {
-    var D = SS.DATEN, wert = pkt * SS.BALANCE.PUNKTE.JE_ROHSTOFFE, m = MIX[n.ki.art];
+    var D = SS.DATEN, gesamt = pkt * SS.BALANCE.PUNKTE.JE_ROHSTOFFE, wert = gesamt * militaerAnteil(n.ki.art, pkt), m = MIX[n.ki.art];
     var fuell = function (liste, budget, nach) { var out = {}, je = budget / liste.length;
       liste.forEach(function (id) { var d = nach(id); if (!d) return; var c = Math.max(1, kosten(d)), a = Math.floor(je / c); if (a > 0) out[id] = a; }); return out; };
     var sb = wert * m.schiffe;
     var sch = fuell(m.ziv, sb * m.zivil, D.schiffNachId), kampf = fuell(m.kampf, sb * (1 - m.zivil), D.schiffNachId);
     Object.keys(kampf).forEach(function (id) { sch[id] = (sch[id] || 0) + kampf[id]; });
-    var r = Math.floor(wert * m.lager);
+    var r = Math.floor(gesamt * m.lager); // Lager (Beute) aus dem Gesamtwert – Siedler bleiben lukrativ
     return { schiffe: sch, verteidigung: fuell(m.defListe, wert * m.def, D.verteidigungNachId),
       rohstoffe: { metall: Math.floor(r * 0.5), silizium: Math.floor(r * 0.33), rohoel: Math.floor(r * 0.17) } };
   }
@@ -137,7 +145,7 @@
     var r = zufall(z.ki.saat);
     verteileRivalen(z, r, tag);
     startBesiedlung(z, r, tag);
-    z.ki.v = 2;
+    z.ki.v = 3;
   }
   /** 0.21.1: Systeme in Sektor 1 (bzw. Heimatsektor) nah (≤ RIVALEN_NAH_ABSTAND) / fern. */
   function sektorSysteme(z, nah) {
@@ -208,6 +216,14 @@
     npcs(z, "rivale").forEach(function (n) { if (tag - n.ki.seit === K.RIVALEN_AKTIV_TAGE && meld) meld.push({ art: "ki", text: n.name + " ist aktiv geworden." }); });
   }
 
+  /** 0.29.1: Flotte/Verteidigung aller KI-Planeten auf das aktuelle Soll kappen (nur nach unten; Rohstoffe bleiben). */
+  function kappeAufSoll(z, tag) {
+    npcs(z).forEach(function (n) {
+      var soll = zielBestand(n, punkte(z, n, tag));
+      n.schiffe = naehere(n.schiffe, soll.schiffe, 0); n.verteidigung = naehere(n.verteidigung, soll.verteidigung, 0);
+    });
+  }
+
   /** Aktueller Spieltag (zählt nur aktive Tage). Ohne z/ältere Stände: Kalendertag. */
   function spielTag(z, jetzt) { return z && z.ki && isFinite(z.ki.spieltag) ? z.ki.spieltag : tagVon(jetzt); }
 
@@ -217,6 +233,7 @@
     if (!z.ki || typeof z.ki !== "object" || !isFinite(z.ki.letzterTag)) initialisiere(z, jetzt);
     if (!isFinite(z.ki.spieltag)) z.ki.spieltag = z.ki.letzterTag; // Migration 0.20.0 → Spieltage stetig weiterzählen
     if (!(z.ki.v >= 2)) { var rm = zufall(z.ki.saat ^ 0x2121); verteileRivalen(z, rm, z.ki.spieltag); startBesiedlung(z, rm, z.ki.spieltag); z.ki.v = 2; } // Migration 0.21.1
+    if (!(z.ki.v >= 3)) { kappeAufSoll(z, z.ki.spieltag); z.ki.v = 3; } // Migration 0.29.1: altes (zu starkes) KI-Militär sofort auf das neue Soll
     var heute = tagVon(jetzt), meld = [];
     if (heute <= z.ki.letzterTag) return meld;
     z.ki.spieltag += 1;
@@ -245,5 +262,5 @@
 
   SS.kern.ki = { K: K, TAG: TAG, tick: tick, initialisiere: initialisiere, simuliereTag: simuliereTag, punkte: function (z, n, jetzt) { return punkte(z, n, spielTag(z, jetzt)); },
     aktiv: function (n, jetzt, z) { return aktiv(n, spielTag(z, jetzt)); }, spielTag: spielTag, zielBestand: zielBestand, suchePosition: suchePosition, sektorSysteme: sektorSysteme, abstandsFaktor: abstandsFaktor, heimSystem: heimSystem, npcs: npcs,
-    driftFaktor: driftFaktor, drift: drift, tfAlterTage: tfAlterTage, bereinigeKi: bereinigeKi, wuerfleFaktor: wuerfleFaktor, zufall: zufall, NAMEN: NAMEN };
+    driftFaktor: driftFaktor, drift: drift, militaerAnteil: militaerAnteil, kappeAufSoll: kappeAufSoll, MIX: MIX, tfAlterTage: tfAlterTage, bereinigeKi: bereinigeKi, wuerfleFaktor: wuerfleFaktor, zufall: zufall, NAMEN: NAMEN };
 })(typeof globalThis !== "undefined" ? globalThis : this);

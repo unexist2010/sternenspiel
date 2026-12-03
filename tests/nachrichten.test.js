@@ -25,7 +25,8 @@ test("Spionage + Angriff erzeugen Spionage-/Kampfbericht-Nachrichten mit Koordin
   const k = z.nachrichten.find((n) => n.kat === "kampf");
   assert.ok(k && k.daten === z.letzterKampfbericht && /Sieg/.test(k.text));
   assert.ok(!z.nachrichten.some((n) => n.kat === "flotte" && /Spionagebericht|Kampf/.test(n.text)), "kein Doppel");
-  assert.ok(z.nachrichten.some((n) => n.kat === "flotte" && /zurück/.test(n.text)), "Rückkehr als Flottenmeldung");
+  assert.ok(z.nachrichten.some((n) => n.kat === "rueckkehr" && /zurück/.test(n.text) && /^Rückkehr/.test(n.titel)), "Rückkehr im eigenen Tab (0.29.1)");
+  assert.ok(!z.nachrichten.some((n) => n.kat === "flotte" && /^Flotte zurück/.test(n.text)), "nicht mehr unter Flottenmeldungen");
   assert.ok(N.ungelesen(z, "kampf") >= 1);
 });
 

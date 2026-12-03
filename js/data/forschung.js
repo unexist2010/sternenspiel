@@ -99,8 +99,8 @@
       wirkung: { typ: "prozent", je: 30, ziel: "Geschwindigkeit (Hyperraumantrieb)", aktiv: false } },
     // ---- Flotte & Spionage ----
     { id: "spionage", name: "Spionage-Technologie", gruppe: "flotte", vor: [],
-      beschreibung: "Bessere Sensoren für Spionagesonden: mehr Informationen je Scan.",
-      info: "Jede Stufe erhöht die Spionage-Stufe um 1 – je höher gegenüber dem Ziel, desto mehr Details (Rohstoffe, Flotte, Verteidigung, Gebäude, Forschung). Wird im Spionage-Kapitel angewendet.",
+      beschreibung: "Bessere Sensoren für Spionagesonden: mehr Informationen je Bericht. Mehr Infos gibt es NUR über eine höhere Stufe – nicht über mehr Sonden.",
+      info: "Rohstoffe und Trümmerfeld siehst du immer. Ab Stufe 2: Flotte auf den Startplätzen + Verteidigung (geschätzt ±5 %). Ab Stufe 4: Hinweis auf Bodenbewegungen (Schiffe im Hangar). Ab Stufe 6: genaue Zahlen statt Schätzung. Mehrere Sonden gleichzeitig zu schicken bringt keine zusätzlichen Informationen – eine Sonde reicht.",
       kosten: { metall: 200, silizium: 1000, rohoel: 200 }, faktor: 2,
       wirkung: { typ: "anzahl", basis: 0, je: 1, ziel: "Spionage-Stufe", aktiv: false } },
     { id: "astrophysik", name: "Astrophysik", gruppe: "flotte", vor: [[v("spionage", 4)], [v("impuls", 3)]],

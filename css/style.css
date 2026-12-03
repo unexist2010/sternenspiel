@@ -955,3 +955,20 @@ body.vollbild-karte .inhalt-feld { padding-bottom: calc(var(--leiste-hoehe) + 16
   .ue-tasten { display: none; } .ue-wisch { display: inline; }
   .ue-mehr { order: 9; position: relative; right: auto; bottom: auto; align-self: center; }
 }
+
+/* 0.29.1 (Sandro pt109u): Spionagesonde unterwegs (Weltraum) + Rohstoffe/Einschätzung im Spionagebericht */
+.wr-sonde { display: inline-flex; align-items: center; gap: 3px; margin-left: .4em; padding: 1px 6px 1px 3px; border-radius: 999px; border: 1px solid #4a6a8a; background: rgba(60, 110, 170, .18); font-size: .78em; color: #bfe0ff; vertical-align: middle; white-space: nowrap; }
+.wr-sonde svg { width: 14px; height: 14px; }
+.wr-sonde-hin svg { animation: wr-sonde-puls 1.4s ease-in-out infinite; }
+.wr-sonde-rueck { opacity: .75; }
+@keyframes wr-sonde-puls { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .wr-sonde-hin svg { animation: none; } }
+.sp-rs { white-space: nowrap; }
+.sp-rs b { color: var(--gold); font-variant-numeric: tabular-nums; }
+.sp-einschaetzung { margin-top: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid #3a4a5e; background: rgba(255, 255, 255, .03); }
+.sp-einschaetzung .sp-urteil { margin: 0 0 4px; }
+.sp-einschaetzung.sp-lohnt { border-color: #3f7a4a; }
+.sp-einschaetzung.sp-riskant { border-color: #8a7a2a; }
+.sp-einschaetzung.sp-zu_stark { border-color: #8a3a3a; }
+.sp-urteil.warn { color: var(--gold); }
+.sp-unsicher-marke { font-weight: 400; opacity: .8; }

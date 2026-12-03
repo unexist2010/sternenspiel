@@ -1,7 +1,7 @@
 /*
  * Sternenspiel – Nachrichten (0.23.0, Sandro pt67u): zentrale Inbox wie OGame.
  * Datenmodell: z.nachrichten = [{ id, kat, zeit, titel, text, koord:{sektor,system,planet}|null, gelesen, von, daten }] (neueste zuerst).
- *   kat: "kampf" | "spionage" | "expedition" | "flotte" | "spieler" (Spieler-/System-/KI-Meldungen; Feld `von` für spätere echte Absender).
+ *   kat: "kampf" | "spionage" | "rueckkehr" (0.29.1) | "expedition" | "flotte" | "spieler" (Spieler-/System-/KI-Meldungen; Feld `von` für spätere echte Absender).
  *   daten: voller Kampf- bzw. Spionagebericht (gleiche Struktur wie z.kampfberichte / z.letzterSpionagebericht).
  * Limits: insgesamt MAX, je Kategorie MAX_KAT (Kampf/Spionage haben große Datensätze). DOM-frei (Node-Tests).
  */
@@ -12,11 +12,12 @@
   var KATEGORIEN = [
     { id: "kampf", name: "Kampfberichte", symbol: "⚔" },
     { id: "spionage", name: "Spionageberichte", symbol: "🔍" },
+    { id: "rueckkehr", name: "Flottenrückkehr", symbol: "↩" }, // 0.29.1 (Sandro pt109u): eigener Tab für „Flotte zurück …“
     { id: "expedition", name: "Expeditionen", symbol: "✦" },
     { id: "flotte", name: "Flottenmeldungen", symbol: "➤" },
     { id: "spieler", name: "Spielernachrichten", symbol: "✉" }
   ];
-  var MAX = 300, MAX_KAT = { kampf: 50, spionage: 50, expedition: 100, flotte: 150, spieler: 100 };
+  var MAX = 300, MAX_KAT = { kampf: 50, spionage: 50, rueckkehr: 100, expedition: 100, flotte: 100, spieler: 100 };
   function katNachId(id) { for (var i = 0; i < KATEGORIEN.length; i++) if (KATEGORIEN[i].id === id) return KATEGORIEN[i]; return null; }
   function koord(k) { return k && isFinite(k.sektor) && isFinite(k.system) && isFinite(k.planet) ? { sektor: +k.sektor, system: +k.system, planet: +k.planet } : null; }
 
@@ -42,7 +43,8 @@
       titel: (b.expedition ? "Piratenangriff" : "Kampf") + (b.ziel && b.ziel.name ? " bei " + b.ziel.name : "") + (zk ? " [" + kt(zk) + "]" : ""), text: sieg });
   }
   function spionage(z, s) {
-    return neu(z, { kat: "spionage", zeit: s.zeit, koord: s.koordinaten, daten: s, titel: "Spionagebericht " + (s.name || "") + " [" + kt(koord(s.koordinaten)) + "]", text: s.hinweis || "" });
+    return neu(z, { kat: "spionage", zeit: s.zeit, koord: s.koordinaten, daten: s, titel: "Spionagebericht " + (s.name || "") + " [" + kt(koord(s.koordinaten)) + "]",
+      text: s.einschaetzung ? "Einschätzung: " + s.einschaetzung.text : s.hinweis || "" });
   }
   function finde(z, id) { return liste(z).filter(function (n) { return n.id === id; })[0] || null; }
   function lesen(z, id) { var n = finde(z, id); if (n) n.gelesen = true; return n; }
@@ -55,11 +57,13 @@
   function willkommen(z) {
     var k = z.heimat && isFinite(z.heimat.system) ? z.heimat : null;
     neu(z, { kat: "spieler", von: "Flottenkommando", zeit: (z.zeit && z.zeit.letzterTick) || Date.now(), koord: k && { sektor: k.sektor, system: k.system, planet: k.planet },
-      titel: "Willkommen im Nachrichtenzentrum", text: "Hier sammeln sich Kampf-, Spionage-, Expeditions- und Flottenberichte. Koordinaten wie [1:1:1] sind anklickbar und öffnen die Weltraum-Ansicht. Spielernachrichten anderer Spieler folgen, sobald es Mitspieler gibt." });
+      titel: "Willkommen im Nachrichtenzentrum", text: "Hier sammeln sich Kampf-, Spionage-, Rückkehr-, Expeditions- und Flottenberichte. Koordinaten wie [1:1:1] sind anklickbar und öffnen die Weltraum-Ansicht. Spielernachrichten anderer Spieler folgen, sobald es Mitspieler gibt." });
   }
   /** Migration alter Saves: vorhandene Kampf-/Spionage-/Expeditionsberichte als (gelesene) Nachrichten übernehmen. */
   function migriere(z) {
     if (Array.isArray(z.nachrichten)) {
+      // 0.29.1: alte Rückkehr-Meldungen (kat „flotte“, Titel „Flotte zurück …“) in den neuen Tab „Flottenrückkehr“ verschieben
+      z.nachrichten.forEach(function (n) { if (n && n.kat === "flotte" && /^Flotte zurück/.test(String(n.text || n.titel || ""))) n.kat = "rueckkehr"; });
       z.nachrichten = z.nachrichten.filter(function (n) { return n && n.id && katNachId(n.kat); });
       z.nachrichtenZaehler = Math.max(Math.floor(Number(z.nachrichtenZaehler) || 0), z.nachrichten.length);
       return z;

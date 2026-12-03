@@ -27,7 +27,7 @@
 - Datenmodell (unverändert): 5 Sektoren, 300 Sonnensysteme gesamt (60 je Sektor), deterministisch erzeugt, nicht gespeichert. Ansicht: Fenster mit 5 Sonnensystemen (`SS.ui.weltraum.SICHTBAR`) + Navigation per Nummer (wie OGame Galaxie:System).
 - Zeile je Position: Planetname bzw. „– frei –“, Koordinaten, Spieler. Knöpfe: fremder Planet → Spionage, Angriff, Transport; eigener Planet → Transport, Stationieren; frei → Kolonisieren; Position 13 → Expedition.
 - Alle Knöpfe öffnen das Flottenfenster per `#flotte/senden/<mission>/<S:SYS:P>` mit Mission + Koordinaten vorausgefüllt; Schiffe wählt der Nutzer.
-- Ausnahme Spionage (wie OGame): 1 Spionagesonde wird sofort gesendet; ohne Sonde → Flottenfenster mit Hinweis (`/keine-sonde`).
+- Ausnahme Spionage (wie OGame): 1 Spionagesonde wird sofort gesendet, die Ansicht **bleibt** im Weltraum (0.29.1): Toast + Sonden-Symbol mit Restzeit an der Zielzeile (Hin- und Rückflug). Ohne Sonde: Toast „Keine Spionagesonde … – in der Werft bauen“, keine Weiterleitung.
 
 ## 0.21.1 – Start-Besiedlung, Rivalen-Verteilung (Sandro pt62u, FEST)
 - Spielstart: sofort erste Siedler (4) und ein paar Piraten (2) rund um das Heimatsystem (1:50).
@@ -48,7 +48,8 @@
 - Nachricht: `{ id, kat, zeit, titel, text, koord, gelesen, von, daten }` in `z.nachrichten` (neueste zuerst); `daten` = voller Kampf-/Spionagebericht.
 - Detail öffnen = gelesen. Löschen einzeln / markiert / gelesene / alle (je Tab). Koordinaten → `#weltraum/system/<sys>/planet/<pos>`, Zeile markiert.
 - Erzeugt von: Kampf (`expedition.merkeKampfbericht`), Spionage (`testphase`), Expeditions-Ereignis + sonstige Flottenmeldungen (`flotte.faellige`).
-- Limits je Kategorie (ANNAHME): Kampf/Spionage 50, Flotte 150, Expedition/Spieler 100, gesamt 300.
+- Limits je Kategorie (ANNAHME): Kampf/Spionage 50, Flottenrückkehr/Flotte/Expedition/Spieler 100, gesamt 300.
+- 0.29.1 (pt109u): eigene Kategorie `rueckkehr` (Tab „Flottenrückkehr“, Titel „Rückkehr – <Mission> [Koord]“). Alte „Flotte zurück …“-Meldungen werden beim Laden dorthin verschoben.
 
 ## Punkte (0.23.1, Sandro t68u – FEST)
 - **1 Punkt = 1.000 verbrauchte Rohstoffe**, ungewichtet: Metall + Silizium + Rohöl + Kunststoff T1/T2/T3 + Antimaterie zählen je 1:1 (vorher gewichtet: Kunststoff ×2/×4/×8, Antimaterie ×10). Strom zählt nicht.
@@ -81,3 +82,19 @@ Vollbild-16:9-Szene ohne Seitenleisten/Rohstoffleiste; Overlays Planet-Box (oben
 - **Planetenbilder:** 10 Bilder (Wüste, Eis, Ozean, Dschungel, Lava, Gasriese, Giftwelt, Ringplanet, Kristall, Fels), 4 Hintergründe. Zuteilung `SS.kern.zustand.bildZuteilen(z, p, zufall)`: bei erster Besiedelung (Heimat, Kolonie, Testkolonie) zufällig aus unbenutzten Bildern, sonst aus allen; Hintergrund unabhängig. Spielstand v13: fehlende/ungültige Werte werden beim Laden zugeteilt.
 - Handy (≤ 820 px): Elemente untereinander, Leiste wischbar. HD-Hintergrund nach `SS.ui.planetenkarte.hdAktiv()`.
 
+
+## Spionage nach Stufe, Angriffs-Einschätzung, KI-Balance (0.29.1, Sandro pt109u – FEST)
+- **Sonden-Anzahl ist egal:** 1 Sonde liefert denselben Bericht wie 5. Mehr Details gibt es nur über die Spionage-Technologie (`SS.BALANCE.SPIONAGE`, Stufen ANNAHME):
+  - immer: **Rohstoffe** (Metall, Silizium, Rohöl, Kunststoff falls vorhanden), Trümmerfeld, bei KI Punkte/Art;
+  - ab Stufe 2 (Mindeststufe für Sonden): Flotte auf den Startplätzen + Verteidigung + Solarsatelliten;
+  - ab Stufe 4: Bodenbewegungen-Hinweis (Hangar);
+  - ab Stufe 6: genaue Zahlen statt KI-Schätzung (±5 % Tagesdrift, gilt auch für Rohstoffe).
+  - Master-Modus = volle, genaue Sicht. Verborgene Teile sind im Bericht `null` („nicht aufgeklärt – ab Spionage-Technologie N“). Felder: `stufe`, `sichtbar`, `ab`, `rohstoffe`, `einschaetzung`.
+- **Angriffs-Einschätzung** (`testphase.einschaetzung`): eigene Flotte = Schiffe, die auf die freien Startplätze des Herkunftsplaneten passen (ohne Sonden/Kolonieschiffe); Gegner = sichtbare Startplatz-Flotte + Verteidigung. Deterministische Kampfsimulation (`kampf.simuliere`) + Beute (`bergung.beuteBerechnen`) + Verluste (Schiffswert).
+  - „Lohnt sich“: Sieg und Verluste ≤ 50 % der Beute · „Riskant“: Sieg mit höheren Verlusten oder Unentschieden · „Zu stark“: Niederlage · „Keine Kampfflotte startklar“.
+  - „unsicher“, wenn Flotte oder Verteidigung nicht aufgeklärt sind; Hinweise auf Hangar/Schätzung.
+- **KI-Militär** (`SS.BALANCE.KI_MILITAER`): nur ein Teil der KI-Punkte steckt in Flotte + Verteidigung, der Rest gilt als Gebäude/Forschung (Rangliste bleibt konsistent: Gesamt = KI-Punkte).
+  - Anteil = ANTEIL[art] × clamp((Punkte − 40) / (3000 − 40)); ANTEIL Siedler 6 %, Piraten 15 %, Rivalen 15 %. Bis ≈ 40 Punkte gar kein Militär, bis ≈ 500 Punkte praktisch keins.
+  - Mix: Siedler 75 % Verteidigung / 25 % Schiffe (davon 80 % zivil) → leichte, lukrative Ziele; Piraten 15 % Verteidigung / 85 % Schiffe.
+  - Lager (Beute) unverändert aus den vollen Punkten (Siedler 60 %, Piraten 15 % des Punktewerts).
+  - Migration `z.ki.v = 3`: beim ersten Tick nach dem Laden wird zu starkes KI-Militär sofort auf das neue Soll gekappt (Rohstoffe bleiben).

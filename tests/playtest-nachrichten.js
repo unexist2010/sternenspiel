@@ -47,7 +47,7 @@ async function lauf(browser, g) {
   page.on("requestfailed", (r) => { if (!/favicon/.test(r.url())) fehler.push("requestfailed: " + r.url()); }); // Firefox bricht das Favicon beim Neuladen ab (wie Kapitel 1)
   page.on("request", (r) => { if (!r.url().startsWith(BASIS) && !r.url().startsWith("data:")) fehler.push("externe Anfrage: " + r.url()); });
   const praefix = `nachrichten-${BROWSERNAME === "chromium" ? "" : BROWSERNAME + "-"}${LIVE ? "live-" : ""}`;
-  const shot = async (n, ganz) => { await page.evaluate(() => { document.getElementById("meldung").className = "meldung"; }); if (ganz) await page.evaluate(() => window.scrollTo(0, 0)); await sleep(300); await page.screenshot({ path: path.join(OUT, praefix + n + ".png"), fullPage: !!ganz }); };
+  const shot = async (n, ganz) => { await page.evaluate(() => { document.getElementById("meldung").className = "meldung"; }); if (ganz) await page.evaluate(() => window.scrollTo(0, 0)); await sleep(300); await page.screenshot({ path: path.join(OUT, praefix + n + (process.env.SHOT_SUFFIX || "") + ".png"), fullPage: !!ganz }); };
   const ueberlauf = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   const geheZu = async (hash, seite) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForSelector(`#inhalt[data-seite="${seite}"]`); await sleep(250); };
   const Z = (fn, arg) => page.evaluate(fn, arg);
@@ -88,8 +88,12 @@ async function lauf(browser, g) {
   const badge = await page.textContent("#nachrichten-badge");
   ok(await page.isVisible("#nachrichten-badge") && +badge >= 3, "Badge ungelesen: " + badge);
   await geheZu("#nachrichten", "nachrichten");
-  ok((await page.$$("#nachrichten-tabs a")).length === 6, "6 Tabs (Alle + 5 Kategorien)");
+  ok((await page.$$("#nachrichten-tabs a")).length === 7, "7 Tabs (Alle + 6 Kategorien, 0.29.1: + Flottenrückkehr)");
+  ok(await page.isVisible('#nachrichten-tabs a[data-kat="rueckkehr"]') && await page.isVisible('#nachrichten-tabs a[data-kat="spionage"]') && await page.isVisible('#nachrichten-tabs a[data-kat="kampf"]'), "Tabs Flottenrückkehr, Spionageberichte, Kampfberichte");
   ok((await page.$$("#nachrichten-liste .nachricht-zeile.ungelesen")).length >= 3, "ungelesene Zeilen fett");
+  await page.click('#nachrichten-tabs a[data-kat="rueckkehr"]'); await sleep(250);
+  ok(await page.$$eval("#nachrichten-liste .nachricht-zeile", (l) => l.length > 0 && l.every((x) => x.dataset.kat === "rueckkehr" && /Rückkehr/.test(x.textContent))), "Tab Flottenrückkehr: nur Rückkehr-Meldungen");
+  await shot("rueckkehr" + (handy ? "-handy" : ""), !handy);
   await page.click('#nachrichten-tabs a[data-kat="kampf"]'); await sleep(250);
   ok((await page.$$("#nachrichten-liste .nachricht-zeile")).every ? (await page.$$eval("#nachrichten-liste .nachricht-zeile", (l) => l.every((x) => x.dataset.kat === "kampf"))) : false, "Filter Kampfberichte");
   await shot("liste" + (handy ? "-handy" : ""), !handy);
@@ -101,6 +105,8 @@ async function lauf(browser, g) {
   await geheZu("#nachrichten/spionage", "nachrichten");
   await page.click("#nachrichten-liste .nachricht-titel"); await sleep(300);
   ok(/Verteidigung/.test(await page.textContent("#nachricht-spionage")), "Detail: Spionagebericht");
+  ok(/Metall/.test(await page.textContent("#spionage-rohstoffe")) && await page.isVisible("#spionage-einschaetzung"), "0.29.1: Spionagebericht mit Rohstoffen + Angriffs-Einschätzung");
+  await shot("spionage" + (handy ? "-handy" : ""), !handy);
   const ziel = await page.getAttribute("#nachricht-detail .koord-link", "data-koord");
   await page.click("#nachricht-detail .koord-link"); await page.waitForSelector('#inhalt[data-seite="weltraum"]'); await sleep(250);
   ok((await page.getAttribute("#wr-tabelle tr.wr-markiert", "data-koord")) === ziel, "Koordinate " + ziel + " → Weltraum, Zeile markiert");

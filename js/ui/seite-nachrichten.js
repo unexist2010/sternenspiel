@@ -24,17 +24,46 @@
     });
   }
   function namen(o, art) {
+    if (o === null) return "<i>nicht aufgeklärt</i>";
     var D = SS.DATEN, ids = Object.keys(o || {});
     return ids.length ? ids.map(function (id) { var d = art === "s" ? D.schiffNachId(id) : D.verteidigungNachId(id); return esc(d ? d.name : id) + " " + F().zahl(o[id]); }).join(", ") : "keine";
   }
+  var RS = [["metall", "Metall"], ["silizium", "Silizium"], ["rohoel", "Rohöl"], ["kunststoff_t1", "Kunststoff T1"], ["kunststoff_t2", "Kunststoff T2"], ["kunststoff_t3", "Kunststoff T3"]];
+  /** 0.29.1: Rohstoffe im Spionagebericht – immer sichtbar (Metall/Silizium/Rohöl immer, Kunststoff nur wenn vorhanden). */
+  function rohstoffe(r) {
+    r = r || {};
+    return RS.filter(function (x, i) { return i < 3 || r[x[0]] > 0; }).map(function (x) { return "<span class=\"sp-rs\" data-rs=\"" + x[0] + "\">" + x[1] + " <b>" + F().zahl(r[x[0]] || 0) + "</b></span>"; }).join(" · ");
+  }
+  var URTEIL = { lohnt: ["gut", "✔ Lohnt sich"], riskant: ["warn", "⚠ Riskant"], zu_stark: ["schlecht", "✖ Zu stark"], keine_flotte: ["hinweis", "– Keine Kampfflotte startklar"], unsicher: ["hinweis", "? Unsicher"] };
+  function einschaetzungHtml(e) {
+    if (!e) return "";
+    var u = URTEIL[e.urteil] || URTEIL.unsicher, z = function (n) { return F().zahl(n || 0); };
+    var eig = Object.keys(e.eigene || {}).reduce(function (s, id) { return s + e.eigene[id]; }, 0);
+    var zahlen = e.urteil === "keine_flotte" ? "" :
+      "<dt>Eigene Flotte</dt><dd>" + z(eig) + " Schiffe auf den Startplätzen" + (e.planet ? " von " + esc(e.planet) : "") + "</dd>" +
+      "<dt>Erwartete Beute</dt><dd>" + (e.beuteSumme ? z(e.beuteSumme) + " Rohstoffe" : "keine") + "</dd>" +
+      "<dt>Erwartete Verluste</dt><dd>" + (e.verlust ? "≈ " + z(e.verlust) + " Rohstoffe (Schiffswert)" : "keine") + "</dd>" +
+      (e.truemmer ? "<dt>Trümmerfeld danach</dt><dd>≈ " + z(e.truemmer) + " (Metall + Silizium, mit Wracksammlern bergbar)</dd>" : "");
+    return "<div class=\"sp-einschaetzung sp-" + e.urteil + (e.unsicher ? " sp-unsicher" : "") + "\" id=\"spionage-einschaetzung\" data-urteil=\"" + e.urteil + "\">" +
+      "<p class=\"sp-urteil " + u[0] + "\"><b>Angriffs-Einschätzung: " + u[1] + "</b>" + (e.unsicher ? " <span class=\"sp-unsicher-marke\">(unsicher)</span>" : "") + "</p>" +
+      (e.urteil === "keine_flotte" ? "<p class=\"hinweis\">" + esc(e.text || "") + "</p>" : "") +
+      (zahlen ? "<dl class=\"info-liste\">" + zahlen + "</dl>" : "") +
+      (e.gruende && e.gruende.length ? "<p class=\"hinweis\">" + e.gruende.map(esc).join(" · ") + "</p>" : "") +
+      "<p class=\"hinweis\">Grobe Simulation mit dem aktuellen Kampfsystem – keine Garantie.</p></div>";
+  }
   function spionageHtml(s) {
-    var t = s.truemmer || { orbit: { metall: 0, silizium: 0 } };
-    return "<div class=\"spionage-detail\" id=\"nachricht-spionage\"><p><b>" + esc(s.name || "") + "</b> " + koordLink(s.koordinaten) + (s.art ? " · " + esc(s.art) : "") + (s.punkte != null ? " · " + F().zahl(s.punkte) + " Punkte" : "") + "</p>" +
-      "<dl class=\"info-liste\"><dt>Schiffe (Startplätze)</dt><dd>" + namen(s.schiffe, "s") + "</dd><dt>Verteidigung</dt><dd>" + namen(s.verteidigung, "v") + "</dd>" +
+    var t = s.truemmer || { orbit: { metall: 0, silizium: 0 } }, ab = s.ab || {};
+    var fehlt = function (n) { return "<i>nicht aufgeklärt – ab Spionage-Technologie " + n + "</i>"; };
+    return "<div class=\"spionage-detail\" id=\"nachricht-spionage\"><p><b>" + esc(s.name || "") + "</b> " + koordLink(s.koordinaten) + (s.art ? " · " + esc(s.art) : "") + (s.punkte != null ? " · " + F().zahl(s.punkte) + " Punkte" : "") +
+      (s.sichtbar ? " · <span class=\"hinweis\">" + (s.stufe === null || s.stufe === undefined ? "Master: volle Sicht" : "Spionage-Technologie " + s.stufe) + "</span>" : "") + "</p>" +
+      "<dl class=\"info-liste\"><dt>Rohstoffe</dt><dd id=\"spionage-rohstoffe\">" + rohstoffe(s.rohstoffe) + "</dd>" +
+      "<dt>Schiffe (Startplätze)</dt><dd>" + (s.schiffe === null ? fehlt(ab.flotte) : namen(s.schiffe, "s")) + "</dd><dt>Verteidigung</dt><dd>" + (s.verteidigung === null ? fehlt(ab.verteidigung) : namen(s.verteidigung, "v")) + "</dd>" +
       (s.solarsatelliten ? "<dt>Solarsatelliten</dt><dd>" + F().zahl(s.solarsatelliten) + "</dd>" : "") +
       "<dt>Trümmer Orbit</dt><dd>" + F().zahl(t.orbit.metall) + " Metall · " + F().zahl(t.orbit.silizium) + " Silizium</dd>" +
       (s.tfAlterTage != null ? "<dt>Trümmerfeld-Alter</dt><dd>Tag " + (s.tfAlterTage + 1) + "</dd>" : "") + "</dl>" +
-      (s.hinweis ? "<p class=\"spionage-hinweis\">» " + esc(s.hinweis) + "</p>" : "") + "</div>";
+      (s.hinweis ? "<p class=\"spionage-hinweis\">» " + esc(s.hinweis) + "</p>" : "") +
+      (s.sichtbar && !s.sichtbar.genau && s.art ? "<p class=\"hinweis\">Zahlen geschätzt (±5 %) – genau ab Spionage-Technologie " + ab.genau + ".</p>" : "") +
+      einschaetzungHtml(s.einschaetzung) + "</div>";
   }
   function detail(n) {
     var kopf = "<div class=\"nachricht-kopf\"><span>Von: <b>" + esc(n.von || "System") + "</b></span><span>" + F().uhrzeit(n.zeit) + "</span>" + (n.koord ? "<span>Ort: " + koordLink(n.koord) + "</span>" : "") + "</div>";
@@ -48,7 +77,7 @@
     return "<li class=\"nachricht-zeile" + (n.gelesen ? "" : " ungelesen") + "\" data-id=\"" + esc(n.id) + "\" data-kat=\"" + n.kat + "\">" +
       "<input type=\"checkbox\" class=\"nachricht-wahl\" value=\"" + esc(n.id) + "\" aria-label=\"Auswählen\">" +
       "<a class=\"nachricht-titel\" href=\"#nachrichten/" + kat + "/" + esc(n.id) + "\"><span class=\"nachricht-symbol\" title=\"" + K.name + "\">" + K.symbol + "</span> " + esc(n.titel) +
-      (n.text && n.kat !== "spionage" ? " <small>– " + esc(n.text.length > 90 ? n.text.slice(0, 90) + "…" : n.text) + "</small>" : "") + "</a>" +
+      (n.text ? " <small>– " + esc(n.text.length > 90 ? n.text.slice(0, 90) + "…" : n.text) + "</small>" : "") + "</a>" +
       (n.koord ? koordLink(n.koord) : "<span></span>") + "<time>" + F().uhrzeit(n.zeit) + "</time>" +
       "<button type=\"button\" class=\"knopf klein\" data-aktion=\"nachricht-loeschen\" data-id=\"" + esc(n.id) + "\" title=\"Löschen\" aria-label=\"Löschen\">✕</button></li>";
   }
@@ -77,4 +106,6 @@
   SS.ui.nachrichten.verlinke = verlinke;
   SS.ui.nachrichten.detail = detail;
   SS.ui.nachrichten.spionageHtml = spionageHtml;
+  SS.ui.nachrichten.einschaetzungHtml = einschaetzungHtml;
+  SS.ui.spionageRohstoffe = rohstoffe;
 })(typeof globalThis !== "undefined" ? globalThis : this);

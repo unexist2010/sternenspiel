@@ -17,7 +17,7 @@
     { id: "kolonisieren", name: "Kolonisieren", text: "Braucht ein Kolonieschiff und einen leeren Platz (Position 1–12). Bei Ankunft entsteht ein neuer Planet: das Kolonieschiff wird verbraucht, die übrige Flotte bleibt dort stationiert, die Ladung wird entladen. Limit: aufgerundet Astrophysik / 2 Kolonien." },
     { id: "transportieren", name: "Transportieren", text: "Hin und zurück: Ladung wird am Ziel sofort entladen, die Flotte kehrt automatisch zurück." },
     { id: "stationieren", name: "Stationieren", text: "Nur Hinflug: Schiffe bleiben auf einem anderen eigenen Planeten." },
-    { id: "spionieren", name: "Spionieren", text: "Braucht mindestens eine Spionagesonde. Gegen Testgegner: Spionagebericht (Schiffe + Verteidigung), danach Rückflug." },
+    { id: "spionieren", name: "Spionieren", text: "Braucht eine Spionagesonde (mehr Sonden bringen keine Zusatzinfos). Bericht: Rohstoffe immer, Flotte/Verteidigung je nach Spionage-Technologie, dazu eine Angriffs-Einschätzung; danach Rückflug." },
     { id: "angriff", name: "Angriff", text: "Greift das Ziel an: gegen Testgegner echter Kampf (Phase 1 Orbit + Phase 2 Boden) mit Kampfbericht und Trümmern; Überlebende fliegen zurück." },
     { id: "sammeln", name: "Wracksammlung", text: "Nur Wracksammler. Sammelt Orbit-Trümmer (Schiffswracks) an eigenen Koordinaten oder einem fremden Trümmerfeld bis zur Ladekapazität und bringt sie heim. Boden-Schrott gehört immer dem Planetenbesitzer." },
     { id: "bodensammlung", name: "Bodensammlung", text: "Nur Bodensammler, nur eigene Koordinaten (auch der aktuelle Planet). Sammelt Boden-Schrott (zerstörte Verteidigung) bis zur Ladekapazität und bringt ihn ins Lager." },
@@ -252,14 +252,14 @@
         Object.keys(f.schiffe).forEach(function (id) { hp.schiffe[id] = (hp.schiffe[id] || 0) + f.schiffe[id]; });
         if (f.ladung) Object.keys(f.ladung).forEach(function (rid) { z.rohstoffe[rid] = (z.rohstoffe[rid] || 0) + f.ladung[rid]; }); // 0.14.2: geborgene Trümmer
         z.flotten.splice(z.flotten.indexOf(f), 1);
-        meld.push({ art: "flotte", name: m.name, text: "Flotte zurück von " + ziel + " (" + m.name + ")" });
+        meld.push({ art: "flotte", kat: "rueckkehr", name: m.name, text: "Flotte zurück von " + ziel + " (" + m.name + ")" }); // 0.29.1: eigener Tab
       }
       meld.slice(vorher).forEach(function (x) { if (!x.ziel) x.ziel = f.ziel; });
     });
     // 0.23.0: jede Flottenmeldung landet auch in den Nachrichten (Kampf/Spionage erzeugen eigene Berichte → hier übersprungen).
     if (SS.kern.nachrichten) meld.forEach(function (x) {
       if (x.bericht && x.kat !== "expedition") return;
-      SS.kern.nachrichten.neu(z, { kat: x.kat || "flotte", zeit: x.zeit || jetzt, koord: x.ziel, titel: (x.kat === "expedition" ? "Expedition" : x.name) + (x.ziel ? " [" + D().weltraum.koordinatenText(x.ziel) + "]" : ""), text: x.text });
+      SS.kern.nachrichten.neu(z, { kat: x.kat || "flotte", zeit: x.zeit || jetzt, koord: x.ziel, titel: (x.kat === "expedition" ? "Expedition" : x.kat === "rueckkehr" ? "Rückkehr – " + x.name : x.name) + (x.ziel ? " [" + D().weltraum.koordinatenText(x.ziel) + "]" : ""), text: x.text });
     });
     return meld;
   }

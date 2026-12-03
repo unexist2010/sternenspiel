@@ -88,3 +88,12 @@
 - **Offen:** Master-Schalter, Schnellspeichern und „Spieler wechseln“ aus der Kopfzeile sind auf der Übersicht nicht sichtbar (Vollbild) – Speichern/Spieler wechseln unter „Details & Spielstand“, Master auf anderen Seiten.
 - **Offen:** Planetennamen der Kolonien können noch nicht umbenannt werden; Bild/Hintergrund nicht wählbar (bewusst zufällig).
 
+
+## 0.29.1 – Spionage, Angriffs-Einschätzung, KI-Balance, Tab Flottenrückkehr (pt109u)
+- **Erledigt:** Sonden-Anzahl bringt nichts (Infobox Sonde + Spionage-Technologie), Sicht nur über die Stufe; Rohstoffe immer im Bericht; Angriffs-Einschätzung; Spio-Knopf bleibt im Weltraum mit Sonden-Symbol; KI-Militär nach Punkten (Siedler Verteidigung, Piraten Flotte, früh nichts) + Migration; Tab „Flottenrückkehr“.
+- **ANNAHME:** Stufen-Schwellen (2 Flotte+Verteidigung, 4 Bodenbewegungen, 6 genau) – Sandro: passt das, oder z. B. Verteidigung erst ab 3?
+- **ANNAHME:** KI-Militäranteil Siedler 6 % / Piraten 15 % der Punkte ab 3000 Punkten (linear ab 40). „Lohnt sich“ = Verluste ≤ 50 % der Beute.
+- **Offen:** Einschätzung ignoriert die Forschung des Gegners (KI hat keine) und den Hangar (nur Hinweis); Rückflug-Rohöl nicht in die Rechnung einbezogen.
+- **Offen:** KI-Lager (Beute) ist bei Siedlern sehr groß (60 % des Punktewerts) – bewusst lukrativ, ggf. später senken.
+- **Offen:** Spionage-Technologie gegen die Spionage-Stufe des Ziels (OGame-Vergleich) gibt es noch nicht – KI hat keine Spionage-Abwehr; `sondenabwehr` der Orbitalplattform ist weiter nicht aktiv.
+- **Geparkt:** Galaxie-Ansicht-Konzepte (pt108u) – nur Ist-Screenshots + Arbeits-Assets in `/workspace/sternenspiel-konzept/galaxie/`, Konzepte A/B/C noch nicht erstellt.

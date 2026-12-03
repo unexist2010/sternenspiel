@@ -16,7 +16,7 @@
   }
 
   // Programmversion: muss mit <html data-version> und den ?v=-Parametern in index.html übereinstimmen (Cache-Schutz).
-  SS.VERSION = "0.29.0";
+  SS.VERSION = "0.29.1";
 
   SS.BALANCE = tiefFrieren({
     // Version des Spielstand-Formats (für Migrationen in späteren Kapiteln)
@@ -95,6 +95,18 @@
       JE_ROHSTOFFE: 1000,
       GEWICHT: { metall: 1, silizium: 1, rohoel: 1, kunststoff_t1: 1, kunststoff_t2: 1, kunststoff_t3: 1, antimaterie: 1 }
     },
+
+    // 0.29.1 (Sandro pt109u, FEST): Spionage – die ANZAHL der Sonden bringt keine Zusatzinfos (1 Sonde = 2 Sonden = …),
+    // mehr Details gibt es nur über die Stufe der Spionage-Technologie. Rohstoffe + Trümmer sind IMMER sichtbar.
+    // Stufen (ANNAHME): ab 2 (Mindeststufe für Sonden) Flotte auf Startplätzen + Verteidigung (Schätzung ±5 %),
+    // ab 4 Hinweis auf Bodenbewegungen (Hangar), ab 6 genaue Zahlen (keine Abweichung). Master-Modus sieht alles genau.
+    SPIONAGE: { FLOTTE_AB: 2, VERTEIDIGUNG_AB: 2, BODEN_AB: 4, GENAU_AB: 6,
+      // Angriffs-Einschätzung im Bericht: „lohnt sich“, wenn Sieg und Verluste ≤ LOHNT_VERLUST_QUOTE × erwartete Beute
+      LOHNT_VERLUST_QUOTE: 0.5 },
+    // 0.29.1 (Sandro pt109u): KI-Militär = nur ein Teil ihrer Punkte (der Rest steckt in Gebäuden/Forschung, wie beim Spieler).
+    // Anteil wächst mit den Punkten: bis START_PUNKTE gar kein Militär, linear bis VOLL_PUNKTE auf ANTEIL[art].
+    // Siedler: wenig Militär, davon viel Verteidigung (leichte Ziele, viele Rohstoffe) · Piraten: mehr Militär, fast nur Flotte.
+    KI_MILITAER: { START_PUNKTE: 40, VOLL_PUNKTE: 3000, ANTEIL: { siedler: 0.06, pirat: 0.15, rivale: 0.15 } },
 
     // Solarsatelliten (Bau später in der Werft) – hier nur Energie je Satellit (ANNAHME, OGame ≈ 20–50 je nach Temperatur)
     SOLARSATELLIT_ENERGIE: 30,

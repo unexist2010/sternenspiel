@@ -47,7 +47,7 @@ async function lauf(browser, g) {
   page.on("requestfailed", (r) => { if (!/favicon/.test(r.url())) fehler.push("requestfailed: " + r.url()); }); // Firefox bricht das Favicon beim Neuladen ab (wie Kapitel 1)
   page.on("request", (r) => { if (!r.url().startsWith(BASIS) && !r.url().startsWith("data:")) fehler.push("externe Anfrage: " + r.url()); });
   const praefix = "weltraum-";
-  const shot = async (n) => { await page.evaluate(() => { document.getElementById("meldung").className = "meldung"; window.scrollTo(0, 0); }); await sleep(300); await page.screenshot({ path: path.join(OUT, praefix + n + ".png"), fullPage: !handy }); };
+  const shot = async (n) => { await page.evaluate(() => { document.getElementById("meldung").className = "meldung"; window.scrollTo(0, 0); }); await sleep(300); await page.screenshot({ path: path.join(OUT, praefix + n + (process.env.SHOT_SUFFIX || "") + ".png"), fullPage: !handy }); };
   const geheZu = async (hash, seite) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForSelector(`#inhalt[data-seite="${seite}"]`); await sleep(250); };
   const Z = (fn, arg) => page.evaluate(fn, arg);
   await page.goto(URL_); await page.evaluate(() => localStorage.clear()); await page.reload();
@@ -68,10 +68,11 @@ async function lauf(browser, g) {
     const vorher = await Z(() => window.SS.app.zustand.planeten[0].schiffe.spionagesonde || 0);
     const berichtVorher = await Z(() => (window.SS.app.zustand.letzterSpionagebericht || {}).zeit || 0);
     await geheZu("#weltraum", "weltraum");
-    await page.click(`tr[data-koord="${k}"] .wr-spionieren`); await page.waitForSelector('#inhalt[data-seite="flotte"]'); await sleep(400);
-    ok((await page.inputValue("#send-mission")) === "spionieren" && (await page.inputValue("#send-koord")) === k, `Spionage ${k}: Flotte mit Mission + Koordinaten`);
+    await page.click(`tr[data-koord="${k}"] .wr-spionieren`); await sleep(500);
+    ok((await page.getAttribute("#inhalt", "data-seite")) === "weltraum" && /^#weltraum/.test(await Z(() => location.hash)), `0.29.1 Spionage ${k}: bleibt in der Weltraum-Ansicht`);
+    ok(/Spionagebericht/.test(await page.textContent("#meldung")), `Spionage ${k}: Toast mit Bericht (Master sofort)`);
     const s = await Z(() => ({ n: window.SS.app.zustand.planeten[0].schiffe.spionagesonde || 0, b: window.SS.app.zustand.letzterSpionagebericht }));
-    ok(s.b && window_k(s.b) === k, `Spionage ${k}: Sonde automatisch geflogen, Bericht da (Sonden ${vorher}→${s.n})`);
+    ok(s.b && window_k(s.b) === k && s.b.rohstoffe && s.b.einschaetzung, `Spionage ${k}: Sonde automatisch geflogen, Bericht mit Rohstoffen + Einschätzung (Sonden ${vorher}→${s.n})`);
     await geheZu("#weltraum", "weltraum");
     await page.click(`tr[data-koord="${k}"] .wr-angriff`); await page.waitForSelector('#inhalt[data-seite="flotte"]'); await sleep(300);
     ok((await page.inputValue("#send-mission")) === "angriff" && (await page.inputValue("#send-koord")) === k, `Angriff ${k}: vorausgefüllt`);
@@ -91,8 +92,26 @@ async function lauf(browser, g) {
   ok((await page.inputValue("#send-mission")) === "expedition" && /:13$/.test(await page.inputValue("#send-koord")), "Expedition :13 vorausgefüllt");
   await page.evaluate(() => { window.SS.app.zustand.planeten[0].schiffe.spionagesonde = 0; });
   await geheZu("#weltraum", "weltraum");
-  await page.click(`tr[data-koord="${gk[0]}"] .wr-spionieren`); await page.waitForSelector('#inhalt[data-seite="flotte"]'); await sleep(300);
-  ok((await page.inputValue("#send-mission")) === "spionieren" && /Spionagesonde/.test(await page.textContent("#meldung")), "Ohne Sonde: Flotte + Hinweis");
+  await page.click(`tr[data-koord="${gk[0]}"] .wr-spionieren`); await sleep(400);
+  ok((await page.getAttribute("#inhalt", "data-seite")) === "weltraum" && /Keine Spionagesonde/.test(await page.textContent("#meldung")), "Ohne Sonde: bleibt im Weltraum + Hinweis");
+  // 0.29.1: ohne Master fliegt die Sonde wirklich → Symbol an der Zielzeile, bis sie zurück ist
+  await page.evaluate(() => { const z = window.SS.app.zustand; z.einstellungen.master = false; z.planeten[0].schiffe.spionagesonde = 3; z.forschung.spionage = 2; });
+  await geheZu("#weltraum", "weltraum");
+  await page.click(`tr[data-koord="${gk[1]}"] .wr-spionieren`); await sleep(400);
+  ok((await page.getAttribute("#inhalt", "data-seite")) === "weltraum" && /Spionagesonde unterwegs/.test(await page.textContent("#meldung")), "Ohne Master: Toast „Sonde unterwegs“, bleibt im Weltraum");
+  ok(await page.isVisible(`tr[data-koord="${gk[1]}"] .wr-sonde`), "Sonden-Symbol an der Zielzeile");
+  await page.evaluate(() => window.scrollTo(0, 0)); await sleep(1200);
+  ok(/\d/.test(await page.textContent(`tr[data-koord="${gk[1]}"] .wr-sonde-zeit`)), "Sonde: Restzeit läuft");
+  await page.screenshot({ path: path.join(OUT, praefix + "sonde-unterwegs" + (handy ? "-handy" : "") + (process.env.SHOT_SUFFIX || "") + ".png"), fullPage: !handy });
+  await page.waitForSelector(`tr[data-koord="${gk[1]}"] .wr-sonde`, { state: "detached", timeout: 120000 });
+  ok(!(await page.$(`tr[data-koord="${gk[1]}"] .wr-sonde`)) && (await page.getAttribute("#inhalt", "data-seite")) === "weltraum", "Sonde zurück → Symbol weg, weiter im Weltraum");
+  const sb = await Z(() => window.SS.app.zustand.letzterSpionagebericht);
+  ok(sb && sb.stufe === 2 && sb.rohstoffe && sb.bodenbewegungen === null, "Bericht Stufe 2: Rohstoffe ja, Bodenbewegungen erst ab 4");
+  const sid = await Z(() => window.SS.app.zustand.nachrichten.find((n) => n.kat === "spionage").id);
+  await geheZu("#nachrichten/spionage/" + sid, "nachrichten");
+  ok(await page.isVisible("#spionage-rohstoffe") && await page.isVisible("#spionage-einschaetzung"), "Bericht: Rohstoffe + Einschätzung sichtbar");
+  await page.evaluate(() => window.scrollTo(0, 0)); await sleep(200);
+  await page.screenshot({ path: path.join(OUT, praefix + "spionagebericht" + (handy ? "-handy" : "") + (process.env.SHOT_SUFFIX || "") + ".png"), fullPage: !handy });
   await geheZu("#weltraum/system/" + (await Z(() => window.SS.app.zustand.heimat.system + 1)), "weltraum");
   ok(await page.isVisible("#wr-tabelle"), "Navigation Nachbarsystem");
   ok((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, "kein waagrechter Überlauf");

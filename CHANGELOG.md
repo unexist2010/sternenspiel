@@ -1,5 +1,30 @@
 # Changelog – Sternenspiel
 
+## [0.29.1] – 2026-12-03 – Spionage nach Stufe, Rohstoffe + Angriffs-Einschätzung, KI-Balance, Tab Flottenrückkehr (Sandro pt109u)
+
+- **Spionagesonden:** Infobox der Sonde und Beschreibung/Infobox der Spionage-Technologie sagen jetzt klar: mehrere Sonden bringen **keine** Zusatzinfos, mehr Details nur über eine höhere Spionage-Stufe. Der Code hält sich daran (vorher spielten weder Sondenzahl noch Stufe eine Rolle):
+  - immer: Rohstoffe + Trümmerfeld (+ KI-Art/Punkte);
+  - ab Spionage-Technologie 2: Flotte (Startplätze) + Verteidigung;
+  - ab 4: Bodenbewegungen (Hangar);
+  - ab 6: genaue Zahlen statt ±5 %-Schätzung.
+  - Master sieht alles.
+- **Spio-Knopf in der Weltraum-Ansicht** schickt 1 Sonde und bleibt auf der Seite (kein Sprung mehr ins Flottenfenster). Kleiner Toast und Sonden-Symbol mit Restzeit an der Zielzeile, bis die Sonde zurück ist. Ohne Sonde nur ein Hinweis-Toast.
+- **Spionagebericht zeigt immer die Rohstoffe** (Metall, Silizium, Rohöl, Kunststoff falls vorhanden) – in Nachrichten, Flottenseite und Toast.
+- **Angriffs-Einschätzung je Bericht:**
+  - Grundlage: eigene Flotte auf den freien Startplätzen gegen die aufgeklärte Flotte + Verteidigung, mit Kampfsimulation.
+  - Urteil „Lohnt sich / Riskant / Zu stark“ (bzw. „Keine Kampfflotte startklar“), dazu erwartete Beute, Verluste und Trümmerfeld.
+  - „unsicher“, wenn Flotte/Verteidigung nicht aufgeklärt sind.
+- **KI-Balance:**
+  - Flotte + Verteidigung sind nur noch ein Anteil der KI-Punkte (Rest = Gebäude/Forschung): bis ≈ 500 Punkte praktisch nichts, linear bis 3000 Punkte auf Siedler 6 % / Piraten 15 %.
+  - Siedler: 75 % Verteidigung, kaum Kampfschiffe → leichtere Ziele mit viel Beute. Piraten: 85 % Flotte, wenig Verteidigung.
+  - Bestehende Spielstände: beim ersten Laden wird zu starkes KI-Militär sofort gekappt (`z.ki.v = 3`).
+  - KI-Planeten ohne Militär werden nicht mehr als „vernichtet“ angezeigt.
+- **Nachrichten:** neuer Tab **„↩ Flottenrückkehr“** (Kategorie `rueckkehr`) neben Kampf- und Spionageberichten; alte Rückkehr-Meldungen werden beim Laden einsortiert. Spionage-Zeilen zeigen das Urteil.
+- **Tests:**
+  - 176/176, neu `tests/spionage-einschaetzung.test.js` (Sicht nach Stufe, Sondenzahl egal, Einschätzung, KI-Balance, Migration, Rückkehr-Tab, Sonden-Symbol).
+  - Playtests: Weltraum 58/58 (angepasst: bleibt im Weltraum, Sonden-Symbol), Nachrichten 44/44 (7 Tabs), Testphase 46/46, Kapitel 6 64/64, Kolonie 38/38, Übersicht 98/98, Gebäude 104/104.
+  - Screenshots `playtest/*-v0291.png`.
+
 ## [0.29.0] – 2026-12-01 – Übersicht als Planeten-Szene (Konzept A2, Sandro pt105u–pt107u)
 
 - **Übersicht = Vollbild-Szene** wie Konzept A2 (Kopf und Seitenmenü aus, Hauptleiste unten bleibt): großes Planetenbild in der Mitte vor einem Raumhintergrund, darunter Name, Planettyp, Sektor/System/Position.
