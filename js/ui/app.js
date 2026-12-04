@@ -52,6 +52,18 @@
   var uiZustand = { fundLogOffen: false, gebaeudeTab: "produktion", karteAuswahl: null, karteScroll: {}, listeOffen: {} };   // reine Anzeige-Zustände (nicht gespeichert)
 
   function $(id) { return document.getElementById(id); }
+  // 0.32.0 (Sandro pt117u): Google-Sicherung (js/kern/sync.js + js/ui/sync-ui.js); lokal bleibt alles wie bisher
+  var syncUi = null;
+  function SY() {
+    return syncUi || (syncUi = SS.ui.sync({ speicher: speicher, jetzt: jetzt, esc: esc, meldung: meldung, wahlDialog: wahlDialog,
+      vorSync: function () { if (zustand && aktivId) { try { PR.speichereProfil(speicher, aktivId, zustand, jetzt()); } catch (e) { /* voll */ } } },
+      nachSync: function (r) {
+        var neu = (r.runter || []).length + (r.lokalGeloescht || []).length;
+        if (!zustand) { if (neu) { zeigeStart(); meldung("Spielstände von Google übernommen (" + (r.runter || []).length + ").", "gut"); } return; }
+        if ((r.lokalGeloescht || []).indexOf(aktivId) >= 0) { zeigeStart(); meldung("Dieser Spieler wurde auf einem anderen Gerät gelöscht.", "info"); return; }
+        if ((r.runter || []).indexOf(aktivId) >= 0) { var id = aktivId; zustand = null; ladeUndBetrete(id); meldung("Neuerer Spielstand von Google geladen.", "gut"); }
+      } }));
+  }
   var fehlendeElemente = [];
   /** Ereignis sicher anhängen: fehlt ein Element (z. B. alte Seite im Cache), wird das gemeldet statt abzustürzen. */
   function an(id, typ, fn) {
@@ -92,11 +104,28 @@
     meldung._t = setTimeout(function () { el.className = "meldung"; }, 2800);
   }
 
+  /** 0.32.0: Dialog mit eigenen Wahl-Knöpfen (z. B. Sync-Konflikt). optionen: [{ id, text, primaer }] → Promise<id> */
+  function wahlDialog(titel, html, optionen) {
+    return new Promise(function (fertig) {
+      $("dialog-titel").textContent = titel;
+      $("dialog-text").innerHTML = html + "<div class=\"knopf-reihe dialog-wahl\">" + optionen.map(function (o) {
+        return "<button type=\"button\" class=\"knopf" + (o.primaer ? " primaer" : "") + "\" data-wahl=\"" + esc(o.id) + "\">" + esc(o.text) + "</button>"; }).join("") + "</div>";
+      $("dialog-ok").hidden = true; $("dialog-abbrechen").hidden = true; $("dialog-ok").parentNode.hidden = true;
+      $("dialog").hidden = false;
+      var erster = document.querySelector("#dialog-text [data-wahl]"); if (erster) erster.focus();
+      $("dialog-text").onclick = function (e) {
+        var b = e.target.closest && e.target.closest("[data-wahl]"); if (!b) return;
+        $("dialog").hidden = true; $("dialog-ok").hidden = false; $("dialog-ok").parentNode.hidden = false; $("dialog-text").onclick = null;
+        fertig(b.getAttribute("data-wahl"));
+      };
+    });
+  }
   function dialog(titel, html, mitAbbrechen) {
     return new Promise(function (fertig) {
       $("dialog-titel").textContent = titel;
       $("dialog-text").innerHTML = html;
       $("dialog-abbrechen").hidden = !mitAbbrechen;
+      $("dialog-ok").hidden = false; $("dialog-ok").parentNode.hidden = false;
       $("dialog").hidden = false;
       $("dialog-ok").focus();
       function schliesse(ok) {
@@ -141,6 +170,7 @@
     }
     zeigeHinweise();
     zeige("start");
+    var sb = $("sync-bereich"); if (sb && SS.ui.sync) { try { sb.innerHTML = SY().startHtml(); } catch (e) { sb.innerHTML = ""; } }
   }
 
   function zeigeHinweise() {
@@ -158,6 +188,7 @@
     $("eingabe-name").value = ""; $("eingabe-planet").value = "";
     zustand = r.zustand;
     aktivId = r.profil.id;
+    if (SS.ui.sync) SY().geaendert();
     location.hash = "#uebersicht";
     betreteSpiel();
     meldung("Willkommen, " + zustand.name + ", auf " + zustand.heimat.name + " [" + W.koordinatenText(zustand.heimat) + "]!", "gut");
@@ -169,13 +200,14 @@
     dialog("Spieler löschen?", "<p>Der Spieler <b>" + esc(p.name) + "</b> und sein gesamter Fortschritt werden <b>unwiderruflich gelöscht</b>.</p>", true).then(function (ok) {
       if (!ok) return;
       PR.loesche(speicher, id);
+      if (SS.ui.sync) SY().geaendert(); // Löschen wird beim nächsten Abgleich in die Cloud übernommen
       zeigeStart();
       meldung("Spieler „" + p.name + "“ gelöscht.");
     });
   }
 
   function spielerWechseln() {
-    speichern(true);
+    speichern(true, true);
     clearTimeout(meldung._t);
     $("meldung").className = "meldung";
     zeigeStart();
@@ -187,6 +219,7 @@
   }
   function betreteSpiel() {
     zeige("spiel");
+    if (SS.ui.sync) SY().aktualisiere();
     baueRessourcenLeiste();
     baueMenue();
     kartenBilderPruefen();
@@ -199,9 +232,9 @@
       var r = P.tick(zustand, jetzt());
       var neu = meldeFertig(r.fertig); if (meldeFunde(r.funde)) neu = true;
       if (schlangenSignatur() !== vorher) neu = true; // 0.22.0: Warteschlange hat einen Auftrag gestartet
-      if (neu) { speichern(true); baueMenue(); if (seite && seite.id === "flotte" && sendeFormularBenutzt()) { baueFlottenLeiste(); aktualisiereLive(); } else route(true); } else aktualisiereLive();
+      if (neu) { speichern(true, true); baueMenue(); if (seite && seite.id === "flotte" && sendeFormularBenutzt()) { baueFlottenLeiste(); aktualisiereLive(); } else route(true); } else aktualisiereLive();
     }, B.TICK_MS);
-    autoTimer = setInterval(function () { speichern(true); }, B.AUTOSPEICHERN_MS);
+    autoTimer = setInterval(function () { speichern(true, true); }, B.AUTOSPEICHERN_MS);
   }
 
   function stoppeSchleifen() {
@@ -505,7 +538,8 @@
       "<button class=\"knopf\" data-aktion=\"wechseln\">Spieler wechseln</button>" +
       "<button class=\"knopf gefahr\" data-aktion=\"zuruecksetzen\">Zurücksetzen</button>" +
       "<button class=\"knopf gefahr\" data-aktion=\"neues-spiel-alles\">Neues Spiel (alles löschen)</button></div>" +
-      "<p class=\"hinweis\">Zurücksetzen betrifft nur diesen Spieler. „Neues Spiel“ löscht alle Spieler in diesem Browser.</p>");
+      "<p class=\"hinweis\">Zurücksetzen betrifft nur diesen Spieler. „Neues Spiel“ löscht alle Spieler in diesem Browser.</p>" +
+      (SS.ui.sync ? "<h4 class=\"sync-titel\">Google-Sicherung</h4><div id=\"sync-spielstand\">" + SY().panelHtml(false) + "</div>" : ""), "", " id=\"spielstand-box\"");
     var rohoel = box("Rohölvorkommen",
       "<dl class=\"werte\"><dt>Vorkommen</dt><dd><b id=\"uebersicht-vorkommen\" data-live=\"vorkommen\"></b> Rohöl</dd>" +
       "<dt>Förderung</dt><dd data-live=\"foerderung\"></dd>" +
@@ -1343,10 +1377,15 @@
   }
 
   // ---------- Spielstand (immer nur der aktive Spieler) ----------
-  function speichern(still) {
+  /** auto = true: Hintergrund-Speichern (Autospeichern, Tab versteckt, Bau fertig) – zählt für den Google-Abgleich
+   *  nicht als „weitergespielt“, damit ein offener, untätiger Tab keinen Konflikt auslöst (0.32.0). */
+  function speichern(still, auto) {
     if (!zustand || !aktivId) return;
     try {
+      zustand.zeit = zustand.zeit || {};
+      if (!auto || !zustand.zeit.syncStand) zustand.zeit.syncStand = jetzt(); // Stand der letzten Spieler-Aktion
       PR.speichereProfil(speicher, aktivId, zustand, jetzt());
+      if (SS.ui.sync && !auto) SY().geaendert(); // 0.32.0: gesammelt zu Google hochladen
       aktualisiereLive();
       if (!still) meldung("Spielstand gespeichert.", "gut");
     } catch (e) {
@@ -1373,7 +1412,7 @@
     } else {
       meldung("Spieler „" + zustand.name + "“ geladen.", "gut");
     }
-    speichern(true);
+    speichern(true, true);
   }
 
   function zuruecksetzen() {
@@ -1410,6 +1449,11 @@
 
   // ---------- Ereignisse ----------
   an("form-neu", "submit", function (e) { e.preventDefault(); starteNeuesSpiel(); });
+  an("sync-bereich", "click", function (e) {
+    var b = e.target.closest("[data-sync], [data-aktion]"); if (!b || b.disabled) return;
+    SY().aktion(b.getAttribute("data-sync") || b.getAttribute("data-aktion"));
+  });
+  an("sync-status", "click", function () { location.hash = "#uebersicht"; route(); var p = $("sync-spielstand"); if (p && p.scrollIntoView) p.scrollIntoView({ block: "center" }); });
   an("profil-liste", "click", function (e) {
     var b = e.target.closest("[data-aktion]");
     if (!b) return;
@@ -1457,6 +1501,7 @@
       if (b.getAttribute("data-ziel") === "fund-log" && $("fund-log")) $("fund-log").open = true;
       var zielEl = $(b.getAttribute("data-ziel")) || listeEl; if (zielEl && zielEl.scrollIntoView) zielEl.scrollIntoView({ block: "start" }); return;
     }
+    if (/^sync-/.test(a)) { SY().aktion(a); return; }
     if (a === "gx-filter") { WRU().filter(b.getAttribute("data-filter"), $("inhalt")); return; }
     if (a === "wr-spionage") { e.preventDefault(); spionageSchnell(b.getAttribute("data-koord")); return; }
     if (/^nachricht/.test(a)) { e.preventDefault(); nachrichtAktion(a, b); return; }
@@ -1595,10 +1640,10 @@
     else schliesseMenue();
   });
   // Beim Verlassen/Verstecken des Tabs speichern (Offline-Fortschritt rechnet ab diesem Zeitpunkt)
-  document.addEventListener("visibilitychange", function () { if (document.hidden) speichern(true); });
-  window.addEventListener("pagehide", function () { speichern(true); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) { speichern(true, true); if (SS.ui.sync) SY().sofort(); } });
+  window.addEventListener("pagehide", function () { speichern(true, true); if (SS.ui.sync) SY().sofort(); });
 
-  SS.app = { get zustand() { return zustand; }, get aktivId() { return aktivId; }, speichern: speichern, route: route, zeigeStart: zeigeStart }; // für Konsole/Playtest
+  SS.app = { get zustand() { return zustand; }, get aktivId() { return aktivId; }, speichern: speichern, route: route, zeigeStart: zeigeStart, sync: function () { return SY(); } }; // für Konsole/Playtest
   if (fehlendeElemente.length) {
     dauerHinweis += "Die Seite ist unvollständig (fehlt: " + fehlendeElemente.join(", ") + ") – vermutlich eine alte Fassung im Browser-Zwischenspeicher." + neuLadenKnopf();
   }

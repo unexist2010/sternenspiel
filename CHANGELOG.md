@@ -1,5 +1,19 @@
 # Changelog – Sternenspiel
 
+## [0.32.0] – 2026-12-04 – Google-Sicherung: lokal oder mit Google spielen (Sandro pt117u)
+
+- **Startwahl** auf dem Startbildschirm: „💾 Lokal spielen“ (wie bisher, nur dieser Browser) oder „G Mit Google anmelden“ (Sicherung im Google Drive, Handy und PC spielen denselben Stand).
+  - Ohne Client-ID (aktueller Stand) ist der Google-Knopf ausgegraut: „noch nicht eingerichtet“ – alles andere läuft unverändert lokal.
+  - Dieselben Knöpfe + Status in Übersicht → Details & Spielstand → „Google-Sicherung“ (Jetzt abgleichen, Konto wechseln, Abmelden); Status-Chip im Menü.
+- **Technik:** Google Identity Services + Google Drive App-Ordner (`drive.appdata`, nur eine versteckte Datei `sternenspiel-save.json`; keine anderen Drive-Dateien sichtbar). Kein Server.
+  - „Google Play“ (Play Games Services) gibt es für Web-Spiele praktisch nicht – daher die normale Google-Anmeldung.
+- **Abgleich:** beim Verbinden neuerer Stand laden, nach Aktionen gesammelt alle 45 s und sofort beim Verlassen des Tabs hochladen; erster Login lädt vorhandene lokale Spieler hoch.
+  - **Offline:** lokal weiterspeichern, Chip „Offline“, später automatisch nachholen. **Anmeldung abgelaufen:** ein Klick verbindet neu.
+  - **Konflikt** (auf zwei Geräten gespielt): Dialog mit Zeit und Punkten beider Stände – „Dieses Gerät behalten“ / „Google-Stand laden“. Überschriebenes bleibt als Sicherung im Browser.
+  - Untätige offene Tabs (nur Autospeichern) zählen nicht als „weitergespielt“ (neues Feld `zeit.syncStand`).
+- **Einrichtung:** `js/config.js` → `GOOGLE_CLIENT_ID`; Schritt-für-Schritt-Anleitung `docs/GOOGLE-SYNC-EINRICHTUNG.md`.
+- Tests: `tests/google-sync.test.js` (nachgebaute Drive-API: Cloud neuer, lokal neuer, erster Login, Konflikt, offline, abgelaufen, Löschen, untätiger Tab); Playtest `tests/playtest-sync-0320.js` (49 Prüfungen, Screenshots `playtest/sync0320-*-v0320.png`).
+
 ## [0.31.0] – 2026-12-04 – Galaxieansicht „Hybrid 1“, Piraten-Startwache, Handy-Verbesserungen (Sandro pt112u, t113u–t116u)
 
 - **Galaxieansicht „Hybrid 1“** (Weltraum) für breite Bildschirme ab **700 CSS-px** (PC, Galaxy Z Fold 6 aufgeklappt = 707 px, Pixel Fold 791 px, Tablets):

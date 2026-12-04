@@ -10,6 +10,15 @@ Stand: 2026-10-31 (0.13.1 Antworten t30u zu 58–66) · Alles hier ist bis zur A
 | 46 | Bilder | **Wartet auf Auswahl:** alle 48 Bildvorschläge (24 Schiffe × A/B) liegen unter `/workspace/sternenspiel-bildvorschlaege/<id>-a.png` / `-b.png` (Box, nicht im Repo). Sandro wählt je Schiff aus; im Spiel bleiben bis dahin Platzhalter-SVGs. |
 | 37 | Forschung | **Sichtbarkeit:** Forschung erscheint, sobald mindestens eine Voraussetzung erfüllt ist (vorher ausgeblendet, Zähler „X weitere Forschungen“) – so gemeint? |
 
+## Google-Sicherung (0.32.0) – offen
+
+| # | Thema | Frage |
+|---|-------|-------|
+| 90 | Einrichtung | **Client-ID fehlt:** Sandro legt laut `docs/GOOGLE-SYNC-EINRICHTUNG.md` die OAuth-Client-ID (Webanwendung) an und schickt sie; bis dahin „noch nicht eingerichtet“. |
+| 91 | Anmeldung | Google-Zugang gilt ~1 Std.; pro Sitzung bzw. nach Ablauf ist **ein Klick** „Mit Google verbinden“ nötig (Browser erlauben das Anmeldefenster nur nach Klick). Ok so? |
+| 92 | Testmodus | Im Status „Testen“ können sich nur eingetragene Testnutzer (max. 100) anmelden, mit Hinweis „App nicht überprüft“. Für alle öffnen = „Veröffentlichen“ (für `drive.appdata` ohne Prüfung möglich). |
+| 93 | Löschen | Ein auf einem Gerät gelöschter Spieler wird beim Abgleich auch auf den anderen Geräten gelöscht (wenn dort nicht weitergespielt wurde) – gewünscht? |
+
 ## Weitere offene Punkte
 
 | # | Thema | Frage |

@@ -670,3 +670,18 @@ Siehe CHANGELOG 0.20.0 und `js/kern/ki.js` (Konstanten `SS.kern.ki.K`).
 - **„Willkommen zurück“:**
   - Zeilen Gebäude / Forschung (Namen + höchste Stufe, max. 4 + „weitere“), Werft (Anzahl), Rohöl (Anzahl Funde), Angriffe (Kampfberichte seit dem letzten Tick, sonst „keine“);
   - der Dialog ist auf die Bildschirmhöhe begrenzt, der Text scrollt.
+
+## Google-Sicherung (0.32.0, Sandro pt117u)
+
+- **Startwahl:** Startbildschirm „Spielstand speichern“ mit `💾 Lokal spielen` / `G Mit Google anmelden`; dieselben Knöpfe in Übersicht → Details & Spielstand → „Google-Sicherung“; Chip im Menü-Fuß (Klick → Spielstand-Kasten).
+- **Technik:** Google Identity Services (Token-Client, Skript wird erst beim Klick geladen) + Drive REST v3 per `fetch`, Bereich nur `drive.appdata` (+ `openid email profile` für die Kontoanzeige). Eine Datei `sternenspiel-save.json` im `appDataFolder` mit allen Spielern: `{ format: "sternenspiel-sync", v: 1, spielVersion, geaendert, geraet, profile: { id: { meta, ts, zustand } }, geloescht: { id: ts } }`.
+- **Konfiguration:** `js/config.js` → `GOOGLE_CLIENT_ID` (leer = „noch nicht eingerichtet“), `SYNC_INTERVALL_MS` 45 000, `SYNC_DATEINAME`. Anleitung: `docs/GOOGLE-SYNC-EINRICHTUNG.md`.
+- **Versionsstempel** je Spieler = `zeit.syncStand` (letzte Spieler-Aktion). Autospeichern, Tab verstecken, Bau fertig, Laden setzen ihn **nicht** → ein offener, untätiger Tab löst keinen Konflikt aus.
+- **Abgleich** (`js/kern/sync.js`, Drei-Wege mit lokaler Basis = Stand beim letzten Abgleich, `localStorage["sternenspiel_sync_v1"]`):
+  - nur Cloud geändert → herunterladen; nur lokal geändert → hochladen; beide → Konflikt-Dialog (Zeit + Punkte beider Seiten, „Dieses Gerät behalten“ / „Google-Stand laden“);
+  - keine Cloud-Datei (erster Login / neues Konto) → alle lokalen Spieler hochladen, lokal wird nie gelöscht;
+  - gelöschte Spieler → Grabstein `geloescht`, auf anderen Geräten nur gelöscht, wenn dort seit dem letzten Abgleich nicht weitergespielt;
+  - lokal Überschriebenes/Gelöschtes bleibt als `<schlüssel>_vor_sync`.
+- **Wann:** beim Verbinden, nach Spieler-Aktionen gesammelt (45 s), sofort bei `visibilitychange`/`pagehide`, beim `online`-Ereignis, Knopf „Jetzt abgleichen“.
+- **Fehler:** offline → lokal speichern, `ausstehend`, später nachholen; 401/403 → „Anmeldung abgelaufen“, ein Klick verbindet neu; anderes Konto → eigene Cloud-Datei, Basis zurückgesetzt.
+- **Abmelden:** Token widerrufen, Modus lokal, lokale Spielstände bleiben.
