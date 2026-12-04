@@ -1,5 +1,10 @@
 # Changelog – Sternenspiel
 
+## [0.33.1] – 2026-12-04 – Werft-Klassen einklappbar, nicht baubare ausblenden (Sandro pt125u)
+
+- **Klassen einklappbar:** Kampfschiffe, Hilfsschiffe und Spezial (und auf der Verteidigungsseite Bodengeschütze, Schutzschilde, Orbitalverteidigung) haben eine Kopfzeile mit ▾/▸, Name und Anzahl. Antippen klappt die Gruppe zu oder auf. Der Zustand liegt je Spieler im Spielstand (`einstellungen.werftGruppenZu` / `vertGruppenZu`) und bleibt über das Laden erhalten.
+- **Filter „Nicht baubare ausblenden“:** eine globale Checkbox oben auf der Werft (und gleich auf der Verteidigung). Schiffe bzw. Anlagen, deren Voraussetzungen fehlen, werden ausgeblendet. Eine Klasse ohne Treffer bleibt als Kopf mit „0 baubar“ und einem kurzen Hinweis sichtbar. Im Master-Modus gilt alles als baubar. Die Einstellung wird ebenfalls im Spielstand gemerkt (`werftNurBaubar` / `vertNurBaubar`).
+
 ## [0.33.0] – 2026-12-04 – Aufklärer entfernt, Waffenforschung in den ersten Kampfschiffen, Siedler-Lager −⅓ (Sandro pt120u/pt123u)
 
 - **Aufklärer entfernt** – die Kleine Drohne ist das einzige kleine Kampfschiff (23 statt 24 Schiffe).

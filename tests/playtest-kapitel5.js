@@ -104,7 +104,7 @@ async function lauf(browser, g) {
   await geheZu("#verteidigung", "verteidigung");
   const ids = await kachelIds();
   ok(ids.length === 10 && ids.includes("orbitalverteidigungsplattform") && ids.includes("maschinennest"), `10 Anlagen sichtbar inkl. Orbitalplattform (${ids.length})`);
-  ok((await page.$$eval("section[data-def-gruppe]", (s) => s.map((x) => x.getAttribute("data-def-gruppe")))).join() === "geschuetz,schild,orbit", "Gruppen Geschütze, Schilde, Orbit");
+  ok((await page.$$eval("[data-def-gruppe]", (s) => s.map((x) => x.getAttribute("data-def-gruppe")))).join() === "geschuetz,schild,orbit", "Gruppen Geschütze, Schilde, Orbit");
   ok((await page.$$eval("article.def-kachel img.anlage-bild", (im) => im.filter((i) => i.complete && i.naturalWidth > 0).length)) === 10, "Bilder der 10 Anlagen geladen");
   ok(/Energiehülle \/ Metallhülle/.test(await page.textContent('article[data-def="laserturm"]')), "Kachel zeigt beide Hüllen");
   const gesperrt = await page.$$eval("article.def-kachel.gesperrt", (k) => k.length);

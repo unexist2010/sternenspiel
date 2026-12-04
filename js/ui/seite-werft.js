@@ -79,14 +79,22 @@
         "<p class=\"hinweis\">Die Startplatz-Kapazität begrenzt später nur, wie viele Schiffe gleichzeitig starten – gebaut werden darf beliebig viel; der Rest steht im Hangar. " +
         "Während Schiffe gebaut werden, kann die Werft nicht ausgebaut werden.</p>" +
         (master ? "<p class=\"hinweis\">Master: sofort und kostenlos, Voraussetzungen ignoriert (Werft bleibt Pflicht).</p>" : ""), "", " id=\"werft-info\"");
+      var einst = zz.einstellungen || {}, nurBaubar = !!einst.werftNurBaubar, zu = einst.werftGruppenZu && typeof einst.werftGruppenZu === "object" ? einst.werftGruppenZu : {};
       var versteckt = 0;
       var gruppen = D.schiffGruppen.map(function (gr) {
         var liste = D.schiffe.filter(function (s) { return s.gruppe === gr.id; }), sicht = liste.filter(function (s) { return WF.sichtbar(zz, s); });
         versteckt += liste.length - sicht.length;
-        return h.box(gr.name, "<div class=\"schiff-liste\">" + sicht.map(kachel).join("") + "</div>", "<span class=\"box-zahl\">" + sicht.length + "</span>", " data-gruppe=\"" + gr.id + "\"");
+        var gezeigt = nurBaubar ? sicht.filter(function (s) { return master || WF.voraussetzungenOk(zz, pp, s); }) : sicht;
+        var zahl = nurBaubar ? gezeigt.length + " baubar" : String(sicht.length);
+        var inhalt = gezeigt.length ? "<div class=\"schiff-liste\">" + gezeigt.map(kachel).join("") + "</div>"
+          : "<p class=\"hinweis\">Kein Schiff dieser Klasse ist derzeit baubar.</p>";
+        return "<details class=\"box klassen-gruppe\" id=\"werft-gruppe-" + gr.id + "\" data-gruppe=\"" + gr.id + "\"" + (zu[gr.id] ? "" : " open") + ">" +
+          "<summary class=\"box-kopf\"><span>" + esc(gr.name) + "</span><span class=\"box-zahl\">" + zahl + "</span></summary>" +
+          "<div class=\"box-inhalt\">" + inhalt + "</div></details>";
       }).join("");
       var hinweis = versteckt ? "<p class=\"hinweis\" id=\"werft-ausgeblendet\">" + versteckt + " Schiff ist noch ausgeblendet – erscheint mit der Antimaterie-Freischaltung. <span class=\"annahme-marke\">Annahme</span></p>" : "";
-      return "<div class=\"zwei-spalten\">" + auftragBox(true) + info + "</div>" + hinweis + gruppen;
+      var leiste = "<div class=\"klassen-leiste\" id=\"werft-leiste\"><label class=\"klassen-filter\"><input type=\"checkbox\" data-aktion=\"werft-filter\"" + (nurBaubar ? " checked" : "") + "> Nicht baubare ausblenden</label></div>";
+      return "<div class=\"zwei-spalten\">" + auftragBox(true) + info + "</div>" + leiste + hinweis + gruppen;
     }
 
     function info(s) {

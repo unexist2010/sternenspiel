@@ -376,6 +376,16 @@ a.knopf { display: inline-flex; align-items: center; text-decoration: none; }
   .schiff-zeile .schiff-bild { width: 140px; height: 140px; }
 }
 
+/* 0.33.1: Schiff-/Verteidigungsklassen einklappbar, Filter „Nicht baubare ausblenden“ */
+.klassen-leiste { display: flex; align-items: center; margin: 0 0 12px; }
+.klassen-filter { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 2px; cursor: pointer; font-size: .92rem; user-select: none; -webkit-user-select: none; }
+.klassen-filter input { width: 18px; height: 18px; flex: none; accent-color: var(--tuerkis, #5ad0ff); }
+details.klassen-gruppe > summary { cursor: pointer; list-style: none; min-height: 44px; box-sizing: border-box; }
+details.klassen-gruppe > summary::-webkit-details-marker { display: none; }
+details.klassen-gruppe > summary::before { content: "▸"; margin-right: 4px; flex: none; }
+details.klassen-gruppe[open] > summary::before { content: "▾"; }
+details.klassen-gruppe:not([open]) > summary { border-bottom: none; }
+
 /* ---------- Kapitel 6: Flotte + rechte Seitenleiste ---------- */
 .flotte-liste { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: 4px; }
 .flotte-liste li { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border: 1px solid var(--rand); border-radius: 4px; background: rgba(4,18,42,.6); }

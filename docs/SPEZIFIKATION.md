@@ -692,3 +692,8 @@ Siehe CHANGELOG 0.20.0 und `js/kern/ki.js` (Konstanten `SS.kern.ki.K`).
 - **Waffen-Technologie:** keine Voraussetzung außer Forschungseinrichtung 1; Stufe 1 = 600 Metall + 200 Silizium (**800**, vorher 1.000), Faktor ×2 je Stufe (Stufe 2: 1.600, Stufe 3: 3.200).
 - **Siedler-Lager:** `KI_LAGER` Siedler 1.000 + 150 × P^0,8 (vorher 1.500 + 220 × P^0,8); Piraten (3.000 + 450 × P^0,8) und Rivalen unverändert. ≈ 2.100 Beute (50 %) bei 46 Punkten. Migration `z.ki.v = 6`: Siedler-Lager über dem neuen Soll wird einmalig gekappt.
 - Alpha (Testgegner): 4 Kl. Drohnen statt 3 Kl. Drohnen + 1 Aufklärer.
+
+## Release 0.33.1 – Werft/Verteidigung: Klassen einklappbar, Filter (Sandro pt125u)
+
+- Gruppen (Kampfschiffe, Hilfsschiffe, Spezial bzw. Bodengeschütze, Schutzschilde, Orbitalverteidigung) als `<details>` mit Kopf ▾/▸, Name und Anzahl; Zustand je Spieler in `einstellungen.werftGruppenZu` / `vertGruppenZu` (Standard: alle offen).
+- Globale Checkbox „Nicht baubare ausblenden“ (`werftNurBaubar` / `vertNurBaubar`). Leere Klasse: Kopf „0 baubar“ plus Hinweis. Master blendet nichts aus.

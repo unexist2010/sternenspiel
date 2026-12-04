@@ -106,7 +106,7 @@ async function lauf(browser, g) {
   await geheZu("#werft", "werft");
   let ids = await kachelIds();
   ok(ids.length === 23 && ids.includes("bodensammler") && !ids.includes("orbitalverteidigungsplattform") && !ids.includes("antimaterie_frachter"), `23 Schiffe sichtbar inkl. Bodensammler; Orbitalplattform jetzt unter Verteidigung (${ids.length})`);
-  ok((await page.$$eval("section[data-gruppe]", (s) => s.map((x) => x.getAttribute("data-gruppe")))).join() === "kampf,hilf,spezial", "Gruppen Kampfschiffe, Hilfsschiffe, Spezial");
+  ok((await page.$$eval("[data-gruppe]", (s) => s.map((x) => x.getAttribute("data-gruppe")))).join() === "kampf,hilf,spezial", "Gruppen Kampfschiffe, Hilfsschiffe, Spezial");
   ok((await page.$$eval("article.schiff-kachel img.anlage-bild", (im) => im.filter((i) => i.complete && i.naturalWidth > 0).length)) === 23, "Bilder der 23 Schiffe geladen");
   ok(/Voraussetzung fehlt: Verbrennungstriebwerk 1, Computer-Technologie 1/.test(await grund("kleine_drohne")) && !(await page.isEnabled('article[data-schiff="kleine_drohne"] button[data-aktion="schiff-bauen"]')), "Kleine Drohne gesperrt mit Grund (Verbrennung 1, Computer 1)");
   ok(/Verbund/.test(await page.textContent('article[data-schiff="bomber"] .schiff-marken')) && /Plasma/.test(await page.textContent('article[data-schiff="bomber"] .schiff-marken')), "Kachel zeigt Hülle + Waffen (Bomber: Verbund, Plasma)");

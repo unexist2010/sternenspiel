@@ -101,11 +101,19 @@
         "<p class=\"hinweis\">Kampfablauf: <b>1. Orbit</b> – Angreifer gegen Schiffe auf den Startplätzen (starten automatisch) und Orbitalplattformen. <b>2. Boden</b> – verbleibende Angreifer gegen die Bodenverteidigung. " +
         "Schiffe im Hangar sind geschützt und rücken erst nach dem Kampf auf freie Startplätze nach.</p>" +
         (master ? "<p class=\"hinweis\">Master: sofort und kostenlos, Voraussetzungen ignoriert (Verteidigungswerft bleibt Pflicht).</p>" : ""), "", " id=\"def-info\"");
+      var einst = zz.einstellungen || {}, nurBaubar = !!einst.vertNurBaubar, zu = einst.vertGruppenZu && typeof einst.vertGruppenZu === "object" ? einst.vertGruppenZu : {};
       var gruppen = D.verteidigungGruppen.map(function (gr) {
         var liste = D.verteidigung.filter(function (d) { return d.gruppe === gr.id; });
-        return h.box(gr.name, "<div class=\"schiff-liste\">" + liste.map(kachel).join("") + "</div>", "<span class=\"box-zahl\">" + liste.length + "</span>", " data-def-gruppe=\"" + gr.id + "\"");
+        var gezeigt = nurBaubar ? liste.filter(function (d) { return master || VT.voraussetzungenOk(zz, pp, d); }) : liste;
+        var zahl = nurBaubar ? gezeigt.length + " baubar" : String(liste.length);
+        var inhalt = gezeigt.length ? "<div class=\"schiff-liste\">" + gezeigt.map(kachel).join("") + "</div>"
+          : "<p class=\"hinweis\">Keine Anlage dieser Klasse ist derzeit baubar.</p>";
+        return "<details class=\"box klassen-gruppe\" id=\"vert-gruppe-" + gr.id + "\" data-def-gruppe=\"" + gr.id + "\"" + (zu[gr.id] ? "" : " open") + ">" +
+          "<summary class=\"box-kopf\"><span>" + esc(gr.name) + "</span><span class=\"box-zahl\">" + zahl + "</span></summary>" +
+          "<div class=\"box-inhalt\">" + inhalt + "</div></details>";
       }).join("");
-      return "<div class=\"zwei-spalten\">" + auftragBox(true) + info + "</div>" + gruppen + waffenTabelle() + simulator();
+      var leiste = "<div class=\"klassen-leiste\" id=\"vert-leiste\"><label class=\"klassen-filter\"><input type=\"checkbox\" data-aktion=\"vert-filter\"" + (nurBaubar ? " checked" : "") + "> Nicht baubare ausblenden</label></div>";
+      return "<div class=\"zwei-spalten\">" + auftragBox(true) + info + "</div>" + leiste + gruppen + waffenTabelle() + simulator();
     }
 
     function info(d) {

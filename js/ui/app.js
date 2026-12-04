@@ -1555,6 +1555,13 @@
     k.value = h.sektor + ":" + h.system + ":" + SS.BALANCE.EXPEDITION.POSITION; if (m) m.value = "expedition";
   }
   an("inhalt", "change", function (e) {
+    var filterAktion = e.target && e.target.getAttribute && e.target.getAttribute("data-aktion");
+    if (zustand && (filterAktion === "werft-filter" || filterAktion === "vert-filter")) {
+      var feld = filterAktion === "werft-filter" ? "werftNurBaubar" : "vertNurBaubar";
+      zustand.einstellungen = zustand.einstellungen || {};
+      zustand.einstellungen[feld] = !!e.target.checked;
+      speichern(true); route(true); return;
+    }
     if (zustand && e.target.id === "flotte-preset") { SS.kern.flotte.setzePreset(hp(), e.target.value); speichern(true); route(true); return; }
     if (zustand && e.target.id === "wr-sektor") { var sk = D.weltraum.sektor(parseInt(e.target.value, 10)); if (sk) location.hash = "#weltraum/system/" + sk.systemVon; return; }
     if (zustand && e.target.id === "wr-system") { var n = parseInt(e.target.value, 10); if (D.weltraum.system(n)) location.hash = "#weltraum/system/" + n; return; }
@@ -1570,7 +1577,24 @@
   });
   an("knopf-master", "click", function () { masterUmschalten(!(zustand && SS.kern.bau.istMaster(zustand))); });
   an("knopf-master-aus", "click", function () { masterUmschalten(false); });
-  if ($("inhalt")) $("inhalt").addEventListener("toggle", function (e) { if (e.target && e.target.id === "fund-log") uiZustand.fundLogOffen = e.target.open; if (e.target && /^gebaeude-liste-/.test(e.target.id || "")) uiZustand.listeOffen[e.target.id.slice(15)] = e.target.open; }, true); // toggle steigt nicht auf → Capture
+  if ($("inhalt")) $("inhalt").addEventListener("toggle", function (e) {
+    var t = e.target, id = t && t.id;
+    if (!t || !id) return;
+    if (id === "fund-log") uiZustand.fundLogOffen = t.open;
+    if (/^gebaeude-liste-/.test(id)) uiZustand.listeOffen[id.slice(15)] = t.open;
+    if (zustand && /^werft-gruppe-/.test(id)) {
+      zustand.einstellungen = zustand.einstellungen || {};
+      zustand.einstellungen.werftGruppenZu = zustand.einstellungen.werftGruppenZu || {};
+      zustand.einstellungen.werftGruppenZu[id.slice("werft-gruppe-".length)] = !t.open;
+      speichern(true);
+    }
+    if (zustand && /^vert-gruppe-/.test(id)) {
+      zustand.einstellungen = zustand.einstellungen || {};
+      zustand.einstellungen.vertGruppenZu = zustand.einstellungen.vertGruppenZu || {};
+      zustand.einstellungen.vertGruppenZu[id.slice("vert-gruppe-".length)] = !t.open;
+      speichern(true);
+    }
+  }, true); // toggle steigt nicht auf → Capture
   // Info-Fenster: Hover (Maus) bzw. Antippen/Klick (angeheftet, schließbar)
   var hoverGeraet = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   document.addEventListener("mouseover", function (e) {

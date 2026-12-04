@@ -209,7 +209,7 @@
       eingehendeAngriffe: [], // 0.29.0: Angriffswarnung der Übersicht (Haken für spätere KI-Angriffe)
       ereignisse: [],
       nachrichten: [], nachrichtenZaehler: 0, // 0.23.0 Nachrichten
-      einstellungen: { schildAutoaktivierung: true, master: false } // Schild: Solo-Regel (Wirkung später) · master: Testmodus je Profil
+      einstellungen: { schildAutoaktivierung: true, master: false, werftNurBaubar: false, vertNurBaubar: false, werftGruppenZu: {}, vertGruppenZu: {} } // Schild: Solo-Regel · master: Testmodus · 0.33.1: Werft/Verteidigung einklappbar + Filter
     };
     bildZuteilen(neu, neu.planeten[0], opt.zufall); // 0.29.0: auch der Heimatplanet bekommt ein zufälliges Bild (Sandro pt107u)
     if (SS.kern.nachrichten) SS.kern.nachrichten.willkommen(neu); // 0.23.0
@@ -362,6 +362,10 @@
     z.einstellungen = z.einstellungen || {};
     if (typeof z.einstellungen.schildAutoaktivierung !== "boolean") z.einstellungen.schildAutoaktivierung = true;
     z.einstellungen.master = z.einstellungen.master === true;
+    if (typeof z.einstellungen.werftNurBaubar !== "boolean") z.einstellungen.werftNurBaubar = false;
+    if (typeof z.einstellungen.vertNurBaubar !== "boolean") z.einstellungen.vertNurBaubar = false;
+    if (!z.einstellungen.werftGruppenZu || typeof z.einstellungen.werftGruppenZu !== "object") z.einstellungen.werftGruppenZu = {};
+    if (!z.einstellungen.vertGruppenZu || typeof z.einstellungen.vertGruppenZu !== "object") z.einstellungen.vertGruppenZu = {};
     z.version = SS.BALANCE.SPIELSTAND_VERSION;
     return z;
   }
