@@ -1,5 +1,47 @@
 # Changelog – Sternenspiel
 
+## [0.31.0] – 2026-12-04 – Galaxieansicht „Hybrid 1“, Piraten-Startwache, Handy-Verbesserungen (Sandro pt112u, t113u–t116u)
+
+- **Galaxieansicht „Hybrid 1“** (Weltraum) für breite Bildschirme ab **700 CSS-px** (PC, Galaxy Z Fold 6 aufgeklappt = 707 px, Pixel Fold 791 px, Tablets):
+  - Orbit links: Sonne in der Farbe des Sterns (gelb, rot, blau, weiß, orange), 12 Positionen auf 4 Bahnen mit Planetenbildern.
+    - Besitzer-Ring: Du türkis, Siedler grün, Pirat orange-rot, Rivale violett, frei grau.
+    - Dazu Nummer, Name, ★ Heimatplanet, Trümmer-Ring + TF-Badge, Schild-Symbol.
+  - Fluglinien mit Pfeil und Countdown-Chip: Sonde cyan gestrichelt, Angriff rot, Rückkehr grün gepunktet, andere Flüge grau.
+    - Ziel-Badge zählt eigene Flotten im Anflug.
+    - Flüge von/zu anderen Systemen kommen vom Rand.
+  - Zielliste rechts: Pos., Planet (Bild + Name), Art, Punkte, letzte Rohstoffe und Einschätzung aus dem neuesten Spionagebericht, TF, Aktionen.
+    - Aktionen: Spionage schickt sofort 1 Sonde, Angriff, Transport, Kolonisieren, Stationieren.
+    - Filter: Alle / Eigene / NPC / Frei / Trümmer.
+    - Chip „Flotten x/y“.
+  - Auswahl: Klick auf eine Zeile markiert den Planeten und umgekehrt, kein Popup.
+  - Expeditionsraum: kleine, unbeschriftete Galaxie oben rechts im Orbit-Hintergrund. Ein Klick markiert Zeile 13.
+  - Navigation: ‹ › für das Nachbarsystem, Fenster mit 5 Systemen, Sektor/System-Wahl, ⌂ Heimat, Planetenleiste und Rohstoffe wie in der Übersicht.
+  - Layout nach Breite: ab 1100 px nebeneinander, 700–1099 px untereinander (Orbit oben, Liste darunter), ab 1680×940 vergrößert.
+  - Schmale Handys (< 700 px) behalten die klassische Tabelle. Ein Wechsel (Fold auf-/zuklappen) baut die Seite sofort neu.
+  - Neue Bilder: `assets/weltraum/` (5 Sonnen, Trümmer-Ring, Mini-Galaxie).
+- **Piraten-Startwache** (Sandro pt112u/t113u): Piraten und Rivalen haben von Anfang an mindestens 1 Raketenbatterie (die billigste Verteidigung).
+  - 2 Kl. Frachter allein verlieren.
+  - Mit 1 Kl. Drohne gewinnt man ohne Verlust.
+  - Mit Aufklärern: 1–2 verlieren, 3 gewinnen (−1 Aufklärer).
+  - Siedler bleiben früh ohne Verteidigung, also das bessere erste Ziel.
+  - Migration `z.ki.v = 5` setzt die Wache in alten Spielständen.
+- **Flottenleiste auf dem Handy** (< 860 px, Sandro t114u):
+  - standardmäßig eingeklappt als kleiner Chip „🚀 n Flotten ▸“, ▾ klappt wieder ein;
+  - der Zustand wird gemerkt (`localStorage`);
+  - ohne Flüge ist die Leiste ganz ausgeblendet;
+  - am PC bleibt die Seitenleiste wie bisher.
+- **Nachrichten** (Sandro t115u):
+  - Im Titel der offenen Nachricht ersetzen Symbol-Knöpfe ↩ (Zurück zur Liste) und 🗑 (Löschen) mit Tooltip/aria-label die Text-Knöpfe.
+  - ‹ › blättern zur vorherigen/nächsten Nachricht im aktuellen Tab, mit Anzeige „n/m“. Am Anfang/Ende sind sie deaktiviert.
+  - Auch mit den Tasten ← / → und durch Wischen auf dem Handy.
+- **„Willkommen zurück“ kurz** (Sandro t116u):
+  - nur noch je eine Zeile Gebäude, Forschung, Werft (Anzahl), Rohölfunde und Angriffe („keine“ bzw. Anzahl der Kampfberichte);
+  - Details stehen in den Nachrichten.
+  - Dialoge sind nie höher als der Bildschirm: Der Text scrollt, OK bleibt immer sichtbar.
+- Tests:
+  - `npm test` 184/184;
+  - Playtests: Weltraum (+ Fold 707×823, Hybrid-1-Prüfungen), Nachrichten (Blättern/Tasten/Wischen) und neu `tests/playtest-handy-0310.js` (Flottenleiste, Willkommen-Dialog).
+
 ## [0.30.0] – 2026-12-04 – Spionage nach Differenz, KI-Stärke nach Flottenkraft, Beute-Deckel, Flotten-Plätze (Sandro pt111u)
 
 - **Spionage nach Differenz** (ersetzt die Stufen 2/4/6 aus 0.29.1): Sicht hängt von d = Spionage des Gegners − deine Spionage-Technologie ab.

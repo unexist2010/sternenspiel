@@ -111,7 +111,21 @@
         "<button type=\"button\" class=\"knopf klein\" data-aktion=\"nachrichten-gelesene-loeschen\"" + kq + ">Gelesene löschen</button>" +
         "<button type=\"button\" class=\"knopf klein\" data-aktion=\"nachrichten-alle-loeschen\"" + kq + ">Alle löschen</button></div>";
       var liste = l.length ? "<ul class=\"nachrichten-liste\" id=\"nachrichten-liste\">" + l.map(function (x) { return zeile(x, kat); }).join("") + "</ul>" : "<p class=\"hinweis\" id=\"nachrichten-leer\">Keine Nachrichten in dieser Kategorie.</p>";
-      var det = n ? h.box(esc(n.titel), detail(n), "<span class=\"knopf-reihe\"><a class=\"knopf klein\" href=\"#nachrichten/" + kat + "\">Zurück</a><button type=\"button\" class=\"knopf klein\" data-aktion=\"nachricht-loeschen\" data-id=\"" + esc(n.id) + "\" data-zurueck=\"" + kat + "\">Löschen</button></span>", " id=\"box-nachricht\"") : "";
+      // 0.31.0 (Sandro t115u): Symbol-Knöpfe ↩ / 🗑 und ‹ › zur vorherigen/nächsten Nachricht im aktuellen Tab (auch ← → und Wischen)
+      var det = "";
+      if (n) {
+        var i = l.indexOf(n), vor = i > 0 ? l[i - 1] : null, nach = i >= 0 && i < l.length - 1 ? l[i + 1] : null;
+        var pfeil = function (ziel, id, sym, text) {
+          return ziel ? "<a class=\"knopf klein nachricht-nav\" id=\"" + id + "\" href=\"#nachrichten/" + kat + "/" + esc(ziel.id) + "\" title=\"" + text + ": " + esc(ziel.titel) + "\" aria-label=\"" + text + "\">" + sym + "</a>"
+            : "<span class=\"knopf klein nachricht-nav aus\" id=\"" + id + "\" aria-disabled=\"true\" title=\"" + text + " – keine weitere\" aria-label=\"" + text + " (keine weitere)\">" + sym + "</span>";
+        };
+        det = h.box(esc(n.titel), detail(n), "<span class=\"nachricht-kopf-knoepfe\">" +
+          pfeil(vor, "nachricht-vorher", "‹", "Vorherige Nachricht") +
+          "<span class=\"nachricht-pos\" title=\"Nachricht im aktuellen Tab\">" + (i + 1) + "/" + l.length + "</span>" +
+          pfeil(nach, "nachricht-weiter", "›", "Nächste Nachricht") +
+          "<a class=\"knopf klein nachricht-sym\" id=\"nachricht-zurueck\" href=\"#nachrichten/" + kat + "\" title=\"Zurück zur Liste\" aria-label=\"Zurück zur Liste\">↩</a>" +
+          "<button type=\"button\" class=\"knopf klein nachricht-sym\" id=\"nachricht-loeschen\" data-aktion=\"nachricht-loeschen\" data-id=\"" + esc(n.id) + "\" data-zurueck=\"" + kat + "\" title=\"Nachricht löschen\" aria-label=\"Nachricht löschen\">🗑</button></span>", " id=\"box-nachricht\"");
+      }
       return tabs + det + h.box("Posteingang (" + l.length + ")", knoepfe + liste, "", " id=\"box-nachrichten\"");
     }
     return { seite: seite };

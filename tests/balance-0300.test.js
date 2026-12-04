@@ -107,3 +107,27 @@ test("KI zieht sofort nach, wenn der Spieler Flotte verliert (kein Warten auf de
   const nachher = sum(KI.npcs(z, "pirat").map((n) => sum(n.schiffe)));
   assert.ok(nachher < vorher * 0.5, vorher + " → " + nachher);
 });
+
+test("0.31.0 Start-Wache: Piraten/Rivalen haben von Anfang an 1 Raketenbatterie; 2 Kl. Frachter verlieren, +1 Kl. Drohne gewinnt; Migration v5", () => {
+  const { SS, z, KI } = welt(150, { kleiner_frachter: 2, kleine_drohne: 1 });
+  const TP = SS.kern.testphase, fk = KI.flottenkraft(z);
+  for (const art of ["pirat", "rivale"]) {
+    const s = KI.zielBestand(npc(art, 0.5), 75, 0);
+    assert.equal(s.verteidigung.raketenbatterie, 1, art + " Start-Wache");
+    const kp = TP.kampfPlanet({ id: "p", schiffe: s.schiffe, verteidigung: s.verteidigung }, {});
+    assert.equal(SS.kern.kampf.simuliere(kp.z, kp.p, { angreifer: { kleiner_frachter: 2 }, angreiferZustand: z }).sieger, "verteidiger", "nur Frachter verlieren");
+    const s2 = SS.kern.kampf.simuliere(kp.z, kp.p, { angreifer: { kleiner_frachter: 2, kleine_drohne: 1 }, angreiferZustand: z });
+    assert.equal(s2.sieger, "angreifer", "+1 Kl. Drohne gewinnt");
+  }
+  assert.equal(KI.billigsteVerteidigung(KI.MIX.pirat.defListe), "raketenbatterie");
+  assert.equal(sum(KI.zielBestand(npc("siedler", 0.5), 75, fk).verteidigung), 0, "Siedler bleiben früh ohne Verteidigung");
+  // Piraten bleiben schwächer als die Spielerflotte
+  const mw = wert(SS, KI.zielBestand(npc("pirat", 0.9), 300, 33000));
+  assert.ok(mw < 33000 * 0.5, "Pirat " + mw);
+  // Migration v5: alter Stand ohne Wache → Wache sofort da
+  const w = welt(150, {}); w.KI.tick(w.z, T0);
+  w.KI.npcs(w.z).filter((n) => n.ki.art !== "siedler").forEach((n) => { n.verteidigung = {}; }); w.z.ki.v = 4;
+  const z2 = w.SS.kern.zustand.migriere(JSON.parse(JSON.stringify(w.z))); w.SS.kern.produktion.tick(z2, T0 + 1000);
+  assert.equal(z2.ki.v, 5);
+  assert.ok(w.KI.npcs(z2).filter((n) => n.ki.art !== "siedler").every((n) => n.verteidigung.raketenbatterie >= 1));
+});

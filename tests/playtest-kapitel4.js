@@ -172,7 +172,7 @@ async function lauf(browser, g) {
   await page.reload();
   await page.click(`#profil-liste .profil:has(b:text-is("Sandro")) [data-aktion="spielen"]`);
   await page.waitForSelector('#bildschirm-spiel.aktiv');
-  ok(await page.isVisible("#dialog") && /2× Kleiner Frachter gebaut/.test(await page.textContent("#dialog")), "Offline: Schiffe beim Neuladen fertig („gebaut“ im Willkommen-Dialog)");
+  ok(await page.isVisible("#dialog") && /Werft:\s*2 Schiffe/.test(await page.textContent("#dialog")), "Offline: Schiffe beim Neuladen fertig („gebaut“ im Willkommen-Dialog)");
   if (await page.isVisible("#dialog")) await page.click("#dialog-ok");
   ok((await anzahl("kleiner_frachter")) === 2, "2 Kleine Frachter nach Offline-Zeit");
 

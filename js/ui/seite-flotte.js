@@ -175,7 +175,10 @@
     // ---------- Seitenleiste ----------
     function leiste() {
       var zz = z(), t = Date.now(), fl = zz.flotten || [];
-      return "<div class=\"leiste-kopf\">Flotten unterwegs <span class=\"leiste-zahl\" id=\"leiste-zahl\" title=\"Flotten-Plätze: 1 + Computer-Technologie\">" + slotText(zz) + "</span></div>" +
+      // 0.31.0 (Sandro t114u): auf dem Handy eingeklappt als kleiner Chip (app.js schaltet .zu, Zustand in localStorage)
+      return "<button type=\"button\" class=\"leiste-chip\" data-aktion=\"flotten-leiste\" aria-expanded=\"false\" aria-controls=\"flotten-leiste\" title=\"Flotten unterwegs anzeigen\">🚀 " + fl.length + " " + (fl.length === 1 ? "Flotte" : "Flotten") + " ▸</button>" +
+        "<div class=\"leiste-kopf\">Flotten unterwegs <span class=\"leiste-zahl\" id=\"leiste-zahl\" title=\"Flotten-Plätze: 1 + Computer-Technologie\">" + slotText(zz) + "</span>" +
+        "<button type=\"button\" class=\"leiste-zu\" data-aktion=\"flotten-leiste\" aria-expanded=\"true\" aria-label=\"Flottenliste einklappen\" title=\"Einklappen\">▾</button></div>" +
         (fl.length ? "<ul class=\"flug-liste\">" + fl.map(function (f) { return flugZeile(f, t, true); }).join("") + "</ul>" : "<p class=\"hinweis\" id=\"leiste-leer\">Keine Flotte unterwegs.</p>");
     }
     function live(el, art, id, t) {

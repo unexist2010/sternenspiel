@@ -110,6 +110,33 @@ async function lauf(browser, g) {
   const ziel = await page.getAttribute("#nachricht-detail .koord-link", "data-koord");
   await page.click("#nachricht-detail .koord-link"); await page.waitForSelector('#inhalt[data-seite="weltraum"]'); await sleep(250);
   ok((await page.getAttribute("#wr-tabelle tr.wr-markiert", "data-koord")) === ziel, "Koordinate " + ziel + " → Weltraum, Zeile markiert");
+  // 0.31.0 (Sandro t115u): Symbol-Knöpfe ↩ / 🗑 und ‹ › blättern im aktuellen Tab (auch ← → und Wischen)
+  await geheZu("#nachrichten/alle", "nachrichten");
+  await page.click("#nachrichten-liste .nachricht-titel"); await sleep(300);
+  const id1 = await page.getAttribute("#nachricht-detail", "data-id");
+  ok((await page.textContent("#nachricht-zurueck")).trim() === "↩" && (await page.getAttribute("#nachricht-zurueck", "aria-label")) === "Zurück zur Liste" &&
+    (await page.textContent("#nachricht-loeschen")).trim() === "🗑" && (await page.getAttribute("#nachricht-loeschen", "aria-label")) === "Nachricht löschen", "0.31.0: Zurück/Löschen als Symbol-Knöpfe mit aria-label");
+  ok((await page.$eval("#nachricht-vorher", (e) => e.tagName)) === "SPAN" && (await page.getAttribute("#nachricht-vorher", "aria-disabled")) === "true" && (await page.$eval("#nachricht-weiter", (e) => e.tagName)) === "A", "‹ am Anfang deaktiviert, › aktiv");
+  await shot("detail-nav" + (handy ? "-handy" : ""), !handy);
+  await page.click("#nachricht-weiter"); await sleep(300);
+  const id2 = await page.getAttribute("#nachricht-detail", "data-id");
+  ok(id2 && id2 !== id1 && /^#nachrichten\/alle\//.test(await Z(() => location.hash)), "› springt zur nächsten Nachricht (ohne Liste)");
+  if (handy) {
+    await page.evaluate(() => { const el = document.querySelector("#nachricht-detail"), r = el.getBoundingClientRect(), y = r.top + 40;
+      const t = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+      el.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [t(80)], changedTouches: [t(80)] }));
+      el.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [t(300)] })); });
+    await sleep(350);
+    ok((await page.getAttribute("#nachricht-detail", "data-id")) === id1, "Wischen nach rechts → vorherige Nachricht");
+  } else {
+    await page.keyboard.press("ArrowLeft"); await sleep(350);
+    ok((await page.getAttribute("#nachricht-detail", "data-id")) === id1, "Taste ← → vorherige Nachricht");
+    await page.keyboard.press("ArrowRight"); await sleep(350);
+    ok((await page.getAttribute("#nachricht-detail", "data-id")) === id2, "Taste → → nächste Nachricht");
+  }
+  const n0 = await Z(() => window.SS.app.zustand.nachrichten.length);
+  await page.click("#nachricht-loeschen"); await sleep(300);
+  ok((await Z(() => window.SS.app.zustand.nachrichten.length)) === n0 - 1 && !(await page.$("#box-nachricht")), "🗑 löscht und führt zur Liste");
   await geheZu("#nachrichten/alle", "nachrichten");
   const vor = (await page.$$("#nachrichten-liste .nachricht-zeile")).length;
   await page.click('#nachrichten-liste .nachricht-zeile button[data-aktion="nachricht-loeschen"]'); await sleep(250);

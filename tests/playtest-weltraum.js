@@ -31,12 +31,13 @@ function ok(bed, text) { pruefungen++; console.log((bed ? "OK   " : "FAIL ") + t
 const GERAETE = [
   { name: "desktop", viewport: { width: 1366, height: 768 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 },
   { name: "handy", viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+  { name: "fold", viewport: { width: 707, height: 823 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2.625 }, // 0.31.0: Galaxy Z Fold 6 aufgeklappt
 ];
 const BROWSERNAME = process.env.PLAYTEST_BROWSER || "chromium";
 
 async function lauf(browser, g) {
   console.log(`\n== ${BROWSERNAME} ${g.name} ${g.viewport.width}×${g.viewport.height} ==`);
-  const handy = g.name === "handy";
+  const handy = g.name === "handy", breit = !handy; // 0.31.0: breit (≥ 700 px) → Galaxieansicht „Hybrid 1“
   const opt = { viewport: g.viewport, hasTouch: g.hasTouch, deviceScaleFactor: g.deviceScaleFactor, locale: "de-DE", timezoneId: "Europe/Vienna" };
   if (BROWSERNAME === "chromium") opt.isMobile = g.isMobile;
   const ctx = await browser.newContext(opt);
@@ -63,7 +64,25 @@ async function lauf(browser, g) {
   ok((await page.$$("tr.wr-gegner")).length === 2, "Alpha + Beta sichtbar");
   ok(await page.$eval("tr.wr-leer .wr-kolonisieren", (a) => !!a.querySelector("svg.sym") && a.textContent.trim() === "" && a.getAttribute("data-tip") === "Kolonisieren"), "0.21.2: Kolonisieren als Symbol mit Tooltip-Text");
   ok((await page.$$("tr.wr-leer .wr-spionieren, tr.wr-leer .wr-angriff")).length === 0 && (await page.$$("tr.wr-leer .wr-kolonisieren")).length === 8, "Leer: nur Kolonisieren");
-  await shot("system" + (handy ? "-handy" : ""));
+  await shot("system" + (handy ? "-handy" : g.name === "fold" ? "-fold" : ""));
+  // 0.31.0 (Sandro pt112u): Hybrid 1 – Orbit + Zielliste, Auswahl Liste ↔ Planet, Expedition als kleine Galaxie, Filter
+  ok(!!(await page.$("#gx-szene")) === breit, breit ? "0.31.0: Galaxieansicht Hybrid 1 (breit)" : "0.31.0: Handy behält die klassische Tabelle");
+  if (breit) {
+    ok((await page.$$("#gx-orbit .gx-pl")).length === 12 && await page.isVisible("#gx-orbit .gx-sonne") && await Z(() => document.body.classList.contains("vollbild-karte")), "Orbit: Sonne + 12 Planeten, Vollbild-Szene");
+    const pos = await page.getAttribute("tr.wr-gegner", "data-gx-pos");
+    await page.click(`#gx-orbit .gx-pl[data-gx-pos="${pos}"]`, { position: { x: 6, y: 20 } });
+    ok(await page.$eval(`tr[data-gx-pos="${pos}"]`, (e) => e.classList.contains("gx-sel")), "Klick auf Planet markiert die Listenzeile");
+    await page.click('tr.wr-leer td.nm');
+    const lp = await page.getAttribute("tr.wr-leer", "data-gx-pos");
+    ok(await page.$eval(`#gx-orbit .gx-pl[data-gx-pos="${lp}"]`, (e) => e.classList.contains("gx-sel")) && !(await page.$eval(`tr[data-gx-pos="${pos}"]`, (e) => e.classList.contains("gx-sel"))), "Klick auf Zeile markiert den Planeten (kein Popup)");
+    await page.click("#gx-orbit .gx-expo");
+    ok(await page.$eval("tr.wr-expedition", (e) => e.classList.contains("gx-sel")) && (await page.textContent("#gx-orbit .gx-expo")).trim() === "", "Mini-Galaxie (unbeschriftet) markiert Expedition (Pos. 13)");
+    await page.click('.gx-f[data-filter="npc"]');
+    ok(await page.$$eval("#wr-tabelle tbody tr", (r) => r.filter((x) => x.offsetParent !== null).length) === 2, "Filter NPC: nur Gegner-Zeilen");
+    await page.click('.gx-f[data-filter="alle"]');
+    ok(await page.$$eval("#wr-tabelle tbody tr", (r) => r.filter((x) => x.offsetParent !== null).length) === 13, "Filter Alle");
+    await shot("h1-auswahl" + (g.name === "fold" ? "-fold" : ""));
+  }
   for (const k of gk) {
     const vorher = await Z(() => window.SS.app.zustand.planeten[0].schiffe.spionagesonde || 0);
     const berichtVorher = await Z(() => (window.SS.app.zustand.letzterSpionagebericht || {}).zeit || 0);

@@ -101,9 +101,10 @@
       $("dialog-ok").focus();
       function schliesse(ok) {
         $("dialog").hidden = true;
-        $("dialog-ok").onclick = $("dialog-abbrechen").onclick = null;
+        $("dialog-ok").onclick = $("dialog-abbrechen").onclick = $("dialog-text").onclick = null;
         fertig(ok);
       }
+      $("dialog-text").onclick = function (e) { if (e.target.closest && e.target.closest("a[href^=\"#\"]")) schliesse(true); }; // 0.31.0: Link im Dialog (z. B. „Nachrichten“) schließt ihn
       $("dialog-ok").onclick = function () { schliesse(true); };
       $("dialog-abbrechen").onclick = function () { schliesse(false); };
     });
@@ -300,8 +301,8 @@
     schliesseInfo();
     $("inhalt").innerHTML = "<h1 class=\"seiten-titel\">" + m.name + "</h1>" + html;
     $("inhalt").setAttribute("data-seite", id);
-    document.body.classList.toggle("vollbild-karte", (id === "gebaeude" && seite.teile[1] !== "raumflughafen") || id === "uebersicht"); // 0.27.0: Karte als Vollbild-Szene · 0.29.0: Übersicht (Konzept A2)
-    if (id === "uebersicht") UE().nachRender($("inhalt"));
+    document.body.classList.toggle("vollbild-karte", (id === "gebaeude" && seite.teile[1] !== "raumflughafen") || id === "uebersicht" || (id === "weltraum" && weltraumBreit())); // 0.27.0: Karte als Vollbild-Szene · 0.29.0: Übersicht (Konzept A2)
+    if (id === "uebersicht" || id === "weltraum") UE().nachRender($("inhalt")); // 0.31.0: Planetenleiste auch in der Galaxieansicht
     $("inhalt").setAttribute("data-unterseite", id === "gebaeude" ? (seite.teile[1] || gebaeudeTab()) : (seite.teile[0] || ""));
     karteScrollSetzen();
     document.title = m.name + " – Sternenspiel";
@@ -329,7 +330,21 @@
   function FU() {
     return flotteUi || (flotteUi = SS.ui.flotte({ esc: esc, box: box, zustand: function () { return zustand; }, hp: hp, teile: function () { return seite ? seite.teile : []; } }));
   }
-  function baueFlottenLeiste() { var l = $("flotten-leiste"); if (l && zustand) l.innerHTML = FU().leiste(); }
+  // 0.31.0 (Sandro t114u): Flottenleiste auf dem Handy standardmäßig eingeklappt (Chip „🚀 n Flotten ▸“), Zustand gemerkt
+  var FLOTTENLEISTE_KEY = "sternenspiel-flottenleiste-offen";
+  function flottenLeisteOffen() { try { return localStorage.getItem(FLOTTENLEISTE_KEY) === "1"; } catch (e) { return false; } }
+  function baueFlottenLeiste() {
+    var l = $("flotten-leiste"); if (!l || !zustand) return;
+    l.innerHTML = FU().leiste();
+    l.classList.toggle("zu", !flottenLeisteOffen());
+    l.classList.toggle("leer", !(zustand.flotten || []).length);
+  }
+  function flottenLeisteUmschalten() {
+    var offen = !flottenLeisteOffen();
+    try { localStorage.setItem(FLOTTENLEISTE_KEY, offen ? "1" : "0"); } catch (e) { /* privat */ }
+    baueFlottenLeiste();
+    var b = document.querySelector("#flotten-leiste " + (offen ? ".leiste-zu" : ".leiste-chip")); if (b && b.focus) b.focus();
+  }
   // Kapitel 6: Flotten-Aktionen
   /** Sendeformular im Flottenfenster angefasst? Dann beim Tick nicht neu aufbauen (Eingaben bleiben). */
   function sendeFormularBenutzt() {
@@ -382,7 +397,11 @@
   }
   var weltraumUi = null;
   var ranglisteUi; function RLU() { return ranglisteUi || (ranglisteUi = SS.ui.rangliste({ esc: esc, box: box, zustand: function () { return zustand; }, teile: function () { return seite ? seite.teile : []; } })); }
-  function WRU() { return weltraumUi || (weltraumUi = SS.ui.weltraum({ esc: esc, box: box, zustand: function () { return zustand; }, hp: hp, teile: function () { return seite ? seite.teile : []; } })); }
+  function WRU() { return weltraumUi || (weltraumUi = SS.ui.weltraum({ esc: esc, box: box, zustand: function () { return zustand; }, hp: hp, teile: function () { return seite ? seite.teile : []; },
+    // 0.31.0: Galaxieansicht „Hybrid 1“ ab WELTRAUM_BREIT (PC, aufgeklapptes Fold, Tablet) – schmale Handys behalten die Tabelle
+    breit: weltraumBreit, hd: function () { return !!(KARTE.hdAktiv && KARTE.hdAktiv()); }, leiste: function () { return UE().leiste(Date.now()); }, rohstoffe: karteRohstoffe })); }
+  var WELTRAUM_BREIT = "(min-width: 700px)"; // ANNAHME: Galaxy Z Fold 6 aufgeklappt = 707 CSS-px (hochkant), Pixel Fold 791, Tablets ≥ 768; Handys ≤ 430
+  function weltraumBreit() { return !!(window.matchMedia && window.matchMedia(WELTRAUM_BREIT).matches); }
   /** #flotte/senden/<mission>/<S:SYS:P>[/hinweis]: Mission + Koordinaten vorausfüllen. */
   function flottenDeeplink(t) {
     if (t[0] !== "senden" || !t[1] || !SS.kern.flotte.missionNachId(t[1])) return;
@@ -1195,6 +1214,31 @@
       speichern(true); route(true);
     });
   }
+  /**
+   * 0.31.0 (Sandro t116u): „Willkommen zurück“ stark gekürzt – je eine Zeile Gebäude / Forschung (Namen + Stufe),
+   * Schiffe/Verteidigung nur als Anzahl, und ob es Kämpfe gab. Details stehen in den Nachrichten.
+   */
+  function abwesenheitHtml(off, seit) {
+    var gruppe = function (art) {
+      var m = {}, rf = [];
+      off.fertig.forEach(function (a) { if (a.art !== art) return; if (!(a.name in m)) rf.push(a.name); m[a.name] = Math.max(m[a.name] || 0, a.stufe || 0); });
+      var teile = rf.map(function (n) { return esc(n) + (m[n] ? " " + m[n] : ""); });
+      return teile.length > 4 ? teile.slice(0, 4).join(", ") + " +" + (teile.length - 4) + " weitere" : teile.join(", ");
+    };
+    var menge = function (art) { return off.fertig.reduce(function (s, a) { return s + (a.art === art ? (a.menge || 0) : 0); }, 0); };
+    var geb = gruppe("gebaeude"), fo = gruppe("forschung"), sch = menge("schiff"), vt = menge("verteidigung");
+    var kaempfe = (zustand.nachrichten || []).filter(function (n) { return n.kat === "kampf" && (n.zeit || 0) >= seit; }).length;
+    var zeile = function (sym, titel, text) { return "<li><span class=\"ab-sym\" aria-hidden=\"true\">" + sym + "</span><b>" + titel + ":</b> <span>" + text + "</span></li>"; };
+    var funde = (off.funde || []).length;
+    return "<p class=\"ab-weg\">Du warst <b>" + F.dauer(off.abwesendMs) + "</b> weg." + (off.gekappt ? " <small>(Produktion höchstens " + B.OFFLINE_MAX_STUNDEN + " Std.)</small>" : "") + "</p>" +
+      "<ul class=\"abwesenheit\" id=\"abwesenheit\">" +
+      zeile("🏗", "Gebäude", geb || "nichts fertig") +
+      zeile("🔬", "Forschung", fo || "nichts fertig") +
+      (sch || vt ? zeile("🚀", "Werft", [sch ? F.zahl(sch) + " Schiffe" : "", vt ? F.zahl(vt) + " Verteidigung" : ""].filter(Boolean).join(" · ")) : "") +
+      (funde ? zeile("🛢", "Rohöl", funde + (funde === 1 ? " Rohölfeld" : " Rohölfelder") + " entdeckt") : "") +
+      zeile("⚔", "Angriffe", kaempfe ? kaempfe + (kaempfe === 1 ? " Kampfbericht" : " Kampfberichte") : "keine") +
+      "</ul><p class=\"hinweis ab-hinweis\">Details stehen in den <a href=\"#nachrichten\">Nachrichten</a>.</p>";
+  }
   function fertigText(a) {
     if (a.art === "flotte") return a.text;
     return a.art === "schiff" || a.art === "verteidigung" ? F.zahl(a.menge) + "× " + a.name : a.name + " Stufe " + a.stufe;
@@ -1320,20 +1364,12 @@
     }
     zustand = r.zustand;
     aktivId = id;
+    var seitTick = (zustand.zeit && zustand.zeit.letzterTick) || 0;
     var off = P.offlineFortschritt(zustand, jetzt());
     if (location.hash !== "#uebersicht") location.hash = "#uebersicht";
     betreteSpiel();
     if (off.angerechnetMs >= 60000 || off.fertig.length || (off.funde && off.funde.length)) {
-      var liste = D.sichtbareRohstoffe(zustand).filter(function (x) { return Math.abs(off.gewinne[x.id] || 0) >= 1; }).map(function (x) {
-        var gw = off.gewinne[x.id];
-        return "<li>" + icon(x) + x.name + ": " + (gw > 0 ? "+" : "−") + F.zahl(Math.abs(gw)) + "</li>";
-      }).join("");
-      var fertigListe = off.fertig.map(function (a) { return "<li>✔ " + esc(fertigText(a)) + (a.art === "forschung" ? " erforscht" : a.art === "schiff" ? " gebaut" : " fertiggestellt") + "</li>"; }).join("") +
-        (off.funde || []).map(function (f) { return "<li>🛢 Rohölfeld entdeckt (" + F.uhrzeit(f.zeit) + ", Stufe " + f.stufe + "): +" + F.zahl(f.menge) + "</li>"; }).join("");
-      dialog("Willkommen zurück, " + esc(zustand.name) + "!", "<p>Du warst <b>" + F.dauer(off.abwesendMs) + "</b> weg." +
-        (off.gekappt ? " Produktion angerechnet: höchstens " + B.OFFLINE_MAX_STUNDEN + " Std." : "") + "</p>" +
-        (fertigListe ? "<ul class=\"boni\">" + fertigListe + "</ul>" : "") +
-        (liste ? "<ul class=\"boni\">" + liste + "</ul>" : "<p>Keine Veränderung der Rohstoffe.</p>"), false);
+      dialog("Willkommen zurück, " + esc(zustand.name) + "!", abwesenheitHtml(off, seitTick), false);
     } else {
       meldung("Spieler „" + zustand.name + "“ geladen.", "gut");
     }
@@ -1405,6 +1441,8 @@
     var b = e.target.closest("[data-aktion]");
     var plot = !b && e.target.closest("[data-plot]");
     var kpPlanet = e.target.closest(".kp-heimat a[data-planet], .ue-szene a[data-planet]");
+    var gxPos = e.target.closest("#gx-szene [data-gx-pos]"); // 0.31.0: Auswahl Liste ↔ Orbit (Links/Knöpfe in der Zeile funktionieren weiter)
+    if (gxPos && !e.target.closest("a, button, select, input")) WRU().waehle(Number(gxPos.getAttribute("data-gx-pos")), $("inhalt"));
     if (kpPlanet) { e.preventDefault(); wechslePlanet(kpPlanet.getAttribute("data-planet")); return; }
     if (plot) { e.preventDefault(); karteWaehle(plot.getAttribute("data-plot")); return; }
     if (!b && uiZustand.karteAuswahl && e.target.closest(".kp-buehne")) { uiZustand.karteAuswahl = null; route(true); return; }
@@ -1419,6 +1457,7 @@
       if (b.getAttribute("data-ziel") === "fund-log" && $("fund-log")) $("fund-log").open = true;
       var zielEl = $(b.getAttribute("data-ziel")) || listeEl; if (zielEl && zielEl.scrollIntoView) zielEl.scrollIntoView({ block: "start" }); return;
     }
+    if (a === "gx-filter") { WRU().filter(b.getAttribute("data-filter"), $("inhalt")); return; }
     if (a === "wr-spionage") { e.preventDefault(); spionageSchnell(b.getAttribute("data-koord")); return; }
     if (/^nachricht/.test(a)) { e.preventDefault(); nachrichtAktion(a, b); return; }
     if (a === "speichern") speichern(false);
@@ -1502,7 +1541,30 @@
     if (info.angeheftet && !(e.target.closest && e.target.closest("#infofenster"))) schliesseInfo();
   });
   window.addEventListener("scroll", function () { if (info.knopf && !info.angeheftet) schliesseInfo(); else if (info.knopf) positioniereInfo(); }, { passive: true });
+  an("flotten-leiste", "click", function (e) { if (e.target.closest("[data-aktion=\"flotten-leiste\"]")) { e.preventDefault(); flottenLeisteUmschalten(); } });
   window.addEventListener("hashchange", function () { schliesseInfo(); route(); });
+  // 0.31.0 (Sandro t115u): offene Nachricht – ← / → blättern, auf dem Handy wischen
+  function nachrichtBlaettern(r) { var a = $(r < 0 ? "nachricht-vorher" : "nachricht-weiter"); if (a && a.tagName === "A") { location.hash = a.getAttribute("href"); return true; } return false; }
+  document.addEventListener("keydown", function (e) {
+    if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.ctrlKey || e.altKey || e.metaKey || !seite || seite.id !== "nachrichten" || !$("box-nachricht")) return;
+    var tag = e.target && e.target.tagName; if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || !$("dialog").hidden) return;
+    if (nachrichtBlaettern(e.key === "ArrowLeft" ? -1 : 1)) e.preventDefault();
+  });
+  var wisch = null;
+  an("inhalt", "touchstart", function (e) { var b = e.target.closest && e.target.closest("#box-nachricht"); wisch = b && e.touches.length === 1 && !e.target.closest(".tabelle-huelle, table, pre") ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; });
+  an("inhalt", "touchend", function (e) {
+    if (!wisch || !e.changedTouches || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - wisch.x, dy = e.changedTouches[0].clientY - wisch.y, dt = Date.now() - wisch.t; wisch = null;
+    if (Math.abs(dx) > 70 && Math.abs(dy) < Math.abs(dx) * 0.5 && dt < 800) nachrichtBlaettern(dx > 0 ? -1 : 1);
+  });
+  // 0.31.0: Weltraum wechselt zwischen Galaxieansicht (breit) und Tabelle (schmal), z. B. beim Auf-/Zuklappen eines Fold
+  if (window.matchMedia) { var wrMq = window.matchMedia(WELTRAUM_BREIT), wrWechsel = function () { if (seite && seite.id === "weltraum" && zustand) route(true); };
+    if (wrMq.addEventListener) wrMq.addEventListener("change", wrWechsel); else if (wrMq.addListener) wrMq.addListener(wrWechsel); }
+  document.addEventListener("keydown", function (e) { // 0.31.0: Planet im Orbit per Tastatur wählen
+    if ((e.key !== "Enter" && e.key !== " ") || !e.target || !e.target.closest) return;
+    var el = e.target.closest("#gx-szene .gx-pl[data-gx-pos], #gx-szene .gx-expo[data-gx-pos]"); if (!el) return;
+    e.preventDefault(); WRU().waehle(Number(el.getAttribute("data-gx-pos")), $("inhalt"));
+  });
   window.addEventListener("resize", function () { passeKopfAn(); if (info.knopf) positioniereInfo(); hdPruefen(); });
   // 0.28.1: HD-Bilder der Gebäude-Szene nachladen bzw. abschalten, wenn sich Fenstergröße/Zoom ändert
   var hdZeit = null;

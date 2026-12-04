@@ -124,6 +124,12 @@
       if (!hat) break; }
     return out;
   }
+  /** 0.31.0: billigste Verteidigungsanlage einer Liste (bei Gleichstand die erste). */
+  function billigsteVerteidigung(liste) {
+    var best = null, bk = Infinity;
+    (liste || []).forEach(function (id) { var d = SS.DATEN.verteidigungNachId(id); if (d && kosten(d) < bk) { bk = kosten(d); best = id; } });
+    return best;
+  }
   /** 0.30.0: Lager (Beute-Basis) je KI-Punkt, gedeckelt (BALANCE.KI_LAGER). */
   function lager(n, pkt) {
     var L = SS.BALANCE.KI_LAGER, art = n.ki.art;
@@ -134,8 +140,10 @@
     var D = SS.DATEN, m = MIX[n.ki.art], mw = militaerWert(n, pkt, fk, inaktiv);
     var sch = fuell(m.ziv, mw.zivil, D.schiffNachId), kampf = fuell(m.kampf, mw.kampf, D.schiffNachId);
     Object.keys(kampf).forEach(function (id) { sch[id] = (sch[id] || 0) + kampf[id]; });
-    var r = lager(n, pkt);
-    return { schiffe: sch, verteidigung: fuell(m.defListe, mw.def, D.verteidigungNachId),
+    var r = lager(n, pkt), vt = fuell(m.defListe, mw.def, D.verteidigungNachId);
+    var wache = (SS.BALANCE.KI_STAERKE.START_WACHE || {})[n.ki.art] || 0, bw = billigsteVerteidigung(m.defListe);
+    if (wache > 0 && bw && !((vt[bw] || 0) >= wache)) vt[bw] = wache; // 0.31.0: Start-Wache
+    return { schiffe: sch, verteidigung: vt,
       rohstoffe: { metall: Math.floor(r * 0.5), silizium: Math.floor(r * 0.33), rohoel: Math.floor(r * 0.17) } };
   }
   /** Soll einer KI am Spieltag tag (fk optional vorberechnet). */
@@ -206,7 +214,7 @@
     var r = zufall(z.ki.saat);
     verteileRivalen(z, r, tag);
     startBesiedlung(z, r, tag);
-    z.ki.v = 4; z.ki.fk = flottenkraft(z);
+    z.ki.v = 5; z.ki.fk = flottenkraft(z);
   }
   /** 0.21.1: Systeme in Sektor 1 (bzw. Heimatsektor) nah (≤ RIVALEN_NAH_ABSTAND) / fern. */
   function sektorSysteme(z, nah) {
@@ -278,6 +286,14 @@
   }
 
   /** 0.29.1: Flotte/Verteidigung aller KI-Planeten auf das aktuelle Soll kappen (nur nach unten; Rohstoffe bleiben). */
+  /** 0.31.0: fehlende Start-Wache (billigste Verteidigung) bei Piraten/Rivalen sofort ergänzen. */
+  function startWache(z) {
+    var W0 = SS.BALANCE.KI_STAERKE.START_WACHE || {};
+    npcs(z).forEach(function (n) {
+      var w = W0[n.ki.art] || 0, id = w > 0 ? billigsteVerteidigung(MIX[n.ki.art].defListe) : null;
+      if (id && !((n.verteidigung[id] || 0) >= w)) n.verteidigung[id] = w;
+    });
+  }
   /** Militär (und mit lagerAuch: Lager) sofort auf das Soll kappen – nie erhöhen. */
   function kappeAufSoll(z, tag, lagerAuch) {
     var fk = flottenkraft(z);
@@ -298,8 +314,10 @@
     if (!z.ki || typeof z.ki !== "object" || !isFinite(z.ki.letzterTag)) initialisiere(z, jetzt);
     if (!isFinite(z.ki.spieltag)) z.ki.spieltag = z.ki.letzterTag; // Migration 0.20.0 → Spieltage stetig weiterzählen
     if (!(z.ki.v >= 2)) { var rm = zufall(z.ki.saat ^ 0x2121); verteileRivalen(z, rm, z.ki.spieltag); startBesiedlung(z, rm, z.ki.spieltag); z.ki.v = 2; } // Migration 0.21.1
-    if (!(z.ki.v >= 4)) { kappeAufSoll(z, z.ki.spieltag, true); z.ki.v = 4; } // Migration 0.30.0 (ersetzt 0.29.1/v3): Militär nach Flottenkraft, Lager gedeckelt
-    else { var fkJetzt = flottenkraft(z); if (fkJetzt < (z.ki.fk || 0) * 0.9) kappeAufSoll(z, z.ki.spieltag); else if (fkJetzt > (z.ki.fk || 0)) z.ki.fk = fkJetzt; } // Flotte verloren → KI sofort mit runter
+    var migriert = false;
+    if (!(z.ki.v >= 4)) { kappeAufSoll(z, z.ki.spieltag, true); z.ki.v = 4; migriert = true; } // Migration 0.30.0 (ersetzt 0.29.1/v3): Militär nach Flottenkraft, Lager gedeckelt
+    if (!(z.ki.v >= 5)) { startWache(z); z.ki.v = 5; migriert = true; } // Migration 0.31.0: Piraten/Rivalen bekommen sofort ihre Start-Wache
+    if (!migriert) { var fkJetzt = flottenkraft(z); if (fkJetzt < (z.ki.fk || 0) * 0.9) kappeAufSoll(z, z.ki.spieltag); else if (fkJetzt > (z.ki.fk || 0)) z.ki.fk = fkJetzt; } // Flotte verloren → KI sofort mit runter
     var heute = tagVon(jetzt), meld = [];
     if (heute <= z.ki.letzterTag) return meld;
     z.ki.spieltag += 1;
@@ -329,5 +347,5 @@
 
   SS.kern.ki = { K: K, TAG: TAG, tick: tick, initialisiere: initialisiere, simuliereTag: simuliereTag, punkte: function (z, n, jetzt) { return punkte(z, n, spielTag(z, jetzt)); },
     aktiv: function (n, jetzt, z) { return aktiv(n, spielTag(z, jetzt)); }, spielTag: spielTag, zielBestand: zielBestand, suchePosition: suchePosition, sektorSysteme: sektorSysteme, abstandsFaktor: abstandsFaktor, heimSystem: heimSystem, npcs: npcs,
-    driftFaktor: driftFaktor, drift: drift, flottenkraft: flottenkraft, npcForschung: npcForschung, forschungsVersatz: forschungsVersatz, militaerWert: militaerWert, lager: lager, sollVon: sollVon, kappeAufSoll: kappeAufSoll, MIX: MIX, tfAlterTage: tfAlterTage, bereinigeKi: bereinigeKi, wuerfleFaktor: wuerfleFaktor, zufall: zufall, NAMEN: NAMEN };
+    driftFaktor: driftFaktor, drift: drift, flottenkraft: flottenkraft, npcForschung: npcForschung, forschungsVersatz: forschungsVersatz, militaerWert: militaerWert, lager: lager, sollVon: sollVon, billigsteVerteidigung: billigsteVerteidigung, startWache: startWache, kappeAufSoll: kappeAufSoll, MIX: MIX, tfAlterTage: tfAlterTage, bereinigeKi: bereinigeKi, wuerfleFaktor: wuerfleFaktor, zufall: zufall, NAMEN: NAMEN };
 })(typeof globalThis !== "undefined" ? globalThis : this);

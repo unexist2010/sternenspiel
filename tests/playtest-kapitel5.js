@@ -181,7 +181,7 @@ async function lauf(browser, g) {
   await page.reload();
   await page.click(`#profil-liste .profil:has(b:text-is("Sandro")) [data-aktion="spielen"]`);
   await page.waitForSelector('#bildschirm-spiel.aktiv');
-  ok(await page.isVisible("#dialog") && /3× Maschinen-Nest/.test(await page.textContent("#dialog")), "Offline: Anlagen beim Neuladen fertig (Willkommen-Dialog)");
+  ok(await page.isVisible("#dialog") && /Werft:\s*3 Verteidigung/.test(await page.textContent("#dialog")), "Offline: Anlagen beim Neuladen fertig (Willkommen-Dialog)");
   if (await page.isVisible("#dialog")) await page.click("#dialog-ok");
   ok((await anzahl("maschinennest")) === 3, "3 Maschinen-Nester nach Offline-Zeit");
 

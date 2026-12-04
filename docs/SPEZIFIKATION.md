@@ -620,3 +620,53 @@ Netzwerk: die Stufen der n besten Forschungseinrichtungen weiterer Planeten zäh
 
 ## KI (0.20.0)
 Siehe CHANGELOG 0.20.0 und `js/kern/ki.js` (Konstanten `SS.kern.ki.K`).
+
+
+## Galaxieansicht „Hybrid 1“ (0.31.0, Sandro pt112u)
+
+- **Breakpoint:** `(min-width: 700px)` → Hybrid 1 (`js/ui/seite-weltraum.js` → `seiteH1`), sonst die klassische Tabelle.
+  - Begründung: Galaxy Z Fold 6 aufgeklappt 707 × 823, Pixel 9 Pro Fold 791 × 820, Tablets ≥ 768, normale Handys ≤ 430 CSS-px.
+  - In Node (Tests) gibt es kein `matchMedia`, dort gilt immer die klassische Ansicht; Tests können `h.breit` setzen.
+- **Orbit:**
+  - Koordinatenraum 700 × 470, Mitte (350, 235), Bahnen rx/ry = 129/84, 192/116, 255/147, 318/178.
+  - Winkel je Position wie im Konzept (`A_POS`); Größen in Container-Einheiten (cqw).
+  - Expedition (Pos. 13) als Mini-Galaxie bei (662, 34).
+- **Planetenbilder:**
+  - eigene Planeten: `p.bild`;
+  - andere: deterministisch nach Planetentyp (Lava 5, Wüste 1/7, Gestein 10/9, Ozean 3/4, Gas 6/8, Eis 2), Auswahl über System × 7 + Position × 3;
+  - freie Planeten in Graustufen.
+- **Liste:**
+  - Rohstoffe (Summe) und Einschätzung kommen aus dem neuesten Spionagebericht je Koordinate (Nachrichten, Kat. „spionage“, oder `z.letzterSpionagebericht`).
+  - Ist eine Sonde unterwegs, steht dort „Sonde → Restzeit“.
+- **Auswahl** je System im Speicher (`auswahl[sys]`), Umschalten ohne Neuaufbau (`WRU().waehle`). Ein Koordinaten-Link aus Nachrichten wählt die Position vor.
+- **Fluglinien:** nur Flüge mit Start oder Ziel im System; Linien werden um die Planetenradien gekürzt. Phase „halten“ ohne Linie.
+
+## Piraten-Startwache (0.31.0, Sandro pt112u/t113u)
+
+- `SS.BALANCE.KI_STAERKE.START_WACHE = { pirat: 1, rivale: 1 }`: Mindestbestand der billigsten Verteidigung aus der KI-Verteidigungsliste (Raketenbatterie), auch bei 0 Flottenkraft.
+- Ziel: 2 Kl. Frachter allein verlieren; 1–3 der kleinsten Kampfschiffe gewinnen mit höchstens kleinen Verlusten.
+- Kampfsimulation (deterministisch, Spieler ohne Forschung) gegen 1 Raketenbatterie:
+
+  | Angreifer | Ergebnis | Verluste |
+  |---|---|---|
+  | 2 Kl. Frachter | Niederlage | −2 Kl. Frachter |
+  | 1 Kl. Drohne (± 2 Frachter) | Sieg | keine |
+  | 2–3 Kl. Drohnen | Sieg | keine |
+  | 1 bzw. 2 Aufklärer (± 2 Frachter) | Niederlage | alle |
+  | 3 Aufklärer (± 2 Frachter) | Sieg | −1 Aufklärer |
+
+- Migration `z.ki.v = 5` (`SS.kern.ki.startWache`).
+
+## Handy (0.31.0, Sandro t114u–t116u)
+
+- **Flottenleiste (< 860 px):**
+  - eingeklappt (Standard) = Chip „🚀 n Flotten ▸“, sonst Liste mit ▾;
+  - `localStorage["sternenspiel-flottenleiste-offen"]` = "1"/"0";
+  - ohne Flüge ausgeblendet.
+- **Nachricht offen:**
+  - Kopf-Knöpfe ‹ n/m › ↩ 🗑;
+  - Reihenfolge = Liste des aktuellen Tabs (neueste zuerst), ‹ = vorherige (neuere), › = nächste (ältere);
+  - Tasten ← / →, Wischen ≥ 70 px waagrecht.
+- **„Willkommen zurück“:**
+  - Zeilen Gebäude / Forschung (Namen + höchste Stufe, max. 4 + „weitere“), Werft (Anzahl), Rohöl (Anzahl Funde), Angriffe (Kampfberichte seit dem letzten Tick, sonst „keine“);
+  - der Dialog ist auf die Bildschirmhöhe begrenzt, der Text scrollt.

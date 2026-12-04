@@ -16,7 +16,7 @@
   }
 
   // Programmversion: muss mit <html data-version> und den ?v=-Parametern in index.html übereinstimmen (Cache-Schutz).
-  SS.VERSION = "0.30.0";
+  SS.VERSION = "0.31.0";
 
   SS.BALANCE = tiefFrieren({
     // Version des Spielstand-Formats (für Migrationen in späteren Kapiteln)
@@ -112,6 +112,9 @@
     // Piraten/Rivalen höchstens MAX_PUNKTE_ANTEIL ihrer Punkte als Militär.
     KI_STAERKE: { START_PUNKTE: 30, RAMPE_PUNKTE: 300, SIEDLER_DEF_ANTEIL: 0.05, SIEDLER_DEF_FK: 0.15, SIEDLER_ZIVIL_ANTEIL: 0.01,
       PIRAT_FK: [0.25, 0.4], RIVALE_FK: [0.75, 0.95], MAX_PUNKTE_ANTEIL: 0.8,
+      // 0.31.0 (Sandro pt112u): Start-Wache – Piraten/Rivalen haben von Anfang an mind. so viele der billigsten Verteidigungsanlage
+      // ihrer Liste (Raketenbatterie). 2 Kl. Frachter allein verlieren, ab 1 Kl. Drohne gewinnt man → kein frühes Piraten-Farmen.
+      START_WACHE: { pirat: 1, rivale: 1 },
       // Forschung der KI relativ zur Spieler-Stufe (Kampf-Forschung + Spionage), nach Stärke-Faktor f:
       // f ≥ 1,0 → +1 · f ≥ 0,9 → ±0 · f ≥ 0,6 → −1 · sonst −2. Siedler zusätzlich −1 und Spionage immer 0;
       // Rivalen: f ≥ 1,0 → +1, sonst ±0 (gleich stark). Nie unter 0.

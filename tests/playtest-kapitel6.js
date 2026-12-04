@@ -64,7 +64,8 @@ async function lauf(browser, g) {
   if (await page.isVisible("#dialog")) await page.click("#dialog-ok");
   ok(await page.isVisible(".ue-flotten") && /Keine Flotte unterwegs/.test(await page.textContent(".ue-flotten")), "Übersicht (0.29.0): Flottenbewegungen – keine Flotte");
   await page.evaluate(() => { location.hash = "#forschung"; }); await sleep(300);
-  ok(await page.isVisible("#flotten-leiste") && /Keine Flotte unterwegs/.test(await page.textContent("#flotten-leiste")), "Seitenleiste sichtbar: keine Flotte");
+  if (handy) ok(!(await page.isVisible("#flotten-leiste")), "0.31.0 Handy: leere Flottenleiste ausgeblendet");
+  else ok(await page.isVisible("#flotten-leiste") && /Keine Flotte unterwegs/.test(await page.textContent("#flotten-leiste")), "Seitenleiste sichtbar: keine Flotte");
 
   // Leerer Planet
   await geheZu("#flotte", "flotte");
@@ -111,6 +112,7 @@ async function lauf(browser, g) {
   ok((await zahl("#fl-startbahn")) === kap - n, "Rest-Startbahn nach Preset neu gefüllt");
   ok(/starten bei einem Angriff/.test(await page.textContent("#fl-verteidigung")), "Teilbelegung: Rest-Startbahn verteidigt (t30u)");
   ok(/Spionieren/.test(await page.textContent("#flotten-leiste")) && (await page.$$("#flotten-leiste .flug")).length === 1, "Seitenleiste zeigt Flug");
+  if (handy) ok(await page.isVisible("#flotten-leiste .leiste-chip") && /1 Flotte ▸/.test(await page.textContent("#flotten-leiste .leiste-chip")), "0.31.0 Handy: eingeklappt als Chip „🚀 1 Flotte ▸“");
   const r1 = await page.textContent("#flotten-leiste [data-live^=flug-rest]"); await sleep(2200);
   ok(r1 !== await page.textContent("#flotten-leiste [data-live^=flug-rest]"), "Restzeit läuft live");
   const kampf = await Z(() => { const S = window.SS, z = S.app.zustand, p = z.planeten[0]; const b = S.kern.kampf.simuliere(z, p, { angreifer: { kleine_drohne: 5 } }); return b.orbit.map((x) => x.id); });

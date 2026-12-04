@@ -14,6 +14,10 @@ Stand: 2026-10-31 (0.13.1 Antworten t30u zu 58–66) · Alles hier ist bis zur A
 
 | # | Thema | Frage |
 |---|---------|-------|
+| 0.31-1 | Galaxie | **Breakpoint 700 px** für Hybrid 1 (Fold aufgeklappt 707 px) – passt das, oder soll das Fold hochkant noch die Handy-Ansicht bekommen? |
+| 0.31-2 | Piraten | Startwache = 1 Raketenbatterie: 1 Kl. Drohne gewinnt ohne Verlust, Aufklärer brauchen 3 (−1). 2 Kl. Frachter allein verlieren – das gilt aber auch gegen einen leeren Siedler (Regel: ohne Kampfschiff verliert die Flotte immer). So lassen? |
+| 0.31-3 | Galaxie Handy | Eigenes Konzept für schmale Handys (< 700 px) ist in Arbeit (separat); bis dahin bleibt dort die Tabelle. |
+| 0.31-4 | Spielstand | Sync zwischen Handy und PC (Export/Import-Code, Gist, Google Drive …) – Bewertung im Bericht 0.31.0, noch nicht umgesetzt. |
 | 32 | Geologie | Takt beginnt mit Bau der Stufe 1, Ausbau setzt nicht zurück; Fundgröße nach Stufe zum Fundzeitpunkt; offline alle Funde nachgeholt (auch über 24 Std. hinaus) – ok? |
 | 33 | Master | Master-Bauten geben Punkte; Raumflughafen bzw. Forschungseinrichtung bleiben Voraussetzung – ok, oder Master ohne Punkte? |
 | 26 | Anlagen | Grundwerte/Kosten der Gebäude (Tabelle SPEZIFIKATION C2), Grundproduktion Hauptplanet 30 Metall / 15 Silizium, Startbestand 500/300/100 – ok? |

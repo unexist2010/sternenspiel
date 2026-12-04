@@ -172,7 +172,7 @@ async function lauf(browser, g) {
   await page.reload();
   await page.click(`#profil-liste .profil:has(b:text-is("Sandro")) [data-aktion="spielen"]`);
   await page.waitForSelector('#bildschirm-spiel.aktiv');
-  ok(await page.isVisible("#dialog") && /Spionage-Technologie Stufe 1 erforscht/.test(await page.textContent("#dialog")), "Offline: Forschung beim Neuladen fertig („erforscht“ im Willkommen-Dialog)");
+  ok(await page.isVisible("#dialog") && /Forschung:\s*Spionage-Technologie 1/.test(await page.textContent("#dialog")), "Offline: Forschung beim Neuladen fertig („erforscht“ im Willkommen-Dialog)");
   if (await page.isVisible("#dialog")) await page.click("#dialog-ok");
   ok((await fo("spionage")) === 1, "Spionage-Technologie Stufe 1 nach Offline-Zeit");
 

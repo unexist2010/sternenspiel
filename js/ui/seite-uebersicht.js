@@ -164,6 +164,6 @@
       var pl = z().planeten, i = pl.indexOf(h.hp());
       return pl.length > 1 ? pl[(i + richtung + pl.length) % pl.length].id : null;
     }
-    return { szene: szene, live: live, nachRender: nachRender, nachbar: nachbar, auftraege: auftraege };
+    return { szene: szene, leiste: leiste, live: live, nachRender: nachRender, nachbar: nachbar, auftraege: auftraege };
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
