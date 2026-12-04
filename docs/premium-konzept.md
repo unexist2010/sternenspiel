@@ -28,6 +28,7 @@ Nach einer Spionage bekommt man:
 - Hat ein PvP-Spieler jemanden ausspioniert, darf er ihn 10 Minuten lang angreifen. In dieser Zeit kann der Ausspionierte weder einen Angriffsschild aktivieren noch in PvE wechseln.
 - Mit einer **Friedensmedaille** (3 €) hebt der Ausspionierte dieses Fenster auf und ist sofort im PvE-Modus. Der Modus gilt dann wieder 7 Tage.
 - Medaillen kann man auf Vorrat kaufen. Sie liegen in einem Inventar.
+- **Die Medaille hilft nicht gegen Angriffe, die schon unterwegs sind.** Diese kommen trotzdem an.
 
 ## 5. PvE/PvP-System
 - Jeder Spieler wählt PvE (nur gegen KI-Gegner) oder PvP (gegen echte Spieler).
@@ -44,6 +45,5 @@ Nach einer Spionage bekommt man:
 
 ## 8. Offene Punkte für später
 - Name des Ausstiegs-Items und genaue Liste der Belohnungs-Missionen.
-- Ob die Medaille auch gegen einen Angriff hilft, der schon unterwegs ist (bisher: laufende Angriffe kommen trotzdem an).
 - Ob es für die Warteschlangen eine Obergrenze gibt.
 - Rechtliches vor der Monetarisierung (siehe Statusbericht): Name, Impressum, Datenschutzerklärung, Zahlungsanbieter, Verbraucherrecht bei digitalen Käufen.
