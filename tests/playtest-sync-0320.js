@@ -43,6 +43,10 @@ const ruhig = (page) => page.evaluate(() => { const m = document.getElementById(
 async function ohneClientId(browser, opts, name) {
   console.log(`\n== ${name}: ohne Client-ID ==`);
   const ctx = await browser.newContext(opts), page = await ctx.newPage(), o = beobachte(page, ctx);
+  await ctx.addInitScript(() => {
+    let cfg; window.SS = window.SS || {};
+    Object.defineProperty(window.SS, "CONFIG", { configurable: true, get: () => cfg, set: (v) => { cfg = Object.assign({}, v, { GOOGLE_CLIENT_ID: "" }); } });
+  });
   await page.goto(URL_); await page.evaluate(() => localStorage.clear()); await page.reload();
   await page.waitForSelector("#sync-bereich #sync-lokal");
   ok(await page.isVisible("#sync-lokal") && await page.isVisible("#sync-google"), "Start: beide Wahlmöglichkeiten sichtbar");

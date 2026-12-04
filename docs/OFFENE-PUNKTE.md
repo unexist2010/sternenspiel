@@ -14,7 +14,7 @@ Stand: 2026-10-31 (0.13.1 Antworten t30u zu 58–66) · Alles hier ist bis zur A
 
 | # | Thema | Frage |
 |---|-------|-------|
-| 90 | Einrichtung | **Client-ID fehlt:** Sandro legt laut `docs/GOOGLE-SYNC-EINRICHTUNG.md` die OAuth-Client-ID (Webanwendung) an und schickt sie; bis dahin „noch nicht eingerichtet“. |
+| 90 | Einrichtung | **Erledigt (0.32.1):** Client-ID eingetragen, Google-Knopf aktiv. Testnutzer: `orsaria.sandro@gmail.com`. |
 | 91 | Anmeldung | Google-Zugang gilt ~1 Std.; pro Sitzung bzw. nach Ablauf ist **ein Klick** „Mit Google verbinden“ nötig (Browser erlauben das Anmeldefenster nur nach Klick). Ok so? |
 | 92 | Testmodus | Im Status „Testen“ können sich nur eingetragene Testnutzer (max. 100) anmelden, mit Hinweis „App nicht überprüft“. Für alle öffnen = „Veröffentlichen“ (für `drive.appdata` ohne Prüfung möglich). |
 | 93 | Löschen | Ein auf einem Gerät gelöschter Spieler wird beim Abgleich auch auf den anderen Geräten gelöscht (wenn dort nicht weitergespielt wurde) – gewünscht? |

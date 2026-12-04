@@ -123,7 +123,7 @@ test("Löschen wird übertragen (Grabstein); fehlende Cloud-Datei löscht nie lo
 
 test("Konfiguration: Client-ID leer = nicht eingerichtet; Scope nur drive.appdata", () => {
   const { SS } = setup();
-  assert.equal(SS.CONFIG.GOOGLE_CLIENT_ID, "", "im Repo keine Client-ID");
+  assert.equal(SS.CONFIG.GOOGLE_CLIENT_ID, "212106452111-j14r6ot1qnqel9rrhbfr2v4pnkkuv45f.apps.googleusercontent.com", "Client-ID aus der Cloud Console eingetragen");
   const fs = require("fs"), src = fs.readFileSync(require("path").join(__dirname, "..", "js/ui/sync-ui.js"), "utf8");
   assert.ok(/https:\/\/www\.googleapis\.com\/auth\/drive\.appdata openid email profile/.test(src));
   assert.ok(!/auth\/drive(?!\.appdata)\b[^.]/.test(src.replace(/drive\.appdata/g, "")), "kein voller Drive-Scope");

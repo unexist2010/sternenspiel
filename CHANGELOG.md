@@ -1,5 +1,11 @@
 # Changelog – Sternenspiel
 
+## [0.32.1] – 2026-12-04 – Google-Sicherung eingerichtet (Client-ID)
+
+- **OAuth-Client-ID** in `js/config.js` eingetragen (Projekt `sternenspiel`, Zustimmungsbildschirm im Testmodus, Testnutzer `orsaria.sandro@gmail.com`, Bereich `drive.appdata`, JavaScript-Quellen `https://unexist2010.github.io` und `http://localhost:8080`).
+- Der Knopf „Mit Google anmelden“ ist jetzt aktiv (nicht mehr „noch nicht eingerichtet“). Ein Klick öffnet die Google-Anmeldung.
+- Eintrag nur für eingetragene Testnutzer; Anleitung bleibt `docs/GOOGLE-SYNC-EINRICHTUNG.md`.
+
 ## [0.32.0] – 2026-12-04 – Google-Sicherung: lokal oder mit Google spielen (Sandro pt117u)
 
 - **Startwahl** auf dem Startbildschirm: „💾 Lokal spielen“ (wie bisher, nur dieser Browser) oder „G Mit Google anmelden“ (Sicherung im Google Drive, Handy und PC spielen denselben Stand).
