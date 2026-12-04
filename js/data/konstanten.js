@@ -16,7 +16,7 @@
   }
 
   // Programmversion: muss mit <html data-version> und den ?v=-Parametern in index.html übereinstimmen (Cache-Schutz).
-  SS.VERSION = "0.29.1";
+  SS.VERSION = "0.30.0";
 
   SS.BALANCE = tiefFrieren({
     // Version des Spielstand-Formats (für Migrationen in späteren Kapiteln)
@@ -96,17 +96,31 @@
       GEWICHT: { metall: 1, silizium: 1, rohoel: 1, kunststoff_t1: 1, kunststoff_t2: 1, kunststoff_t3: 1, antimaterie: 1 }
     },
 
-    // 0.29.1 (Sandro pt109u, FEST): Spionage – die ANZAHL der Sonden bringt keine Zusatzinfos (1 Sonde = 2 Sonden = …),
-    // mehr Details gibt es nur über die Stufe der Spionage-Technologie. Rohstoffe + Trümmer sind IMMER sichtbar.
-    // Stufen (ANNAHME): ab 2 (Mindeststufe für Sonden) Flotte auf Startplätzen + Verteidigung (Schätzung ±5 %),
-    // ab 4 Hinweis auf Bodenbewegungen (Hangar), ab 6 genaue Zahlen (keine Abweichung). Master-Modus sieht alles genau.
-    SPIONAGE: { FLOTTE_AB: 2, VERTEIDIGUNG_AB: 2, BODEN_AB: 4, GENAU_AB: 6,
+    // 0.30.0 (Sandro pt111u, FEST): Spionage zählt die DIFFERENZ d = Spionage des Gegners − eigene Spionage-Technologie.
+    // Die Anzahl Sonden bringt nichts extra. Siedler (keine Spionageforschung) und Master: immer volle, genaue Sicht.
+    // d ≤ ALLES_BIS (−2): alles genau inkl. Forschung/Ausbau + Bodenbewegungen · d ≤ GENAU_BIS (0): Rohstoffe, Flotte, Verteidigung genau
+    // d = +1: dasselbe, aber geschätzt (±Drift) · d = +2 (≤ FLOTTE_BIS): Rohstoffe + Flotte (geschätzt) · d = +3 (≤ ROHSTOFFE_BIS): nur Rohstoffe
+    // d ≥ +4: nichts. Zahlen ANNAHME (iterativ mit Sandro).
+    SPIONAGE: { ALLES_BIS: -2, GENAU_BIS: 0, VERTEIDIGUNG_BIS: 1, FLOTTE_BIS: 2, ROHSTOFFE_BIS: 3,
       // Angriffs-Einschätzung im Bericht: „lohnt sich“, wenn Sieg und Verluste ≤ LOHNT_VERLUST_QUOTE × erwartete Beute
       LOHNT_VERLUST_QUOTE: 0.5 },
-    // 0.29.1 (Sandro pt109u): KI-Militär = nur ein Teil ihrer Punkte (der Rest steckt in Gebäuden/Forschung, wie beim Spieler).
-    // Anteil wächst mit den Punkten: bis START_PUNKTE gar kein Militär, linear bis VOLL_PUNKTE auf ANTEIL[art].
-    // Siedler: wenig Militär, davon viel Verteidigung (leichte Ziele, viele Rohstoffe) · Piraten: mehr Militär, fast nur Flotte.
-    KI_MILITAER: { START_PUNKTE: 40, VOLL_PUNKTE: 3000, ANTEIL: { siedler: 0.06, pirat: 0.15, rivale: 0.15 } },
+    // 0.30.0 (Sandro pt111u): KI-Stärke richtet sich nach der FLOTTENKRAFT des Spielers (nicht Punkte, nicht Verteidigung).
+    // Flottenkraft FK = Σ Kampfschiffe (alle Planeten + unterwegs) × Rohstoffwert (Metall+Silizium+Rohöl) × Forschungsfaktor
+    //   Forschungsfaktor = √(Angriffs-Faktor × Hüllen-Faktor) aus Waffen-/Schild-/Panzerungs-/Waffentyp-Forschung.
+    // Siedler: Verteidigung ≤ SIEDLER_DEF_ANTEIL der eigenen Punkte UND ≤ SIEDLER_DEF_FK × FK, Schiffe nur zivil; unter START_PUNKTE gar nichts
+    //          (Rampe bis RAMPE_PUNKTE). Piraten: Militär = PIRAT_FK × FK (je nach Stärke-Faktor), Rivalen: RIVALE_FK × FK.
+    // Piraten/Rivalen höchstens MAX_PUNKTE_ANTEIL ihrer Punkte als Militär.
+    KI_STAERKE: { START_PUNKTE: 30, RAMPE_PUNKTE: 300, SIEDLER_DEF_ANTEIL: 0.05, SIEDLER_DEF_FK: 0.15, SIEDLER_ZIVIL_ANTEIL: 0.01,
+      PIRAT_FK: [0.25, 0.4], RIVALE_FK: [0.75, 0.95], MAX_PUNKTE_ANTEIL: 0.8,
+      // Forschung der KI relativ zur Spieler-Stufe (Kampf-Forschung + Spionage), nach Stärke-Faktor f:
+      // f ≥ 1,0 → +1 · f ≥ 0,9 → ±0 · f ≥ 0,6 → −1 · sonst −2. Siedler zusätzlich −1 und Spionage immer 0;
+      // Rivalen: f ≥ 1,0 → +1, sonst ±0 (gleich stark). Nie unter 0.
+      FORSCHUNG_STUFEN: [[1.0, 1], [0.9, 0], [0.6, -1], [0, -2]], SIEDLER_FORSCHUNG: -1 },
+    // 0.30.0 (Sandro pt111u): KI-Lager (= Beute-Basis, plünderbar sind 50 %) = MIN + JE_PUNKT × KI-Punkte^EXPONENT (wächst langsamer als die Punkte).
+    // Früh (Siedler ~100 P) ≈ 12.000 Lager → ≤ 6.000 Beute; Piraten ≈ 2×, Rivalen ≈ 3,5× als Ausgleich für Verluste. ANNAHME (iterativ).
+    KI_LAGER: { JE_PUNKT: { siedler: 220, pirat: 450, rivale: 800 }, MIN: { siedler: 1500, pirat: 3000, rivale: 6000 }, EXPONENT: 0.8 },
+    // 0.30.0 (Sandro pt111u): gleichzeitige Flotten = BASIS + Stufe Computer-Technologie (OGame). Sonden + Expeditionen zählen mit.
+    FLOTTEN_SLOTS: { BASIS: 1 },
 
     // Solarsatelliten (Bau später in der Werft) – hier nur Energie je Satellit (ANNAHME, OGame ≈ 20–50 je nach Temperatur)
     SOLARSATELLIT_ENERGIE: 30,

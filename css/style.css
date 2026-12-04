@@ -972,3 +972,8 @@ body.vollbild-karte .inhalt-feld { padding-bottom: calc(var(--leiste-hoehe) + 16
 .sp-einschaetzung.sp-zu_stark { border-color: #8a3a3a; }
 .sp-urteil.warn { color: var(--gold); }
 .sp-unsicher-marke { font-weight: 400; opacity: .8; }
+
+/* 0.30.0: Flotten-Plätze „Flotten x/y“ (1 + Computer-Technologie) */
+.flotten-chip { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: #0d4b86; color: #dfefff; font-size: 0.85em; font-weight: normal; white-space: nowrap; vertical-align: middle; }
+.flotten-chip.voll { background: #8a2b2b; color: #fff; }
+.wr-nav .flotten-chip { margin-left: auto; }

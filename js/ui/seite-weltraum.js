@@ -49,6 +49,11 @@
     function knopf(mission, koord, text, extra) {
       return "<a class=\"knopf klein wr-knopf wr-" + mission + "\" href=\"" + link(mission, koord) + "\" data-mission=\"" + mission + "\" data-koord=\"" + koord + "\" data-tip=\"" + text + "\" aria-label=\"" + text + "\"" + (extra || "") + ">" + SS.ui.symbole.svg(mission) + "</a>";
     }
+    /** 0.30.0: „Flotten x/y“ (1 + Computer-Technologie, Sonden zählen mit). */
+    function flottenChip(zz) {
+      var sl = SS.kern.flotte.slots(zz);
+      return "<span class=\"flotten-chip" + (sl.voll ? " voll" : "") + "\" id=\"wr-flotten-chip\" title=\"Gleichzeitige Flotten: 1 + Computer-Technologie (Sonden zählen mit)\">Flotten " + sl.belegt + "/" + (sl.max === null ? "∞" : sl.max) + "</span>";
+    }
     function sondeHtml(r) {
       return (r.sonden || []).map(function (f) {
         var t = f.phase === "hin" ? "Spionagesonde unterwegs" : "Spionagesonde kehrt zurück";
@@ -67,7 +72,7 @@
         "<a class=\"knopf klein\" href=\"#weltraum/system/" + Math.max(sk.systemVon, sys - 1) + "\" id=\"wr-zurueck\" aria-label=\"Vorheriges Sonnensystem\">◀</a>" +
         "<label>Sonnensystem <input id=\"wr-system\" type=\"number\" min=\"" + sk.systemVon + "\" max=\"" + sk.systemBis + "\" value=\"" + sys + "\" inputmode=\"numeric\"></label>" +
         "<a class=\"knopf klein\" href=\"#weltraum/system/" + Math.min(sk.systemBis, sys + 1) + "\" id=\"wr-vor\" aria-label=\"Nächstes Sonnensystem\">▶</a>" +
-        "<a class=\"knopf klein\" href=\"#weltraum/system/" + heim.system + "\" id=\"wr-heimat\">⌂ Heimat</a></div>" +
+        "<a class=\"knopf klein\" href=\"#weltraum/system/" + heim.system + "\" id=\"wr-heimat\">⌂ Heimat</a>" + flottenChip(zz) + "</div>" +
         "<ul class=\"wr-fenster\" id=\"wr-fenster\">" + fenster(sys).map(function (n) {
           var x = W.system(n), b = belegung(zz, n).filter(function (r) { return r.art !== "leer"; }).length;
           return "<li" + (n === sys ? " class=\"aktiv\"" : "") + "><a href=\"#weltraum/system/" + n + "\" data-system=\"" + n + "\"><b>" + x.sektor + ":" + n + "</b>" + (b ? " <span class=\"tab-zahl\">" + b + "</span>" : "") + "</a></li>"; }).join("") + "</ul>" +

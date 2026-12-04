@@ -173,7 +173,7 @@
       antrieb: "verbrennung", huelle: "leichtmetall", waffen: {  }, angriff: 0, schild: 0, tempo: 100000000, verbrauch: 1, ladung: 5, // 0.16.2 (Sandro t44u): OGame-Tempo, Flüge in Sekunden
       vor: { werft: 3, forschung: [V("verbrennung", 3), V("spionage", 2)] },
       beschreibung: "Extrem schnelle Sonde für Spionageberichte. Eine Sonde reicht – mehrere Sonden bringen keine zusätzlichen Infos.",
-      info: "Wie viel ein Bericht zeigt, hängt nur von deiner Spionage-Technologie ab, nicht von der Zahl der Sonden: Rohstoffe immer, ab Stufe 2 Flotte + Verteidigung, ab 4 Bodenbewegungen, ab 6 genaue Zahlen. Kein Schild, kaum Hülle – wird im Kampf meist zerstört." },
+      info: "Wie viel ein Bericht zeigt, hängt vom Unterschied deiner Spionage-Technologie zur Spionage des Gegners ab, nicht von der Zahl der Sonden (Details: Spionage-Technologie). Siedler: immer alles. Jede Sonde belegt einen Flotten-Platz (Computer-Technologie). Kein Schild, kaum Hülle – wird im Kampf meist zerstört." },
     { id: "kolonieschiff", name: "Kolonieschiff", gruppe: "spezial", kosten: { metall: 10000, silizium: 20000, rohoel: 10000 },
       antrieb: "impuls", huelle: "leichtmetall", waffen: {  }, angriff: 50, schild: 100, tempo: 3125, verbrauch: 1000, ladung: 7500,
       vor: { werft: 4, forschung: [V("impuls", 3), V("astrophysik", 1)] },

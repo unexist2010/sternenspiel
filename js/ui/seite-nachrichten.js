@@ -29,8 +29,9 @@
     return ids.length ? ids.map(function (id) { var d = art === "s" ? D.schiffNachId(id) : D.verteidigungNachId(id); return esc(d ? d.name : id) + " " + F().zahl(o[id]); }).join(", ") : "keine";
   }
   var RS = [["metall", "Metall"], ["silizium", "Silizium"], ["rohoel", "Rohöl"], ["kunststoff_t1", "Kunststoff T1"], ["kunststoff_t2", "Kunststoff T2"], ["kunststoff_t3", "Kunststoff T3"]];
-  /** 0.29.1: Rohstoffe im Spionagebericht – immer sichtbar (Metall/Silizium/Rohöl immer, Kunststoff nur wenn vorhanden). */
+  /** Rohstoffe im Spionagebericht (Metall/Silizium/Rohöl immer, Kunststoff nur wenn vorhanden). 0.30.0: null = nicht aufgeklärt. */
   function rohstoffe(r) {
+    if (r === null) return "<i>" + VERBORGEN + "</i>";
     r = r || {};
     return RS.filter(function (x, i) { return i < 3 || r[x[0]] > 0; }).map(function (x) { return "<span class=\"sp-rs\" data-rs=\"" + x[0] + "\">" + x[1] + " <b>" + F().zahl(r[x[0]] || 0) + "</b></span>"; }).join(" · ");
   }
@@ -51,18 +52,31 @@
       (e.gruende && e.gruende.length ? "<p class=\"hinweis\">" + e.gruende.map(esc).join(" · ") + "</p>" : "") +
       "<p class=\"hinweis\">Grobe Simulation mit dem aktuellen Kampfsystem – keine Garantie.</p></div>";
   }
+  var VERBORGEN = "nicht aufgeklärt – Spionage des Gegners zu hoch";
+  var FO_NAME = function (id) { var d = SS.DATEN.forschungNachId && SS.DATEN.forschungNachId(id); return d ? d.name : id; };
+  /** 0.30.0: Zeile „Spionage-Vergleich“ (Differenz-Regel). */
+  function spioText(s) {
+    var sp = s.spio;
+    if (!sp) return s.stufe === null || s.stufe === undefined ? "Master: volle Sicht" : "Spionage-Technologie " + s.stufe;
+    if (sp.grund === "master") return "Master: volle Sicht";
+    if (sp.grund === "keine_spionage") return "keine Spionageabwehr – volle Sicht";
+    return "Spionage du " + sp.eigen + " / Gegner " + sp.gegner + " (" + (sp.d > 0 ? "+" : sp.d < 0 ? "−" : "±") + Math.abs(sp.d) + ")";
+  }
   function spionageHtml(s) {
-    var t = s.truemmer || { orbit: { metall: 0, silizium: 0 } }, ab = s.ab || {};
-    var fehlt = function (n) { return "<i>nicht aufgeklärt – ab Spionage-Technologie " + n + "</i>"; };
+    var t = s.truemmer || { orbit: { metall: 0, silizium: 0 } };
+    var fehlt = function () { return "<i>" + VERBORGEN + "</i>"; };
+    var fo = s.forschung ? Object.keys(s.forschung).filter(function (id) { return s.forschung[id] > 0; }) : null;
     return "<div class=\"spionage-detail\" id=\"nachricht-spionage\"><p><b>" + esc(s.name || "") + "</b> " + koordLink(s.koordinaten) + (s.art ? " · " + esc(s.art) : "") + (s.punkte != null ? " · " + F().zahl(s.punkte) + " Punkte" : "") +
-      (s.sichtbar ? " · <span class=\"hinweis\">" + (s.stufe === null || s.stufe === undefined ? "Master: volle Sicht" : "Spionage-Technologie " + s.stufe) + "</span>" : "") + "</p>" +
+      (s.sichtbar ? " · <span class=\"hinweis\" id=\"spionage-vergleich\">" + esc(spioText(s)) + "</span>" : "") + "</p>" +
       "<dl class=\"info-liste\"><dt>Rohstoffe</dt><dd id=\"spionage-rohstoffe\">" + rohstoffe(s.rohstoffe) + "</dd>" +
-      "<dt>Schiffe (Startplätze)</dt><dd>" + (s.schiffe === null ? fehlt(ab.flotte) : namen(s.schiffe, "s")) + "</dd><dt>Verteidigung</dt><dd>" + (s.verteidigung === null ? fehlt(ab.verteidigung) : namen(s.verteidigung, "v")) + "</dd>" +
+      "<dt>Schiffe (Startplätze)</dt><dd>" + (s.schiffe === null ? fehlt() : namen(s.schiffe, "s")) + "</dd><dt>Verteidigung</dt><dd>" + (s.verteidigung === null ? fehlt() : namen(s.verteidigung, "v")) + "</dd>" +
+      (s.art ? "<dt>Forschung</dt><dd id=\"spionage-forschung\">" + (fo === null ? fehlt() : fo.length ? fo.map(function (id) { return esc(FO_NAME(id)) + " " + s.forschung[id]; }).join(", ") : "keine") + "</dd>" +
+        "<dt>Ausbau</dt><dd>" + (s.ausbau ? "Gebäude ≈ " + F().zahl(s.ausbau.gebaeude) + " P · Forschung ≈ " + F().zahl(s.ausbau.forschung) + " P" : fehlt()) + "</dd>" : "") +
       (s.solarsatelliten ? "<dt>Solarsatelliten</dt><dd>" + F().zahl(s.solarsatelliten) + "</dd>" : "") +
       "<dt>Trümmer Orbit</dt><dd>" + F().zahl(t.orbit.metall) + " Metall · " + F().zahl(t.orbit.silizium) + " Silizium</dd>" +
       (s.tfAlterTage != null ? "<dt>Trümmerfeld-Alter</dt><dd>Tag " + (s.tfAlterTage + 1) + "</dd>" : "") + "</dl>" +
       (s.hinweis ? "<p class=\"spionage-hinweis\">» " + esc(s.hinweis) + "</p>" : "") +
-      (s.sichtbar && !s.sichtbar.genau && s.art ? "<p class=\"hinweis\">Zahlen geschätzt (±5 %) – genau ab Spionage-Technologie " + ab.genau + ".</p>" : "") +
+      (s.sichtbar && !s.sichtbar.genau && s.art ? "<p class=\"hinweis\">Zahlen geschätzt (±5 %) – genau erst, wenn deine Spionage mindestens so hoch ist wie die des Gegners.</p>" : "") +
       einschaetzungHtml(s.einschaetzung) + "</div>";
   }
   function detail(n) {

@@ -45,7 +45,7 @@ test("≤5 neue Planeten je Tag, ≤50 % Belegung je System, keine Nachbarpositi
   assert.ok(KI.npcs(z).every((n) => n.system !== z.heimat.system));
 });
 
-test("Stärke folgt Spielerpunkten: max +10 %, Mehrheit schwächer, Siedler def-lastig + zivil + lukrativ", () => {
+test("Stärke folgt Spielerpunkten: max +10 %, Mehrheit schwächer, Siedler nur Verteidigung + zivil, Piraten mehr Beute (0.30.0)", () => {
   const { SS, z, KI } = setup(10000);
   SS.kern.ki.tick(z, T0 + 40 * TAG);
   const jt = T0 + 40 * TAG, l = KI.npcs(z);
@@ -53,13 +53,13 @@ test("Stärke folgt Spielerpunkten: max +10 %, Mehrheit schwächer, Siedler def-
   assert.ok(p.every((x) => x <= 10000 * 1.1 + 1));
   assert.ok(p.filter((x) => x < 10000).length / p.length > 0.7);
   assert.ok(p.filter((x) => x > 10000).length / p.length < 0.25);
-  const s = KI.npcs(z, "siedler")[0], soll = KI.zielBestand(s, 10000);
+  const s = KI.npcs(z, "siedler")[0], soll = KI.zielBestand(s, 10000, 2e6);
   const zivil = (soll.schiffe.kleiner_frachter || 0) + (soll.schiffe.mittlerer_frachter || 0) + (soll.schiffe.grosser_frachter || 0);
   const kampf = (soll.schiffe.kleine_drohne || 0) + (soll.schiffe.aufklaerer || 0);
   assert.ok(zivil > 0 && Object.keys(soll.verteidigung).length >= 3);
-  const pr = KI.zielBestand({ ki: { art: "pirat" } }, 10000);
-  assert.ok(soll.rohstoffe.metall > pr.rohstoffe.metall * 3, "Siedler lukrativer");
-  assert.ok(kampf >= 0);
+  const pr = KI.zielBestand({ ki: { art: "pirat", faktor: 0.6 } }, 10000, 2e6);
+  assert.ok(pr.rohstoffe.metall > soll.rohstoffe.metall * 2, "Piraten lukrativer (Ausgleich für Verluste)");
+  assert.equal(kampf, 0, "Siedler ohne Kampfschiffe");
 });
 
 test("Piraten: Siedler-TF wächst, ohne Kampfbericht/Flug, verschwindet nach 7 Tagen", () => {
@@ -82,15 +82,15 @@ test("Piraten: Siedler-TF wächst, ohne Kampfbericht/Flug, verschwindet nach 7 T
 test("Spionage-Bericht driftet täglich leicht (±5 %), Weltraum zeigt Art + Punkte, Speichern/Laden behält KI", () => {
   const { SS, z, KI } = setup(20000);
   SS.kern.ki.tick(z, T0 + 20 * TAG);
-  const n = KI.npcs(z, "siedler").find((x) => Object.keys(x.verteidigung).length);
+  const n = KI.npcs(z, "pirat")[0];
   const fs = [0, 1, 2, 3, 4].map((d) => KI.driftFaktor(z, n, T0 + (20 + d) * TAG));
   assert.ok(fs.every((f) => f >= 0.95 && f <= 1.05));
   assert.ok(new Set(fs).size > 1);
   const b = SS.kern.testphase.spionage(z, n, T0 + 20 * TAG);
-  assert.equal(b.art, "siedler"); assert.ok(b.punkte > 0);
+  assert.equal(b.art, "pirat"); assert.ok(b.punkte > 0);
   z.zeit.letzterTick = T0 + 20 * TAG;
   const zeile = SS.ui.weltraum.belegung(z, n.system).find((r) => r.position === n.planet);
-  assert.equal(zeile.art, "gegner"); assert.equal(zeile.kiArt, "siedler"); assert.ok(zeile.punkte > 0);
+  assert.equal(zeile.art, "gegner"); assert.equal(zeile.kiArt, "pirat"); assert.ok(zeile.punkte > 0);
   const z2 = SS.kern.zustand.migriere(JSON.parse(JSON.stringify(z)));
   assert.equal(KI.npcs(z2).length, KI.npcs(z).length);
   assert.equal(z2.ki.saat, z.ki.saat);

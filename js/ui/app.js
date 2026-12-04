@@ -396,7 +396,7 @@
   }
   /** Spionage aus dem Weltraum: wie OGame sofort 1 Spionagesonde losschicken; sonst Flottenfenster mit Hinweis. */
   // 0.29.1 (Sandro pt109u): Spio-Knopf in der Weltraum-Ansicht schickt sofort 1 Sonde und BLEIBT auf der Seite
-  // (kleiner Toast + Sonden-Symbol an der Zielzeile). Mehr Sonden bringen keine Zusatzinfos – nur die Spionage-Technologie.
+  // (kleiner Toast + Sonden-Symbol an der Zielzeile). Mehr Sonden bringen keine Zusatzinfos (0.30.0: Sicht nach Spionage-Differenz).
   function spionageSchnell(koord) {
     P.tick(zustand, jetzt());
     var ziel = D.weltraum.leseKoordinaten(koord), a = { schiffe: { spionagesonde: 1 }, ziel: ziel, mission: "spionieren", ladung: {} };

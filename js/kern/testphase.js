@@ -39,11 +39,12 @@
   function gegnerAn(z, k) { return alleGegner(z).filter(function (x) { return gleich(x, k); })[0] || null; }
 
   /** Synthetischer Planet + Zustand für SS.kern.kampf.simuliere (Gegner ohne Flotte unterwegs → alle Schiffe verteidigen). */
-  function kampfPlanet(gg) {
+  /** gg = Gegner; optional forschung = Forschung des Verteidigers (0.30.0: KI-Forschung aus ki.npcForschung). */
+  function kampfPlanet(gg, forschung) {
     var p = { id: "gegner:" + gg.id, schiffe: JSON.parse(JSON.stringify(gg.schiffe)), verteidigung: JSON.parse(JSON.stringify(gg.verteidigung)),
       solarsatelliten: gg.solarsatelliten || 0, flotte: { preset: SS.BALANCE.FLOTTE.STANDARD_PRESET },
       startplaetze: gg.startplaetze ? JSON.parse(JSON.stringify(gg.startplaetze)) : [{ buchstabe: "A", stufe: 10 }, { buchstabe: "B", stufe: 10 }], gebaeude: {}, truemmer: leerT() }; // Standard 300 Plätze ≫ Bestand; optional gg.startplaetze (Test Hangar)
-    var gz = { forschung: {}, einstellungen: {}, flotten: [], rohstoffe: {} }; // ANNAHME: Gegner ohne Forschung
+    var gz = { forschung: JSON.parse(JSON.stringify(forschung || {})), einstellungen: {}, flotten: [], rohstoffe: {} }; // Testgegner ohne Forschung
     return { p: p, z: gz };
   }
 
@@ -58,23 +59,46 @@
     if (z && z.einstellungen && z.einstellungen.master) return 99;
     return (z && z.forschung && z.forschung.spionage) || 0;
   }
+  /** 0.30.0: Forschung eines Gegners (KI aus Spieler-Forschung abgeleitet; Testgegner ohne ki: keine). */
+  function gegnerForschung(z, gg) { return gg && gg.ki && SS.kern.ki && SS.kern.ki.npcForschung ? SS.kern.ki.npcForschung(z, gg) : {}; }
+  /**
+   * 0.30.0 (Sandro pt111u, FEST): Sichtbarkeit nach DIFFERENZ d = Spionage des Gegners − eigene Spionage (BALANCE.SPIONAGE).
+   * Siedler/Testgegner (keine Spionageforschung) und Master: alles genau. Rückgabe: { d, eigen, gegner, rohstoffe, flotte, verteidigung, alles, genau }.
+   */
+  function sichtbarkeit(z, gg) {
+    var S = SS.BALANCE.SPIONAGE, master = !!(z && z.einstellungen && z.einstellungen.master), eigen = spionageStufe(z);
+    var ohne = !gg || !gg.ki || gg.ki.art === "siedler";
+    var gegner = ohne ? 0 : (gegnerForschung(z, gg).spionage || 0);
+    if (master || ohne) return { d: null, eigen: master ? null : eigen, gegner: ohne ? null : gegner, rohstoffe: true, flotte: true, verteidigung: true, alles: true, genau: true, grund: master ? "master" : "keine_spionage" };
+    var d = gegner - eigen;
+    return { d: d, eigen: eigen, gegner: gegner, rohstoffe: d <= S.ROHSTOFFE_BIS, flotte: d <= S.FLOTTE_BIS, verteidigung: d <= S.VERTEIDIGUNG_BIS,
+      alles: d <= S.ALLES_BIS, genau: d <= S.GENAU_BIS, grund: "differenz" };
+  }
+  var VERBORGEN = "nicht aufgeklärt – Spionage des Gegners zu hoch";
   function spionage(z, gg, jetzt, herkunft) {
-    var S = SS.BALANCE.SPIONAGE, st = spionageStufe(z);
+    var st = spionageStufe(z), sb = sichtbarkeit(z, gg);
     var kp = kampfPlanet(gg), vt = SS.kern.kampf.verteilung(kp.p, kp.z), sicht = {};
     Object.keys(vt.startplatz || {}).forEach(function (id) { if (vt.startplatz[id] > 0) sicht[id] = vt.startplatz[id]; });
     var bew = Object.keys(vt.hangar || {}).some(function (id) { return vt.hangar[id] > 0; });
-    var sb = { rohstoffe: true, flotte: st >= S.FLOTTE_AB, verteidigung: st >= S.VERTEIDIGUNG_AB, boden: st >= S.BODEN_AB, genau: st >= S.GENAU_AB };
+    var boden = sb.genau; // Hangar-Hinweis nur bei genauer Sicht (d ≤ 0)
     var b = { zeit: jetzt, gegner: gg.id, name: gg.name, koordinaten: { sektor: gg.sektor, system: gg.system, planet: gg.planet },
-      stufe: st >= 99 ? null : st, sichtbar: sb, ab: { flotte: S.FLOTTE_AB, verteidigung: S.VERTEIDIGUNG_AB, boden: S.BODEN_AB, genau: S.GENAU_AB },
-      rohstoffe: rs(gg.rohstoffe),
+      stufe: st >= 99 ? null : st, sichtbar: { rohstoffe: sb.rohstoffe, flotte: sb.flotte, verteidigung: sb.verteidigung, boden: boden, genau: sb.genau, alles: sb.alles },
+      spio: { eigen: sb.eigen, gegner: sb.gegner, d: sb.d, grund: sb.grund },
+      rohstoffe: sb.rohstoffe ? rs(gg.rohstoffe) : null,
       schiffe: sb.flotte ? sicht : null, verteidigung: sb.verteidigung ? JSON.parse(JSON.stringify(gg.verteidigung)) : null,
       solarsatelliten: sb.verteidigung ? gg.solarsatelliten || 0 : null,
       truemmer: JSON.parse(JSON.stringify(gg.truemmer || leerT())), sichtbarkeit: "startplaetze",
-      bodenbewegungen: sb.boden ? bew : null, hinweis: sb.boden ? HINWEIS[bew ? "ja" : "nein"] : "Bodenbewegungen nicht erkennbar – ab Spionage-Technologie " + S.BODEN_AB + "." };
-    if (gg.ki && SS.kern.ki) { // 0.20.0: KI-Planet – Punkte + täglicher Drift ±5 % (0.29.1: ab GENAU_AB exakt)
+      forschung: null, ausbau: null,
+      bodenbewegungen: boden ? bew : null, hinweis: boden ? HINWEIS[bew ? "ja" : "nein"] : "Bodenbewegungen nicht erkennbar – " + VERBORGEN + "." };
+    if (gg.ki && SS.kern.ki) { // KI-Planet – Punkte + täglicher Drift ±5 % (0.30.0: nur bei d ≥ +1 geschätzt)
       var KI = SS.kern.ki, df = sb.genau ? 1 : KI.driftFaktor(z, gg, jetzt), dr = function (o) { return o && !sb.genau ? KI.drift(z, gg, o, jetzt) : o; };
       b.schiffe = dr(b.schiffe); b.verteidigung = dr(b.verteidigung); b.rohstoffe = dr(b.rohstoffe);
-      b.art = gg.ki.art; b.punkte = Math.round(KI.punkte(z, gg, jetzt) * df); b.tfAlterTage = KI.tfAlterTage(gg, jetzt, z); }
+      b.art = gg.ki.art; b.punkte = Math.round(KI.punkte(z, gg, jetzt) * df); b.tfAlterTage = KI.tfAlterTage(gg, jetzt, z);
+      if (sb.alles) {
+        b.forschung = gegnerForschung(z, gg);
+        if (SS.kern.rangliste && SS.kern.rangliste.punkteGegner) { try { var pg = SS.kern.rangliste.punkteGegner(z, gg, jetzt); b.ausbau = { gebaeude: pg.gebaeude || 0, forschung: pg.forschung || 0 }; } catch (e) { /* ohne Ausbau */ } }
+      }
+    } else if (sb.alles) b.forschung = gegnerForschung(z, gg);
     b.einschaetzung = einschaetzung(z, b, herkunft);
     z.letzterSpionagebericht = b;
     if (SS.kern.nachrichten) SS.kern.nachrichten.spionage(z, b); // 0.23.0
@@ -95,21 +119,26 @@
    */
   function einschaetzung(z, b, herkunft) {
     var p = herkunft || (z.planeten || []).filter(function (x) { return x.id === z.aktiverPlanet; })[0] || (z.planeten || [])[0];
-    var e = { urteil: "unsicher", unsicher: false, gruende: [], eigene: {}, beute: {}, beuteSumme: 0, verlust: 0, truemmer: 0, sieger: null, planet: p ? p.name : null };
+    var pName = p ? p.name || (z.heimat && (p.istHauptplanet || p === (z.planeten || [])[0]) ? z.heimat.name : "deinem Planeten") : null;
+    var e = { urteil: "unsicher", unsicher: false, gruende: [], eigene: {}, beute: {}, beuteSumme: 0, verlust: 0, truemmer: 0, sieger: null, planet: pName };
     if (!p) { e.text = "Kein eigener Planet für die Einschätzung."; return e; }
     var sb = SS.kern.flotte.startbahnen(z, p), eig = {};
     Object.keys(sb.startplatz || {}).forEach(function (id) { if (sb.startplatz[id] > 0 && !NICHT_ANGREIFEN[id]) eig[id] = sb.startplatz[id]; });
     e.eigene = eig;
-    if (b.schiffe === null) e.gruende.push("Flotte nicht aufgeklärt (ab Spionage-Technologie " + b.ab.flotte + ")");
-    if (b.verteidigung === null) e.gruende.push("Verteidigung nicht aufgeklärt (ab Spionage-Technologie " + b.ab.verteidigung + ")");
+    if (b.rohstoffe === null) e.gruende.push("Rohstoffe nicht aufgeklärt (Spionage des Gegners zu hoch)");
+    if (b.schiffe === null) e.gruende.push("Flotte nicht aufgeklärt (Spionage des Gegners zu hoch)");
+    if (b.verteidigung === null) e.gruende.push("Verteidigung nicht aufgeklärt (Spionage des Gegners zu hoch)");
     if (b.bodenbewegungen === true) e.gruende.push("Bodenbewegungen – evtl. weitere Schiffe im Hangar");
-    if (b.bodenbewegungen === null) e.gruende.push("Hangar unbekannt (ab Spionage-Technologie " + b.ab.boden + ")");
-    if (b.punkte !== undefined && !b.sichtbar.genau) e.gruende.push("Zahlen sind Schätzungen (±5 %)");
+    if (b.bodenbewegungen === null) e.gruende.push("Hangar unbekannt");
+    if (b.punkte !== undefined && b.sichtbar && !b.sichtbar.genau) e.gruende.push("Zahlen sind Schätzungen (±5 %)");
+    if (b.forschung === null && b.art && b.art !== "siedler") e.gruende.push("Forschung des Gegners angenommen = deine Kampf-Forschung");
     e.unsicher = b.schiffe === null || b.verteidigung === null;
     var kampf = Object.keys(eig).some(function (id) { var d = SS.DATEN.schiffNachId(id); return d && d.gruppe === "kampf"; });
-    if (!kampf) { e.urteil = "keine_flotte"; e.text = "Keine Kampfschiffe auf den Startplätzen von " + p.name + " – kein Angriff möglich."; return e; }
+    if (!kampf) { e.urteil = "keine_flotte"; e.text = "Keine Kampfschiffe auf den Startplätzen von " + pName + " – kein Angriff möglich."; return e; }
     var gg = { id: "schaetzung", schiffe: b.schiffe || {}, verteidigung: b.verteidigung || {}, solarsatelliten: b.solarsatelliten || 0 };
-    var kp = kampfPlanet(gg), sim = SS.kern.kampf.simuliere(kp.z, kp.p, { angreifer: eig, angreiferZustand: z });
+    // 0.30.0: Forschung des Gegners – bekannt (Bericht „alles“) oder vorsichtig = eigene Kampf-Forschung (Siedler/Testgegner: bekannt)
+    var gf = b.forschung || (b.art && b.art !== "siedler" ? JSON.parse(JSON.stringify(z.forschung || {})) : {});
+    var kp = kampfPlanet(gg, gf), sim = SS.kern.kampf.simuliere(kp.z, kp.p, { angreifer: eig, angreiferZustand: z });
     e.sieger = sim.sieger;
     var rest = {};
     (sim.angreifer || []).forEach(function (x) { e.verlust += kostenSumme(x.id, x.verloren); if (x.nachher > 0) rest[x.id] = x.nachher; });
@@ -127,7 +156,7 @@
 
   /** Angriff einer Flotte f auf Gegner gg: simulieren, Verluste beidseitig anwenden, Trümmer am Gegner sammeln. */
   function angriff(z, f, gg, jetzt) {
-    var kp = kampfPlanet(gg);
+    var kp = kampfPlanet(gg, gegnerForschung(z, gg)); // 0.30.0: KI kämpft mit ihrer Forschung
     var b = SS.kern.kampf.simuliere(kp.z, kp.p, { angreifer: f.schiffe, angreiferZustand: z });
     b.zeit = jetzt; b.ziel = { id: gg.id, name: gg.name, sektor: gg.sektor, system: gg.system, planet: gg.planet }; b.flotte = f.id;
     b.angreifer.forEach(function (x) { f.schiffe[x.id] = x.nachher; if (!f.schiffe[x.id]) delete f.schiffe[x.id]; });
@@ -170,7 +199,7 @@
       var s = spionage(z, gg, jetzt, hp); f.spionagebericht = s;
       var n = function (o) { return o ? Object.keys(o).reduce(function (a, k) { return a + o[k]; }, 0) : "?"; };
       var r = s.rohstoffe || {};
-      return "Spionagebericht " + gg.name + ": " + (r.metall || 0) + " M / " + (r.silizium || 0) + " Si / " + (r.rohoel || 0) + " Öl, " +
+      return "Spionagebericht " + gg.name + ": " + (s.rohstoffe === null ? "Rohstoffe ?" : (r.metall || 0) + " M / " + (r.silizium || 0) + " Si / " + (r.rohoel || 0) + " Öl") + ", " +
         n(s.schiffe) + " Schiffe, " + n(s.verteidigung) + " Verteidigungsanlagen – Einschätzung: " + s.einschaetzung.text;
     }
     if (f.mission === "angriff") {
@@ -241,5 +270,5 @@
     return z;
   }
 
-  SS.kern.testphase = { alleGegner: alleGegner, bereinige: bereinige, gegnerAn: gegnerAn, kampfPlanet: kampfPlanet, spionage: spionage, spionageStufe: spionageStufe, einschaetzung: einschaetzung, angriff: angriff, ankunft: ankunft, berge: berge, legeTestphaseAn: legeTestphaseAn, TEST_POSITIONEN: TEST_POSITIONEN };
+  SS.kern.testphase = { alleGegner: alleGegner, bereinige: bereinige, gegnerAn: gegnerAn, kampfPlanet: kampfPlanet, spionage: spionage, spionageStufe: spionageStufe, sichtbarkeit: sichtbarkeit, gegnerForschung: gegnerForschung, VERBORGEN: VERBORGEN, einschaetzung: einschaetzung, angriff: angriff, ankunft: ankunft, berge: berge, legeTestphaseAn: legeTestphaseAn, TEST_POSITIONEN: TEST_POSITIONEN };
 })(typeof globalThis !== "undefined" ? globalThis : this);

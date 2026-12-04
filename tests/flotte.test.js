@@ -78,6 +78,7 @@ test("Kampf: ALLE Startplätze belegt → keine Verteidigungsflotte; Teilbelegun
   const { SS, z, p, FL, KA } = setup();
   const kap = SS.kern.bau.kapazitaet(p);
   p.schiffe = { kreuzer: kap * 3 }; p.verteidigung = { orbitalverteidigungsplattform: 1, raketenbatterie: 10 };
+  z.forschung.computer = 1; // 0.30.0: 2 Flotten gleichzeitig
   let vt = KA.verteilung(p, z); assert.equal(sum(vt.startplatz), kap);
   let b = KA.simuliere(z, p, { angreifer: { kleine_drohne: 5 } });
   assert.ok(b.orbit.some((x) => x.id === "kreuzer"));

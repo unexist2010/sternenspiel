@@ -17,7 +17,7 @@
     { id: "kolonisieren", name: "Kolonisieren", text: "Braucht ein Kolonieschiff und einen leeren Platz (Position 1–12). Bei Ankunft entsteht ein neuer Planet: das Kolonieschiff wird verbraucht, die übrige Flotte bleibt dort stationiert, die Ladung wird entladen. Limit: aufgerundet Astrophysik / 2 Kolonien." },
     { id: "transportieren", name: "Transportieren", text: "Hin und zurück: Ladung wird am Ziel sofort entladen, die Flotte kehrt automatisch zurück." },
     { id: "stationieren", name: "Stationieren", text: "Nur Hinflug: Schiffe bleiben auf einem anderen eigenen Planeten." },
-    { id: "spionieren", name: "Spionieren", text: "Braucht eine Spionagesonde (mehr Sonden bringen keine Zusatzinfos). Bericht: Rohstoffe immer, Flotte/Verteidigung je nach Spionage-Technologie, dazu eine Angriffs-Einschätzung; danach Rückflug." },
+    { id: "spionieren", name: "Spionieren", text: "Braucht eine Spionagesonde (mehr Sonden bringen keine Zusatzinfos). Was du siehst, hängt vom Unterschied deiner Spionage-Technologie zu der des Gegners ab (Siedler: alles). Dazu eine Angriffs-Einschätzung; danach Rückflug. Belegt einen Flotten-Platz." },
     { id: "angriff", name: "Angriff", text: "Greift das Ziel an: gegen Testgegner echter Kampf (Phase 1 Orbit + Phase 2 Boden) mit Kampfbericht und Trümmern; Überlebende fliegen zurück." },
     { id: "sammeln", name: "Wracksammlung", text: "Nur Wracksammler. Sammelt Orbit-Trümmer (Schiffswracks) an eigenen Koordinaten oder einem fremden Trümmerfeld bis zur Ladekapazität und bringt sie heim. Boden-Schrott gehört immer dem Planetenbesitzer." },
     { id: "bodensammlung", name: "Bodensammlung", text: "Nur Bodensammler, nur eigene Koordinaten (auch der aktuelle Planet). Sammelt Boden-Schrott (zerstörte Verteidigung) bis zur Ladekapazität und bringt ihn ins Lager." },
@@ -124,6 +124,8 @@
     if (fehler) { r.grund = fehler; return r; }
     if (!anzahl) { r.grund = "Keine Schiffe ausgewählt."; return r; }
     if (anzahl > r.frei) { r.grund = "Nur " + r.frei + " Startplätze frei (" + anzahl + " gewählt)."; return r; }
+    var sl = slots(z); r.slots = sl;
+    if (sl.voll) { r.grund = "Alle Flotten-Plätze belegt (" + sl.belegt + "/" + sl.max + ") – Computer-Technologie erhöht die Zahl."; return r; }
     var EX = SS.kern.expedition, halten = Math.floor(Number(auftrag && auftrag.halten) || 1);
     if (mission && mission.id === "expedition") { var eg = !ziel ? "Ziel: Expeditionsraum S:SYS:" + SS.BALANCE.EXPEDITION.POSITION + " eingeben." : EX.pruefe(z, ziel, halten); if (eg) { r.grund = eg; return r; } r.halten = halten; }
     else if (!ziel || !D().weltraum.leseKoordinaten(D().weltraum.koordinatenText(ziel))) { r.grund = "Ungültiges Ziel."; return r; }
@@ -157,6 +159,16 @@
     return r;
   }
 
+  /**
+   * 0.30.0 (Sandro pt111u, OGame): gleichzeitige Flotten = BASIS (1) + Stufe Computer-Technologie. Jeder Flug in z.flotten zählt
+   * (auch Sonden/Expeditionen), stationierte Reste nicht. Master: unbegrenzt (max = null).
+   */
+  function slots(z) {
+    var belegt = (z.flotten || []).filter(function (f) { return !f.stationiert; }).length;
+    if (SS.kern.werft && SS.kern.werft.istMaster(z)) return { belegt: belegt, max: null, frei: Infinity, voll: false };
+    var max = ((SS.BALANCE.FLOTTEN_SLOTS && SS.BALANCE.FLOTTEN_SLOTS.BASIS) || 1) + (SS.kern.forschung ? SS.kern.forschung.stufe(z, "computer") : 0);
+    return { belegt: belegt, max: max, frei: Math.max(0, max - belegt), voll: belegt >= max };
+  }
   function senden(z, p, auftrag, jetzt) {
     var r = pruefe(z, p, auftrag);
     if (!r.ok) return r;
@@ -278,6 +290,6 @@
     PRESETS: PRESETS, MISSIONEN: MISSIONEN, presetNachId: presetNachId, missionNachId: missionNachId,
     fliegt: fliegt, preset: preset, setzePreset: setzePreset, belegt: belegt, frei: frei, verteile: verteile, startbahnen: startbahnen,
     entfernung: entfernung, tempo: tempo, flugzeitMs: flugzeitMs, verbrauch: verbrauch, herkunftKoord: herkunftKoord, eigenePlaneten: eigenePlaneten,
-    pruefe: pruefe, ladekapazitaet: ladekapazitaet, hinUndZurueck: hinUndZurueck, senden: senden, status: status, faellige: faellige, favoritHinzu: favoritHinzu, favoritWeg: favoritWeg, summe: summe
+    pruefe: pruefe, slots: slots, ladekapazitaet: ladekapazitaet, hinUndZurueck: hinUndZurueck, senden: senden, status: status, faellige: faellige, favoritHinzu: favoritHinzu, favoritWeg: favoritWeg, summe: summe
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

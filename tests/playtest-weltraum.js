@@ -95,18 +95,23 @@ async function lauf(browser, g) {
   await page.click(`tr[data-koord="${gk[0]}"] .wr-spionieren`); await sleep(400);
   ok((await page.getAttribute("#inhalt", "data-seite")) === "weltraum" && /Keine Spionagesonde/.test(await page.textContent("#meldung")), "Ohne Sonde: bleibt im Weltraum + Hinweis");
   // 0.29.1: ohne Master fliegt die Sonde wirklich → Symbol an der Zielzeile, bis sie zurück ist
-  await page.evaluate(() => { const z = window.SS.app.zustand; z.einstellungen.master = false; z.planeten[0].schiffe.spionagesonde = 3; z.forschung.spionage = 2; });
-  await geheZu("#weltraum", "weltraum");
+  await page.evaluate(() => { const z = window.SS.app.zustand; z.einstellungen.master = false; z.planeten[0].schiffe.spionagesonde = 3; z.forschung.spionage = 2; z.forschung.computer = 0; z.flotten = []; });
+  await geheZu("#flotte", "flotte"); await geheZu("#weltraum", "weltraum");
+  const chip0 = await page.textContent("#wr-flotten-chip");
+  ok(/Flotten 0\/1/.test(chip0), "Chip „Flotten 0/1“ (1 + Computer 0): " + chip0);
   await page.click(`tr[data-koord="${gk[1]}"] .wr-spionieren`); await sleep(400);
   ok((await page.getAttribute("#inhalt", "data-seite")) === "weltraum" && /Spionagesonde unterwegs/.test(await page.textContent("#meldung")), "Ohne Master: Toast „Sonde unterwegs“, bleibt im Weltraum");
   ok(await page.isVisible(`tr[data-koord="${gk[1]}"] .wr-sonde`), "Sonden-Symbol an der Zielzeile");
+  ok(/Flotten 1\/1/.test(await page.textContent("#wr-flotten-chip")), "Chip „Flotten 1/1“ – Sonde belegt einen Platz");
+  await page.click(`tr[data-koord="${gk[0]}"] .wr-spionieren`); await sleep(300);
+  ok(/Alle Flotten-Plätze belegt \(1\/1\)/.test(await page.textContent("#meldung")), "2. Sonde: alle Flotten-Plätze belegt (Computer-Technologie)");
   await page.evaluate(() => window.scrollTo(0, 0)); await sleep(1200);
   ok(/\d/.test(await page.textContent(`tr[data-koord="${gk[1]}"] .wr-sonde-zeit`)), "Sonde: Restzeit läuft");
   await page.screenshot({ path: path.join(OUT, praefix + "sonde-unterwegs" + (handy ? "-handy" : "") + (process.env.SHOT_SUFFIX || "") + ".png"), fullPage: !handy });
   await page.waitForSelector(`tr[data-koord="${gk[1]}"] .wr-sonde`, { state: "detached", timeout: 120000 });
   ok(!(await page.$(`tr[data-koord="${gk[1]}"] .wr-sonde`)) && (await page.getAttribute("#inhalt", "data-seite")) === "weltraum", "Sonde zurück → Symbol weg, weiter im Weltraum");
   const sb = await Z(() => window.SS.app.zustand.letzterSpionagebericht);
-  ok(sb && sb.stufe === 2 && sb.rohstoffe && sb.bodenbewegungen === null, "Bericht Stufe 2: Rohstoffe ja, Bodenbewegungen erst ab 4");
+  ok(sb && sb.stufe === 2 && sb.rohstoffe && sb.spio && sb.spio.grund === "keine_spionage" && sb.verteidigung && sb.bodenbewegungen !== null, "Testgegner ohne Spionage: volle Sicht (Differenz-Regel)");
   const sid = await Z(() => window.SS.app.zustand.nachrichten.find((n) => n.kat === "spionage").id);
   await geheZu("#nachrichten/spionage/" + sid, "nachrichten");
   ok(await page.isVisible("#spionage-rohstoffe") && await page.isVisible("#spionage-einschaetzung"), "Bericht: Rohstoffe + Einschätzung sichtbar");

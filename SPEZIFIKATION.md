@@ -84,6 +84,8 @@ Vollbild-16:9-Szene ohne Seitenleisten/Rohstoffleiste; Overlays Planet-Box (oben
 
 
 ## Spionage nach Stufe, Angriffs-Einschätzung, KI-Balance (0.29.1, Sandro pt109u – FEST)
+> **Ab 0.30.0 ersetzt:** Spionage-Stufen, KI-Militär nach Punkten und KI-Lager → siehe nächsten Abschnitt. Einschätzung und Sondenzahl gelten weiter.
+
 - **Sonden-Anzahl ist egal:** 1 Sonde liefert denselben Bericht wie 5. Mehr Details gibt es nur über die Spionage-Technologie (`SS.BALANCE.SPIONAGE`, Stufen ANNAHME):
   - immer: **Rohstoffe** (Metall, Silizium, Rohöl, Kunststoff falls vorhanden), Trümmerfeld, bei KI Punkte/Art;
   - ab Stufe 2 (Mindeststufe für Sonden): Flotte auf den Startplätzen + Verteidigung + Solarsatelliten;
@@ -98,3 +100,40 @@ Vollbild-16:9-Szene ohne Seitenleisten/Rohstoffleiste; Overlays Planet-Box (oben
   - Mix: Siedler 75 % Verteidigung / 25 % Schiffe (davon 80 % zivil) → leichte, lukrative Ziele; Piraten 15 % Verteidigung / 85 % Schiffe.
   - Lager (Beute) unverändert aus den vollen Punkten (Siedler 60 %, Piraten 15 % des Punktewerts).
   - Migration `z.ki.v = 3`: beim ersten Tick nach dem Laden wird zu starkes KI-Militär sofort auf das neue Soll gekappt (Rohstoffe bleiben).
+
+## Spionage nach Differenz, KI nach Flottenkraft, Beute, Flotten-Plätze (0.30.0, Sandro pt111u – FEST, Zahlen ANNAHME)
+- **Spionage** (`SS.BALANCE.SPIONAGE`, `testphase.sichtbarkeit`): d = Spionage des Gegners − eigene Spionage-Technologie.
+  - d ≤ −2 (`ALLES_BIS`): alles genau inkl. Forschung + Ausbau (Gebäude-/Forschungspunkte) + Bodenbewegungen;
+  - d ≤ 0 (`GENAU_BIS`): Rohstoffe, Flotte, Verteidigung genau + Bodenbewegungen;
+  - d = +1 (`VERTEIDIGUNG_BIS`): Rohstoffe, Flotte, Verteidigung, geschätzt ±5 %;
+  - d = +2 (`FLOTTE_BIS`): Rohstoffe + Flotte (geschätzt);
+  - d = +3 (`ROHSTOFFE_BIS`): nur Rohstoffe;
+  - d ≥ +4: nichts außer Trümmerfeld, Art und Punkten.
+  - Siedler, Testgegner ohne `ki` und Master: immer alles genau.
+  - Bericht-Felder: `spio {eigen, gegner, d, grund}`, `sichtbar {rohstoffe, flotte, verteidigung, boden, genau, alles}`, `forschung`, `ausbau`; Verborgenes = `null`, Text „nicht aufgeklärt – Spionage des Gegners zu hoch“.
+- **KI-Forschung** (`ki.npcForschung`): je Technik (Waffen, Schild, Panzerung, Waffentyp-Forschungen, Spionage) Spieler-Stufe + Versatz, nur wenn der Spieler die Technik hat, nie < 0.
+  - Versatz nach Stärke-Faktor f: f ≥ 1,0 → +1 · ≥ 0,9 → 0 · ≥ 0,6 → −1 · sonst −2.
+  - Siedler zusätzlich −1 und keine Spionage; Rivalen: f ≥ 1,0 → +1, sonst 0.
+  - `n.ki.forschung` (fest) hat Vorrang (Tests, später echte Spieler). Kampf: `testphase.kampfPlanet(gg, forschung)`.
+  - Bei KI-Forschung, die vom Spieler abgeleitet ist, kommen in der Praxis nur d = −3 … +1 vor; +2 … +4 gelten für feste Forschung bzw. später echte Spieler.
+- **Flottenkraft** (`ki.flottenkraft`): Σ Kampfschiffe (gruppe „kampf“, alle Planeten + `z.flotten`) × (Metall + Silizium + Rohöl) × √(Angriffsfaktor × (Schild+Hülle)-Faktor) aus der Spieler-Forschung. Verteidigung, Gebäude und zivile Schiffe zählen nicht.
+- **KI-Militär** (`SS.BALANCE.KI_STAERKE`, `ki.militaerWert`):
+  - Siedler: Verteidigung = min(5 % × Punkte × 1000 × Rampe, 15 % × FK); zivile Schiffe = 1 % × Punkte × 1000 × Rampe; keine Kampfschiffe. Rampe 0 bis 30 Punkte, 1 ab 300 Punkte.
+  - Piraten: Militär = lerp(25 %, 40 %; (f − 0,35)/0,55) × FK, Mix 15 % Verteidigung / 85 % Schiffe.
+  - Rivalen: lerp(75 %, 95 %; (f − 0,9)/0,2) × FK, Mix 45/55, inaktiv × 0,5.
+  - Piraten und Rivalen höchstens 80 % ihrer Punkte × 1000. Die Budgets werden gleichmäßig verteilt, der Rest gierig aufgefüllt.
+  - Wachstum wie bisher täglich (`NACHWUCHS`); über dem Soll sofort kappen. Sinkt die Flottenkraft um > 10 % (`z.ki.fk`), wird sofort gekappt.
+- **KI-Lager / Beute** (`SS.BALANCE.KI_LAGER`): MIN + JE_PUNKT × P^0,8 (Siedler 1.500 + 220, Piraten 3.000 + 450, Rivalen 6.000 + 800), Aufteilung M 50 / Si 33 / Öl 17. Plünderbar 50 % (`BEUTE.PLUENDER_ANTEIL`), begrenzt durch den Laderaum.
+- **Flotten-Plätze** (`SS.BALANCE.FLOTTEN_SLOTS`, `flotte.slots`): max = 1 + Computer-Technologie. Belegt = alle Einträge in `z.flotten` (Sonden, Expeditionen, Transporte …). Master: unbegrenzt. `flotte.pruefe` lehnt mit „Alle Flotten-Plätze belegt (x/y) – Computer-Technologie erhöht die Zahl.“ ab. Chip „Flotten x/y“ (Weltraum-Navigation, Flottenseite, rechte Leiste).
+- **Migration** `z.ki.v = 4` (Spielstand-Version bleibt 13): KI-Militär und KI-Lager werden einmalig aufs neue Soll gekappt.
+- **Beispieltabelle** (Kampfsimulation, Spieler greift mit seiner ganzen Flotte an):
+
+| Spieler-Stufe (Punkte, Flotte, FK) | Siedler f 0,6 / 1,0 | Pirat f 0,5 / 0,9 | Rivale f 0,9 / 1,1 |
+|---|---|---|---|
+| Start (150 P, 2 Kl. Frachter + 1 Kl. Drohne, FK 3.000) | Militär 0 / 0 · Beute 4.773 / 6.806 · Verlust 0 | 0 / 0 · Beute 8.614 / 10.050* · Verlust 0 | 0 / 0 · Beute 10.050* · Verlust 0 |
+| Früh (400 P, 10 Kl. Drohnen + 3 Kl. Frachter, FK 33.000) | Verteidigung 4.000 / 4.000 · Beute 9.570 / 14.024 · Verlust 0 | Militär 6.000 / 9.200 · Beute 15.500* · Verlust 0 / 3.000 | Militär 23.000 / 30.000 · Beute ≈15.400* · Verlust 6.000 / 12.000 |
+| Mitte (1.500 P, 20 Korvetten + 5 Kl. Frachter, FK 416.000) | Verteidigung 44.000 / 62.000 · Beute 26.145 / 30.700* · Verlust 0 / 16.000 | Militär 116.000 / 160.400 · Beute ≈30.700* · Verlust 16.000 / 48.000 | Militär 309.000 / 392.000 · Sieg (Verlust 96.000) / Unentschieden (Verlust 192.000) |
+| Spät (5.000 P, 50 Fregatten + 20 Korvetten + 5 Mittl. Frachter, FK 2,43 Mio.) | Verteidigung 150.000 / 250.000 · Beute 67.290 / 100.879 · Verlust 0 / 42.000 | Militär 704.400 / 966.200 · Beute 119.133 / 189.755 · Verlust 136.000 / 314.000 | Militär 1,82 / 2,30 Mio. · Sieg (Verlust 628.000) / Unentschieden |
+| „Bauer“ (5.000 P, nur 10 Kl. Drohnen + 3 Kl. Frachter, FK 45.000) | Verteidigung 6.000 / 6.000 · Beute 15.500* · Verlust 0 | Militär 9.200 / 14.200 · Beute ≈15.400* · Verlust 3.000 / 6.000 | Militär 30.000 / 37.000 · Sieg (Verlust 9.000 / 21.000) |
+
+\* = durch den Laderaum der Angriffsflotte begrenzt. Spieler-Forschung Waffen/Schild/Panzerung 0/1/3/5/5, KI-Forschung relativ dazu. Simulation: `/workspace/sternenspiel-0300/balance.js` (Kampfkern, deterministisch).

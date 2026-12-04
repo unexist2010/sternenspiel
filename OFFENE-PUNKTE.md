@@ -96,4 +96,13 @@
 - **Offen:** Einschätzung ignoriert die Forschung des Gegners (KI hat keine) und den Hangar (nur Hinweis); Rückflug-Rohöl nicht in die Rechnung einbezogen.
 - **Offen:** KI-Lager (Beute) ist bei Siedlern sehr groß (60 % des Punktewerts) – bewusst lukrativ, ggf. später senken.
 - **Offen:** Spionage-Technologie gegen die Spionage-Stufe des Ziels (OGame-Vergleich) gibt es noch nicht – KI hat keine Spionage-Abwehr; `sondenabwehr` der Orbitalplattform ist weiter nicht aktiv.
-- **Geparkt:** Galaxie-Ansicht-Konzepte (pt108u) – nur Ist-Screenshots + Arbeits-Assets in `/workspace/sternenspiel-konzept/galaxie/`, Konzepte A/B/C noch nicht erstellt.
+- **Erledigt (t110u):** Galaxie-Ansicht-Konzepte A/B/C als Skizzen in `/workspace/sternenspiel-konzept/galaxie/mockups/`.
+
+## 0.30.0 – Spionage nach Differenz, KI nach Flottenkraft, Beute, Flotten-Plätze (pt111u)
+- **Erledigt:** Spionage-Differenz-Regel (Siedler immer alles), KI-Forschung relativ zum Spieler (auch im Kampf), KI-Stärke nach Flottenkraft (Siedler ≤ 5 % Verteidigung und nur zivil, Piraten schwächer, Rivalen ≈ gleich), Beute-Deckel, Flotten-Plätze 1 + Computer-Technologie mit Chip, Einschätzung angepasst, Migration v4.
+- **ANNAHME (Feedback nötig):** Lager-Formel (Siedler 1.500 + 220·P^0,8 usw.), Piraten 25–40 % / Rivalen 75–95 % der Flottenkraft, Siedler-Verteidigung ≤ 15 % der Flottenkraft.
+- **Offen:** Piraten haben ganz früh (Spieler-Flotte = 1 Drohne) gar kein Militär, weil sie schwächer als der Spieler sein sollen. Ihre Beute liegt dann bei ≈ 8–10k, also über der 5k-Marke. Lösung wäre z. B. ein Piraten-Lager mit Rampe oder eine Piraten-Wache ab der 2. Drohne.
+- **Offen:** Die Flottenkraft zählt alle Kampfschiffe, auch die im Hangar und unterwegs, nicht nur die, die auf die Startplätze passen. So kann man die KI nicht durch Parken im Hangar schwächen.
+- **Offen:** Spionage-Differenzen +2 … +4 kommen bei der KI praktisch nicht vor (ihre Spionage ist aus deiner abgeleitet, max. +1). Sie sind für spätere echte Spieler gedacht.
+- **Offen:** Rückflug-Rohöl fehlt weiter in der Einschätzung. `sondenabwehr` der Orbitalplattform ist weiter inaktiv.
+- **Hinweis:** Der Galaxie-Mix aus Konzept A (Planetenansicht) und C (Liste) läuft in der separaten Galaxie-Aufgabe.

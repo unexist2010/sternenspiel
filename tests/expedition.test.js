@@ -22,7 +22,7 @@ test("Freischaltung + Limit floor(√Stufe) + Haltezeit", () => {
   assert.equal(EX.maxParallel(z), 2); assert.equal(EX.maxHalten(z), 4);
   assert.match(FL.pruefe(z, p, { schiffe: { korvette: 1 }, ziel, mission: "expedition", halten: 5 }).grund, /Haltezeit/);
   assert.match(FL.pruefe(z, p, { schiffe: { korvette: 1 }, ziel: { ...ziel, planet: 5 }, mission: "expedition", halten: 1 }).grund, /Expeditionsraum/);
-  z.einstellungen.master = false; z.rohstoffe.rohoel = 1e9;
+  z.einstellungen.master = false; z.rohstoffe.rohoel = 1e9; z.forschung.computer = 3; // 0.30.0: Flotten-Plätze
   for (let i = 0; i < 2; i++) assert.ok(FL.senden(z, p, { schiffe: { korvette: 1 }, ziel, mission: "expedition", halten: 2 }, T0).ok);
   r = FL.pruefe(z, p, { schiffe: { korvette: 1 }, ziel, mission: "expedition", halten: 1 });
   assert.match(r.grund, /Maximal 2/);

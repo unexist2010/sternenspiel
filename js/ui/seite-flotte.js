@@ -54,7 +54,7 @@
         "<a class=\"knopf primaer\" href=\"#flotte/senden\" id=\"knopf-senden\"" + (sb.frei > 0 && flyHangar ? "" : " aria-disabled=\"true\"") + ">Flotte senden ↓</a>", " id=\"box-startbahnen\"");
       var hangar = h.box("Hangar", "<p class=\"hinweis\">Alle übrigen Schiffe – geschützt bei Angriffen.</p>" + schiffListe(sb.hangar, "Hangar leer.", " id=\"liste-hangar\"") +
         (pp.solarsatelliten ? "<p class=\"hinweis\">Solarsatelliten im Orbit: " + F.zahl(pp.solarsatelliten) + " (fliegen nicht).</p>" : ""), "", " id=\"box-hangar\"");
-      var unterwegs = h.box("Unterwegs von diesem Planeten", eigene.length ? "<ul class=\"flug-liste\" id=\"liste-unterwegs\">" + eigene.map(function (f) { return flugZeile(f, t, false); }).join("") + "</ul>" :
+      var unterwegs = h.box("Unterwegs von diesem Planeten " + slotChip(zz, "flotten-chip"), eigene.length ? "<ul class=\"flug-liste\" id=\"liste-unterwegs\">" + eigene.map(function (f) { return flugZeile(f, t, false); }).join("") + "</ul>" :
         "<p class=\"hinweis\" id=\"liste-unterwegs\">Keine Flotte unterwegs – alle " + F.zahl(sb.kapazitaet) + " Startplätze stehen zur Verfügung.</p>", "", " id=\"box-unterwegs\"");
       // 0.13.1 (Sandro t30u): OGame-artig – Tabs „Startplatz“ und „Hangar“ als große, zuklappbare Dropdowns; Senden im Flottenfenster.
       var tab = function (id, titel, zahl, inhalt) { return "<details class=\"flotte-tab\" id=\"tab-" + id + "\" open><summary>" + titel + " <span class=\"tab-zahl\">" + F.zahl(zahl) + "</span></summary>" + inhalt + "</details>"; };
@@ -83,7 +83,7 @@
     }
     function berichteBox() {
       var zz = z(), out = "", s = zz.letzterSpionagebericht, b = zz.letzterKampfbericht;
-      var namen = function (o, art) { if (o === null) return "<i>nicht aufgeklärt</i>"; var ids = Object.keys(o || {}); return ids.length ? ids.map(function (id) { var d = art === "s" ? D.schiffNachId(id) : D.verteidigungNachId(id); return esc(d ? d.name : id) + " " + F.zahl(o[id]); }).join(", ") : "keine"; };
+      var namen = function (o, art) { if (o === null) return "<i>nicht aufgeklärt – Spionage des Gegners zu hoch</i>"; var ids = Object.keys(o || {}); return ids.length ? ids.map(function (id) { var d = art === "s" ? D.schiffNachId(id) : D.verteidigungNachId(id); return esc(d ? d.name : id) + " " + F.zahl(o[id]); }).join(", ") : "keine"; };
       if (s) out += h.box("Letzter Spionagebericht – " + esc(s.name) + " [" + kt(s.koordinaten) + "]", "<p id=\"spionage-bericht\">Rohstoffe: " + (SS.ui.spionageRohstoffe ? SS.ui.spionageRohstoffe(s.rohstoffe) : "") + "<br>Schiffe (Startplätze): " + namen(s.schiffe, "s") + "<br>Verteidigung: " + namen(s.verteidigung, "v") +
         "<br>Trümmer Orbit: " + F.zahl(s.truemmer.orbit.metall) + " Metall · " + F.zahl(s.truemmer.orbit.silizium) + " Silizium" +
         (s.hinweis ? "<br><span id=\"spionage-hinweis\" class=\"spionage-hinweis\">» " + esc(s.hinweis) + "</span>" : "") +
@@ -141,7 +141,7 @@
         "<div class=\"send-ziel\"><label>Mission <select id=\"send-mission\">" + mis + "</select></label>" + "<span class=\"mission-symbole\" role=\"group\" aria-label=\"Mission wählen\">" + FL.MISSIONEN.map(function (m) { return "<button type=\"button\" class=\"knopf klein sym-knopf\" data-aktion=\"send-mission-wahl\" data-mission=\"" + m.id + "\" data-tip=\"" + esc(m.name) + "\" aria-label=\"" + esc(m.name) + "\">" + SS.ui.symbole.svg(m.id) + "</button>"; }).join("") + "</span>" + halteFeld(zz) + "</div>" + ladung +
         "<dl class=\"werte\" id=\"send-vorschau\"></dl><p id=\"send-grund\" class=\"grund\"></p>" +
         "<p><button type=\"button\" class=\"knopf primaer\" data-aktion=\"send-los\" id=\"knopf-lossenden\" disabled>Lossenden</button> <button type=\"button\" class=\"knopf\" data-aktion=\"send-keine\" id=\"knopf-send-zu\">Zurücksetzen</button></p>";
-      return "<div class=\"send-fenster\" id=\"senden\">" + h.box("Flotte senden", inhalt, "", " id=\"send-box\"") + "</div>";
+      return "<div class=\"send-fenster\" id=\"senden\">" + h.box("Flotte senden " + slotChip(zz, "send-flotten-chip"), inhalt, "", " id=\"send-box\"") + "</div>";
     }
     /** Formular lesen (zur Laufzeit, im Browser). */
     function formular(doc) {
@@ -169,10 +169,13 @@
       return r;
     }
 
+    /** 0.30.0: „x/y“ belegte/maximale Flotten-Plätze (Master: x/∞). */
+    function slotText(zz) { var sl = FL.slots(zz); return sl.belegt + "/" + (sl.max === null ? "∞" : sl.max); }
+    function slotChip(zz, id) { var sl = FL.slots(zz); return "<span class=\"flotten-chip" + (sl.voll ? " voll" : "") + "\" id=\"" + id + "\" title=\"Gleichzeitige Flotten: 1 + Computer-Technologie (Sonden zählen mit)\">Flotten " + slotText(zz) + "</span>"; }
     // ---------- Seitenleiste ----------
     function leiste() {
       var zz = z(), t = Date.now(), fl = zz.flotten || [];
-      return "<div class=\"leiste-kopf\">Flotten unterwegs <span class=\"leiste-zahl\" id=\"leiste-zahl\">" + fl.length + "</span></div>" +
+      return "<div class=\"leiste-kopf\">Flotten unterwegs <span class=\"leiste-zahl\" id=\"leiste-zahl\" title=\"Flotten-Plätze: 1 + Computer-Technologie\">" + slotText(zz) + "</span></div>" +
         (fl.length ? "<ul class=\"flug-liste\">" + fl.map(function (f) { return flugZeile(f, t, true); }).join("") + "</ul>" : "<p class=\"hinweis\" id=\"leiste-leer\">Keine Flotte unterwegs.</p>");
     }
     function live(el, art, id, t) {

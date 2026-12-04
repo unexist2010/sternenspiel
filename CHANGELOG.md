@@ -1,5 +1,38 @@
 # Changelog – Sternenspiel
 
+## [0.30.0] – 2026-12-04 – Spionage nach Differenz, KI-Stärke nach Flottenkraft, Beute-Deckel, Flotten-Plätze (Sandro pt111u)
+
+- **Spionage nach Differenz** (ersetzt die Stufen 2/4/6 aus 0.29.1): Sicht hängt von d = Spionage des Gegners − deine Spionage-Technologie ab.
+  - d ≤ −2: alles (Rohstoffe, Flotte, Verteidigung, Forschung, Ausbau, Bodenbewegungen), genau;
+  - d = −1 … 0: Rohstoffe, Flotte, Verteidigung genau (+ Bodenbewegungen);
+  - d = +1: dasselbe, aber geschätzt (±5 %);
+  - d = +2: Rohstoffe + Flotte; d = +3: nur Rohstoffe; d ≥ +4: nichts.
+  - Siedler (keine Spionageforschung), Testgegner und Master: immer alles.
+  - Verborgenes: „nicht aufgeklärt – Spionage des Gegners zu hoch“. Der Bericht zeigt „Spionage du X / Gegner Y (±d)“; Infoboxen von Spionage-Technologie und Sonde erklären die Regel.
+- **KI-Forschung:** KI-Planeten haben jetzt Kampf- und Spionageforschung, abgeleitet aus deiner (nur Techniken, die du selbst hast):
+  - Siedler: Kampf 0 bis −3 (je nach Stärke), keine Spionage;
+  - Piraten: 0 / −1 / −2 je nach Stärke;
+  - Rivalen: gleich, starke +1.
+  - Die KI kämpft mit dieser Forschung.
+- **KI-Stärke nach deiner Flottenkraft** (nicht Punkte, nicht Verteidigung):
+  - Flottenkraft = Rohstoffwert aller Kampfschiffe (Planeten + unterwegs) × Forschungsfaktor.
+  - Siedler: Verteidigung ≤ 5 % ihrer Punkte und ≤ 15 % deiner Flottenkraft, nur zivile Schiffe, bis 30 Punkte gar nichts.
+  - Piraten: 25–40 % deiner Flottenkraft (85 % Schiffe).
+  - Rivalen: 75–95 % (inaktiv die Hälfte).
+  - Verlierst du Flotte, zieht die KI sofort mit.
+- **Beute-Deckel:** KI-Lager = Basis + Faktor × KI-Punkte^0,8.
+  - Siedler 1.500 + 220·P^0,8, Piraten 3.000 + 450·P^0,8, Rivalen 6.000 + 800·P^0,8.
+  - Erster Angriff mit 2 Kl. Frachtern + 1 Kl. Drohne auf einen Siedler unter dir ≈ 4.800 Beute (gleichauf ≈ 6.800).
+- **Flotten-Plätze:** gleichzeitige Flotten = 1 + Computer-Technologie (OGame), Sonden und Expeditionen zählen mit, Master unbegrenzt.
+  - Anzeige „Flotten x/y“ in der Weltraum-Navigation, auf der Flottenseite und in der rechten Leiste.
+  - Meldung bei vollen Plätzen: „Alle Flotten-Plätze belegt (x/y) – Computer-Technologie erhöht die Zahl.“
+- **Angriffs-Einschätzung:** rechnet mit der KI-Forschung (bekannt bei d ≤ −2, sonst vorsichtig = deine Kampf-Forschung) und nennt verborgene Teile.
+- **Migration** `z.ki.v = 4`: Beim ersten Tick nach dem Laden werden KI-Militär und zu volle KI-Lager auf das neue Soll gekappt.
+- **Tests:**
+  - 182/182; neu: `tests/balance-0300.test.js` (Flottenkraft, Flotten- vs. Gebäude-Spieler, Siedler-Grenzen, Beute-Deckel, KI-Forschung, Flotten-Plätze, KI zieht nach) und Differenz-Test in `tests/spionage-einschaetzung.test.js`.
+  - Playtests: Weltraum 64/64 (neu: Chip, Platz-Sperre), Nachrichten 44/44, Testphase 46/46, Kapitel 6 64/64, Kolonie 38/38, Übersicht 98/98, Gebäude 104/104.
+  - Screenshots `playtest/*-v0300.png`.
+
 ## [0.29.1] – 2026-12-03 – Spionage nach Stufe, Rohstoffe + Angriffs-Einschätzung, KI-Balance, Tab Flottenrückkehr (Sandro pt109u)
 
 - **Spionagesonden:** Infobox der Sonde und Beschreibung/Infobox der Spionage-Technologie sagen jetzt klar: mehrere Sonden bringen **keine** Zusatzinfos, mehr Details nur über eine höhere Spionage-Stufe. Der Code hält sich daran (vorher spielten weder Sondenzahl noch Stufe eine Rolle):

@@ -1,5 +1,5 @@
-// 0.29.1 (Sandro pt109u): Spionage nach Stufe (nicht nach Sondenzahl), Rohstoffe immer, Angriffs-Einschätzung,
-// KI-Balance (Militär-Anteil nach Punkten, Siedler Verteidigung / Piraten Flotte), Migration, Tab „Flottenrückkehr“, Sonde in der Weltraum-Ansicht.
+// 0.29.1/0.30.0: Spionage nach Differenz (nicht nach Sondenzahl), Angriffs-Einschätzung, Migration v4,
+// Tab „Flottenrückkehr“, Sonde in der Weltraum-Ansicht. KI-Balance nach Flottenkraft: tests/balance-0300.test.js.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { ladeSpiel } = require("./lade-spiel");
@@ -14,21 +14,32 @@ function setup(master = true) {
   return { SS, z, p: z.planeten[0], FL: SS.kern.flotte, TP: SS.kern.testphase };
 }
 
-test("Sichtbarkeit nach Spionage-Technologie: Rohstoffe immer, Flotte/Verteidigung ab 2, Boden ab 4", () => {
-  const { SS, z, TP } = setup(false), g = z.gegner[0], S = SS.BALANCE.SPIONAGE;
-  for (const st of [0, 1, 2, 3, 4, 6]) {
-    z.forschung.spionage = st;
+test("0.30.0 Sichtbarkeit nach DIFFERENZ Gegner − eigene Spionage; Siedler/Testgegner/Master: alles", () => {
+  const { SS, z, TP } = setup(false), S = SS.BALANCE.SPIONAGE;
+  const g = J(z.gegner[0]); g.id = "ki-test"; g.ki = { art: "pirat", faktor: 0.8, seit: 0, tfSeit: null, forschung: { spionage: 5 } };
+  z.ki = z.ki || { saat: 1, spieltag: 0, npc: [] };
+  const erwartet = { "-3": "rfvA", "-2": "rfvA", "-1": "rfv", "0": "rfv", "1": "rfv~", "2": "rf~", "3": "r~", "4": "", "6": "" };
+  for (const [d, e] of Object.entries(erwartet)) {
+    z.forschung.spionage = 5 - Number(d);
     const b = TP.spionage(z, g, T0);
-    assert.equal(b.stufe, st);
-    assert.deepEqual(J(b.rohstoffe), J(g.rohstoffe), "Rohstoffe immer sichtbar (Stufe " + st + ")");
-    assert.equal(b.schiffe === null, st < S.FLOTTE_AB, "Flotte Stufe " + st);
-    assert.equal(b.verteidigung === null, st < S.VERTEIDIGUNG_AB, "Verteidigung Stufe " + st);
-    assert.equal(b.bodenbewegungen === null, st < S.BODEN_AB, "Boden Stufe " + st);
+    assert.equal(b.spio.d, Number(d));
+    assert.equal(b.rohstoffe !== null, e.includes("r"), "Rohstoffe d=" + d);
+    assert.equal(b.schiffe !== null, e.includes("f"), "Flotte d=" + d);
+    assert.equal(b.verteidigung !== null, e.includes("v"), "Verteidigung d=" + d);
+    assert.equal(b.forschung !== null, e.includes("A"), "Forschung d=" + d);
+    assert.equal(b.sichtbar.genau, Number(d) <= S.GENAU_BIS, "genau d=" + d);
+    assert.equal(b.bodenbewegungen !== null, Number(d) <= 0, "Boden d=" + d);
     assert.ok(b.truemmer && b.truemmer.orbit, "Trümmer immer");
-    if (st < S.FLOTTE_AB) { assert.equal(b.einschaetzung.unsicher, true); assert.match(SS.ui.nachrichten.spionageHtml(b), /nicht aufgeklärt – ab Spionage-Technologie 2/); }
+    if (!e.includes("v")) { assert.equal(b.einschaetzung.unsicher, true); assert.match(SS.ui.nachrichten.spionageHtml(b), /nicht aufgeklärt – Spionage des Gegners zu hoch/); }
   }
+  // Testgegner ohne ki (wie Siedler): Spionage 0 → trotzdem alles
+  z.forschung.spionage = 0;
+  const t = TP.spionage(z, z.gegner[0], T0);
+  assert.equal(t.spio.grund, "keine_spionage"); assert.ok(t.schiffe && t.verteidigung && t.rohstoffe && t.bodenbewegungen !== null);
+  const s = J(g); s.ki = { art: "siedler", faktor: 0.5, seit: 0, tfSeit: null, forschung: { spionage: 9 } };
+  assert.ok(TP.spionage(z, s, T0).verteidigung !== null, "Siedler: immer alles");
   // Master = volle Sicht
-  z.einstellungen.master = true; z.forschung.spionage = 0;
+  z.einstellungen.master = true;
   const m = TP.spionage(z, g, T0);
   assert.equal(m.stufe, null); assert.ok(m.schiffe && m.verteidigung && m.bodenbewegungen !== null);
 });
@@ -66,38 +77,20 @@ test("Einschätzung: starke Flotte → lohnt sich (mit Beute), keine Kampfschiff
   assert.equal(TP.einschaetzung(z, stark, schwach).urteil, "zu_stark");
 });
 
-test("KI-Balance: früh kein Militär, Anteil wächst mit Punkten, Siedler = Verteidigung, Piraten = Flotte, Siedler schwächer", () => {
-  const SS = ladeSpiel(), KI = SS.kern.ki, D = SS.DATEN;
-  const k = (d) => Object.values(d.kosten).reduce((a, b) => a + b, 0);
-  const wert = (o, f) => Object.entries(o).reduce((s, [id, n]) => s + k(f(id)) * n, 0);
-  const st = (art, pkt) => { const s = KI.zielBestand({ ki: { art } }, pkt); return { s: wert(s.schiffe, D.schiffNachId), v: wert(s.verteidigung, D.verteidigungNachId), r: s.rohstoffe }; };
-  for (const pkt of [20, 40, 200]) for (const art of ["siedler", "pirat"]) { const x = st(art, pkt); assert.equal(x.s + x.v, 0, art + " " + pkt + " P ohne Militär"); }
-  let vorS = 0, vorP = 0;
-  for (const pkt of [1000, 2000, 3000, 5000, 10000]) {
-    const s = st("siedler", pkt), pi = st("pirat", pkt);
-    assert.ok(s.v > s.s, "Siedler mehr Verteidigung als Flotte @" + pkt);
-    assert.ok(pi.s > pi.v, "Piraten mehr Flotte als Verteidigung @" + pkt);
-    assert.ok(s.s + s.v < pi.s + pi.v, "Siedler schwächer als Piraten @" + pkt);
-    assert.ok(s.r.metall > pi.r.metall, "Siedler lukrativer");
-    assert.ok(s.s + s.v >= vorS && pi.s + pi.v >= vorP, "wächst mit Punkten"); vorS = s.s + s.v; vorP = pi.s + pi.v;
-    assert.ok((s.s + s.v) <= pkt * 1000 * SS.BALANCE.KI_MILITAER.ANTEIL.siedler + 1, "Militär ≤ Anteil der Punkte");
-  }
-  assert.equal(KI.militaerAnteil("pirat", 40), 0);
-  assert.equal(KI.militaerAnteil("pirat", 1e6), SS.BALANCE.KI_MILITAER.ANTEIL.pirat);
-});
-
-test("Migration z.ki.v=3: altes, zu starkes KI-Militär wird beim Laden aufs neue Soll gekappt; Punkte bleiben konsistent", () => {
+test("0.30.0 Migration z.ki.v=4: altes, zu starkes KI-Militär + zu volle Lager werden beim Laden aufs neue Soll gekappt", () => {
   const SS = ladeSpiel(), KI = SS.kern.ki;
   const z = SS.kern.zustand.neuerSpielstand({ jetzt: T0, name: "Test" });
   z.punkte = 150; KI.tick(z, T0);
   const n = KI.npcs(z, "siedler")[0];
-  n.verteidigung = { raketenbatterie: 30, laserturm: 20 }; n.schiffe = { kleine_drohne: 12, kleiner_frachter: 4 }; z.ki.v = 2;
+  n.verteidigung = { raketenbatterie: 30, laserturm: 20 }; n.schiffe = { kleine_drohne: 12, kleiner_frachter: 4 }; n.rohstoffe = { metall: 90000, silizium: 60000, rohoel: 30000 }; z.ki.v = 3;
   const z2 = SS.kern.zustand.migriere(J(z));
   SS.kern.produktion.tick(z2, T0 + 1000);
-  assert.equal(z2.ki.v, 3);
-  const n2 = KI.npcs(z2).find((x) => x.id === n.id), soll = KI.zielBestand(n2, KI.punkte(z2, n2, T0));
+  assert.equal(z2.ki.v, 4);
+  const n2 = KI.npcs(z2).find((x) => x.id === n.id), soll = KI.sollVon(z2, n2, z2.ki.spieltag);
   for (const id of Object.keys(n2.verteidigung)) assert.ok(n2.verteidigung[id] <= (soll.verteidigung[id] || 0));
   for (const id of Object.keys(n2.schiffe)) assert.ok(n2.schiffe[id] <= (soll.schiffe[id] || 0));
+  assert.equal(sum(n2.verteidigung) + sum(n2.schiffe), 0, "Spieler ohne Flotte → Siedler ohne Militär");
+  assert.ok(sum(n2.rohstoffe) <= sum(soll.rohstoffe) && sum(n2.rohstoffe) < 20000, "Lager gekappt: " + sum(n2.rohstoffe));
   const r = SS.kern.rangliste.punkteGegner(z2, n2, T0);
   assert.ok(Math.abs(r.gesamt - KI.punkte(z2, n2, T0)) <= 2, "Gesamtpunkte = KI-Punkte (Rest = Gebäude/Forschung)");
   assert.equal(SS.ui.weltraum.belegung(z2, n2.system).find((x) => x.position === n2.planet).vernichtet, false, "KI ohne Militär ≠ vernichtet");
