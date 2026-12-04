@@ -1,5 +1,19 @@
 # Changelog – Sternenspiel
 
+## [0.33.0] – 2026-12-04 – Aufklärer entfernt, Waffenforschung in den ersten Kampfschiffen, Siedler-Lager −⅓ (Sandro pt120u/pt123u)
+
+- **Aufklärer entfernt** – die Kleine Drohne ist das einzige kleine Kampfschiff (23 statt 24 Schiffe).
+  - Alte Spielstände: Aufklärer auf Planeten, im Hangar, in Flotten im Flug und bei Testgegnern werden **Kleine Drohnen** nach Kostenwert (n × 2.150 / 3.000, gerundet, mindestens 1; 10 → 7, 3 → 2, 1 → 1).
+  - Offene Werftaufträge für Aufklärer werden voll erstattet. Die Umwandlung läuft beim Laden und ist wiederholbar ohne Wirkung.
+- **Voraussetzungen der ersten Kampfschiffe** (Waffenforschung als Logik: Schiffe brauchen ihre Waffen):
+  - Kleine Drohne: Werft 1, Verbrennung 1, Computer 1, **Waffen-Technologie 1** (neu).
+  - Mittlere Drohne: **Werft 3, Verbrennung 4, Computer 3, Laser 4, Waffen-Technologie 2** (vorher Werft 2, Verbrennung 3, Computer 2, Laser 2) – größerer Abstand zur Kleinen Drohne.
+  - Schwere Drohne: Werft 3, Impuls 2, Computer 3, Panzerung 2, **Waffen-Technologie 3** (neu).
+- **Waffen-Technologie:** ab Forschungseinrichtung 1 ohne weitere Voraussetzungen; Stufe 1 kostet **600 Metall + 200 Silizium = 800** (vorher 1.000), Faktor ×2 je Stufe bleibt.
+- **Siedler-Lager** −⅓: 1.000 + 150 × Punkte^0,8 (vorher 1.500 + 220 × P^0,8). Piraten und Rivalen unverändert (Piraten bleiben ≈ 3× reicher bei gleichen Punkten). Beute bei 46 Punkten ≈ 2.100. Bestehende Siedler mit mehr Lager werden einmalig gekappt (`z.ki.v = 6`).
+- Piraten-Startwache unverändert: 1 Kl. Drohne schlägt 1 Raketenbatterie ohne Verlust, 2 Kl. Frachter verlieren.
+- Testgegner Alpha: 4 Kl. Drohnen statt 3 + 1 Aufklärer. Neues Test-Set `tests/release-0330.test.js`.
+
 ## [0.32.1] – 2026-12-04 – Google-Sicherung eingerichtet (Client-ID)
 
 - **OAuth-Client-ID** in `js/config.js` eingetragen (Projekt `sternenspiel`, Zustimmungsbildschirm im Testmodus, Testnutzer `orsaria.sandro@gmail.com`, Bereich `drive.appdata`, JavaScript-Quellen `https://unexist2010.github.io` und `http://localhost:8080`).

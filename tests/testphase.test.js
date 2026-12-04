@@ -46,7 +46,7 @@ test("Spionage gegen Testgegner: Bericht mit Schiffen + Verteidigung", () => {
   const r = FL.senden(z, p, { schiffe: { spionagesonde: 1 }, ziel: z.gegner[0], mission: "spionieren" }, T0);
   assert.ok(r.ok, r.grund);
   const s = z.letzterSpionagebericht;
-  assert.ok(s && s.gegner === "alpha"); assert.deepEqual(JSON.parse(JSON.stringify(s.schiffe)), { kleine_drohne: 3, aufklaerer: 1 });
+  assert.ok(s && s.gegner === "alpha"); assert.deepEqual(JSON.parse(JSON.stringify(s.schiffe)), { kleine_drohne: 4 });
   assert.equal(s.verteidigung.raketenbatterie, 1);
   assert.equal(p.schiffe.spionagesonde, 5, "Sonde zurück");
   assert.ok(r.meldungen.some((m) => /Spionagebericht/.test(m.text)));

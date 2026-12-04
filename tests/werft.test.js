@@ -1,4 +1,4 @@
-// Kapitel 4 – Werft (0.10.0): 24 Schiffe nach Sandro, Kosten, Voraussetzungen, Bau inkl. Offline, Solarsatelliten-Strom, Master, Migration v7, Forschungsbonus.
+// Kapitel 4 – Werft (0.10.0; 0.33.0: 23 Schiffe) nach Sandro, Kosten, Voraussetzungen, Bau inkl. Offline, Solarsatelliten-Strom, Master, Migration v7, Forschungsbonus.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { ladeSpiel, speicherAttrappe } = require("./lade-spiel");
@@ -16,9 +16,9 @@ function setup(geb = {}, roh = {}, fo = {}) {
   return { SS, z, p: z.planeten[0], P: SS.kern.produktion, Bau: SS.kern.bau, WF: SS.kern.werft, D: SS.DATEN };
 }
 
-test("Daten: genau 24 Schiffe, 6 Waffentypen, 2 Hüllentypen, je mit Bild, Gruppe und gültigen Bezügen", () => {
+test("Daten: genau 23 Schiffe (ohne Aufklärer, 0.33.0), 6 Waffentypen, 2 Hüllentypen, je mit Bild, Gruppe und gültigen Bezügen", () => {
   const { D } = setup();
-  assert.equal(D.schiffe.length, 24);
+  assert.equal(D.schiffe.length, 23); assert.equal(D.schiffNachId("aufklaerer"), null);
   gleich(D.waffentypen.map((w) => w.id), ["gatling", "raketen", "laser", "ionen", "plasma", "railgun"]);
   gleich(D.huellentypen.map((h) => h.id), ["leichtmetall", "verbund"]);
   gleich(D.schiffGruppen.map((g) => g.id), ["kampf", "hilf", "spezial"]);
@@ -35,7 +35,7 @@ test("Daten: genau 24 Schiffe, 6 Waffentypen, 2 Hüllentypen, je mit Bild, Grupp
   }
   gleich(D.schiffNachId("kleiner_frachter").kosten, { metall: 2000, silizium: 2000 });
   gleich(["kleiner_frachter", "mittlerer_frachter", "grosser_frachter", "massengutfrachter", "wracksammler"].map((id) => D.schiffNachId(id).ladung), [5000, 50000, 250000, 1000000, 100000]);
-  gleich(D.schiffe.filter((s) => s.gruppe === "kampf").map((s) => s.name), ["Aufklärer", "Kleine Drohne", "Mittlere Drohne", "Schwere Drohne", "Korvette", "Fregatte", "Zerstörer", "Kreuzer", "Bomber", "Schlachtkreuzer", "Schlachtschiff", "Träger", "Koloss", "Titan"]);
+  gleich(D.schiffe.filter((s) => s.gruppe === "kampf").map((s) => s.name), ["Kleine Drohne", "Mittlere Drohne", "Schwere Drohne", "Korvette", "Fregatte", "Zerstörer", "Kreuzer", "Bomber", "Schlachtkreuzer", "Schlachtschiff", "Träger", "Koloss", "Titan"]);
   const k = (id) => D.schiffNachId(id).kosten;
   for (const d of ["kleine_drohne", "mittlere_drohne", "schwere_drohne"]) assert.ok(k(d).metall > k(d).silizium, d + " metalllastig");
   for (const d of ["traeger", "titan"]) assert.ok(k(d).silizium > k(d).metall, d + " siliziumlastig");
@@ -50,6 +50,9 @@ test("Ohne Werft: kein Bau, klare Meldung; Voraussetzungen werden geprüft", () 
   const r = WF.pruefe(z, p, "kleine_drohne", 1);
   assert.equal(r.ok, false); assert.match(r.grund, /Voraussetzung fehlt: .*Verbrennung/);
   z.forschung.verbrennung = 1; z.forschung.computer = 1;
+  assert.equal(WF.pruefe(z, p, "kleine_drohne", 1).ok, false, "0.33.0: Waffen-Technologie 1 fehlt");
+  assert.match(WF.pruefe(z, p, "kleine_drohne", 1).grund, /Waffen/);
+  z.forschung.waffen = 1;
   assert.equal(WF.pruefe(z, p, "kleine_drohne", 1).ok, true);
   assert.equal(WF.pruefe(z, p, "kreuzer", 1).ok, false, "Werft 5 fehlt");
   assert.equal(WF.pruefe(z, p, "kleine_drohne", 0).ok, false);
@@ -59,7 +62,7 @@ test("Ohne Werft: kein Bau, klare Meldung; Voraussetzungen werden geprüft", () 
 });
 
 test("Bau: Kosten werden abgezogen, Einheiten werden einzeln fertig, Punkte und Abbrechen mit Erstattung", () => {
-  const { z, p, WF, D } = setup({ werft: 2 }, { metall: 100000, silizium: 100000, rohoel: 0 }, { verbrennung: 2, computer: 1 });
+  const { z, p, WF, D } = setup({ werft: 2 }, { metall: 100000, silizium: 100000, rohoel: 0 }, { verbrennung: 2, computer: 1, waffen: 1 });
   assert.ok(WF.stueckMs(z, p, D.schiffNachId("kleine_drohne")) >= 1000);
   const r = WF.starte(z, p, "kleine_drohne", 4, T0);
   assert.ok(r.ok);

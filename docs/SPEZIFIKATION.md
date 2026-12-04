@@ -438,10 +438,9 @@ Netzwerk: die Stufen der n besten Forschungseinrichtungen weiterer Planeten zäh
 
 | Gruppe | Schiff | Antrieb | Waffen | Hülle | Kosten M / Si / Öl (+ Kunststoff) | Angriff / Schild | Tempo | Ladung | Voraussetzung |
 |---|---|---|---|---|---|---|---|---|---|
-| Kampf | Aufklärer | verbrennung | laser | Leichtmetall | 1.500 / 150 / 500 | 10 / 10 | 22.500 | 100 | Werft 1, verbrennung 2, spionage 1 |
-| Kampf | Kleine Drohne | verbrennung | laser | Leichtmetall | 2.500 / 500 / 0 | 40 / 5 | 17.500 | 50 | Werft 1, verbrennung 1, computer 1 |
-| Kampf | Mittlere Drohne | verbrennung | laser 70 % / raketen 30 % | Leichtmetall | 5.000 / 1.000 / 200 | 80 / 15 | 16.250 | 80 | Werft 2, verbrennung 3, computer 2, laser 2 |
-| Kampf | Schwere Drohne | impuls | laser 50 % / raketen 50 % | Leichtmetall | 9.000 / 2.000 / 500 | 150 / 30 | 13.750 | 120 | Werft 3, impuls 2, computer 3, panzerung 2 |
+| Kampf | Kleine Drohne | verbrennung | laser | Leichtmetall | 2.500 / 500 / 0 | 40 / 5 | 17.500 | 50 | Werft 1, verbrennung 1, computer 1, **waffen 1** (0.33.0) |
+| Kampf | Mittlere Drohne | verbrennung | laser 70 % / raketen 30 % | Leichtmetall | 5.000 / 1.000 / 200 | 80 / 15 | 16.250 | 80 | **Werft 3, verbrennung 4, computer 3, laser 4, waffen 2** (0.33.0) |
+| Kampf | Schwere Drohne | impuls | laser 50 % / raketen 50 % | Leichtmetall | 9.000 / 2.000 / 500 | 150 / 30 | 13.750 | 120 | Werft 3, impuls 2, computer 3, panzerung 2, **waffen 3** (0.33.0) |
 | Kampf | Korvette | impuls | ionen 60 % / laser 40 % | Leichtmetall | 10.000 / 5.000 / 1.000 | 180 / 50 | 15.000 | 300 | Werft 3, impuls 2, ionen 1 |
 | Kampf | Fregatte | impuls | ionen 70 % / raketen 30 % | Leichtmetall | 16.000 / 8.000 / 2.000 | 280 / 80 | 13.125 | 500 | Werft 4, impuls 3, ionen 2, schild 2 |
 | Kampf | Zerstörer | impuls | ionen 50 % / raketen 50 % | Leichtmetall | 22.000 / 10.000 / 3.000 | 400 / 120 | 12.500 | 800 | Werft 5, impuls 4, ionen 3, waffen 3 |
@@ -507,7 +506,6 @@ Netzwerk: die Stufen der n besten Forschungseinrichtungen weiterer Planeten zäh
 
 | Schiff | Waffen | Energiehülle |
 |---|---|---|
-| Aufklärer | gatling 100 % | 0 |
 | Kleine Drohne | gatling 70 % / raketen 30 % | 0 |
 | Mittlere Drohne | gatling 50 % / raketen 50 % | 5 |
 | Schwere Drohne | raketen 60 % / gatling 40 % | 10 |
@@ -525,7 +523,7 @@ Netzwerk: die Stufen der n besten Forschungseinrichtungen weiterer Planeten zäh
 
 ### C9.3 Verteidigungsanlagen
 - Gebaut in der **Verteidigungswerft** (Stufe ≥ 1, auch im Master-Modus), Warteschlange je Planet wie Werft, Bauzeit je Stück = (Metall + Silizium) / (2.500 · (1 + VW-Stufe)) Std. × Roboterfaktor, min. 1 Sek.; Ausbau der VW während Bau gesperrt.
-- Orbitalverteidigungsplattform ist seit 0.12.0 **Verteidigung** (Phase Orbit, 6 Stufenbilder bleiben). Schiffsanzahl damit **24**.
+- Orbitalverteidigungsplattform ist seit 0.12.0 **Verteidigung** (Phase Orbit, 6 Stufenbilder bleiben). Schiffsanzahl damit **24** (0.33.0: **23**, Aufklärer entfernt).
 - Schildkuppel / Festungsschild: je höchstens 1, bilden einen gemeinsamen **Planetenschild**, der Bodenschaden zuerst abfängt; Aktivierung automatisch bei Angriff (**Solo-Regel, ANNAHME**: immer aktiv, keine Kosten/Abklingzeit).
 
 ### C9.4 Trümmer, Reparatur, Schrott
@@ -652,8 +650,6 @@ Siehe CHANGELOG 0.20.0 und `js/kern/ki.js` (Konstanten `SS.kern.ki.K`).
   | 2 Kl. Frachter | Niederlage | −2 Kl. Frachter |
   | 1 Kl. Drohne (± 2 Frachter) | Sieg | keine |
   | 2–3 Kl. Drohnen | Sieg | keine |
-  | 1 bzw. 2 Aufklärer (± 2 Frachter) | Niederlage | alle |
-  | 3 Aufklärer (± 2 Frachter) | Sieg | −1 Aufklärer |
 
 - Migration `z.ki.v = 5` (`SS.kern.ki.startWache`).
 
@@ -685,3 +681,14 @@ Siehe CHANGELOG 0.20.0 und `js/kern/ki.js` (Konstanten `SS.kern.ki.K`).
 - **Wann:** beim Verbinden, nach Spieler-Aktionen gesammelt (45 s), sofort bei `visibilitychange`/`pagehide`, beim `online`-Ereignis, Knopf „Jetzt abgleichen“.
 - **Fehler:** offline → lokal speichern, `ausstehend`, später nachholen; 401/403 → „Anmeldung abgelaufen“, ein Klick verbindet neu; anderes Konto → eigene Cloud-Datei, Basis zurückgesetzt.
 - **Abmelden:** Token widerrufen, Modus lokal, lokale Spielstände bleiben.
+
+
+## Release 0.33.0 – frühe Schiffe, Waffenforschung, Siedler-Lager (Sandro pt123u)
+
+- **Aufklärer entfernt** (Schiffsliste 24 → **23**, `SS.DATEN.SCHIFFE_ANZAHL_SOLL = 23`). Die Kleine Drohne ist das einzige kleine Kampfschiff; Spähen übernimmt die Spionagesonde.
+  - **Migration (bei jedem Laden, idempotent):** Bestand auf Planeten, im Hangar, in Flotten im Flug und bei Testgegnern → Kleine Drohnen nach **Kostenwert**: `max(1, runden(n × 2.150 / 3.000))` je Ort (10 Aufklärer → 7, 3 → 2, 1 → 1). Offene Werftaufträge werden **voll erstattet** (nach Zeit schon fertige, noch nicht gutgeschriebene Stücke zählen als Bestand), spätere Aufträge rücken auf. Alte Kampfberichte behalten den Namen.
+  - Implementierung: `SS.DATEN.entfernteSchiffe` / `ersetzeEntfernteSchiffe` (js/data/schiffe.js), `zustand.migriere`, `testphase.bereinige`. Spielstandversion bleibt 13 (ältere Clients laden neue Stände weiter).
+- **Voraussetzungen:** Kl. Drohne Werft 1 · Verbrennung 1 · Computer 1 · **Waffen 1**; Mittlere Drohne **Werft 3 · Verbrennung 4 · Computer 3 · Laser 4 · Waffen 2**; Schwere Drohne Werft 3 · Impuls 2 · Computer 3 · Panzerung 2 · **Waffen 3**.
+- **Waffen-Technologie:** keine Voraussetzung außer Forschungseinrichtung 1; Stufe 1 = 600 Metall + 200 Silizium (**800**, vorher 1.000), Faktor ×2 je Stufe (Stufe 2: 1.600, Stufe 3: 3.200).
+- **Siedler-Lager:** `KI_LAGER` Siedler 1.000 + 150 × P^0,8 (vorher 1.500 + 220 × P^0,8); Piraten (3.000 + 450 × P^0,8) und Rivalen unverändert. ≈ 2.100 Beute (50 %) bei 46 Punkten. Migration `z.ki.v = 6`: Siedler-Lager über dem neuen Soll wird einmalig gekappt.
+- Alpha (Testgegner): 4 Kl. Drohnen statt 3 Kl. Drohnen + 1 Aufklärer.

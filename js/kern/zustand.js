@@ -290,6 +290,33 @@
         return false;
       });
     });
+    // 0.33.0 (Sandro pt123u): Aufklärer entfernt – Bestände (Planet, Hangar) → Kleine Drohnen (n × 2.150/3.000, gerundet, mind. 1); offene Werftaufträge voll erstattet
+    // (bereits nach Zeit fertige, aber noch nicht gutgeschriebene Stücke zählen als Bestand). Läuft bei jedem Laden, ist idempotent.
+    if (Array.isArray(z.planeten)) z.planeten.forEach(function (p) {
+      if (!p) return;
+      var E = SS.DATEN.entfernteSchiffe, jetztMs = Date.now();
+      if (p.hangar && p.hangar.schiffe) SS.DATEN.ersetzeEntfernteSchiffe(p.hangar.schiffe);
+      if (Array.isArray(p.werftauftraege) && E) {
+        p.schiffe = p.schiffe && typeof p.schiffe === "object" ? p.schiffe : {};
+        for (var qi = 0; qi < p.werftauftraege.length; qi++) {
+          var w = p.werftauftraege[qi];
+          if (!w || !E[w.id]) continue;
+          var fertig = Math.max(0, Math.floor(Number(w.fertig) || 0)), menge = Math.max(0, Math.floor(Number(w.menge) || 0)), sm = Number(w.stueckMs) || 0;
+          var zeitFertig = sm > 0 && isFinite(w.start) ? Math.max(fertig, Math.min(menge, Math.floor((jetztMs - w.start) / sm + 1e-9))) : fertig;
+          if (zeitFertig > fertig) p.schiffe[w.id] = (Math.floor(Number(p.schiffe[w.id]) || 0)) + (zeitFertig - fertig);
+          var rest = Math.max(0, menge - zeitFertig), frei = Math.max(0, (Number(w.ende) || 0) - Math.max(jetztMs, Number(w.start) || 0));
+          if (w.stueckKosten && typeof w.stueckKosten === "object") Object.keys(w.stueckKosten).forEach(function (r) { if (r in z.rohstoffe) z.rohstoffe[r] += (Number(w.stueckKosten[r]) || 0) * rest; });
+          p.werftauftraege.splice(qi, 1);
+          for (var qk = qi; qk < p.werftauftraege.length; qk++) { if (p.werftauftraege[qk]) { p.werftauftraege[qk].start -= frei; p.werftauftraege[qk].ende -= frei; } }
+          qi--;
+        }
+      }
+      if (p.schiffe) SS.DATEN.ersetzeEntfernteSchiffe(p.schiffe);
+    });
+    if (Array.isArray(z.flotten)) z.flotten.forEach(function (f) { // Flotten im Flug
+      if (!f || !f.schiffe || typeof f.schiffe !== "object") return;
+      if (SS.DATEN.ersetzeEntfernteSchiffe(f.schiffe) > 0) f.anzahl = Object.keys(f.schiffe).reduce(function (sum, id) { return sum + (Math.floor(Number(f.schiffe[id]) || 0)); }, 0);
+    });
     z.planeten = (Array.isArray(z.planeten) && z.planeten.length ? z.planeten : [null]).map(function (p, i) { return planetBereinigen(p, i === 0); });
     z.eingehendeAngriffe = (Array.isArray(z.eingehendeAngriffe) ? z.eingehendeAngriffe : []).filter(function (a) { return a && typeof a.planet === "string" && isFinite(a.ankunft); })
       .map(function (a, i) { return { id: String(a.id || "a" + (i + 1)), planet: a.planet, von: String(a.von || "Unbekannt"), anzahl: Math.max(0, Math.floor(Number(a.anzahl) || 0)), ankunft: Number(a.ankunft) }; });

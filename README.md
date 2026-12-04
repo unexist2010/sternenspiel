@@ -27,7 +27,7 @@ Seite einmal selbst neu oder zeigt „Neu laden“. Spielstände bitte **nicht**
 
 ## Stand nach Kapitel 4 „Werft“
 
-- **Werft** (0.9.0, Schiffsliste nach Sandro 0.10.0): 25 Schiffe (Kampf/Hilf/Spezial; 0.11.4: Frachter-Leiter 5k/50k/250k/1M), 5 Waffentypen, 2 Hüllen, Werftaufträge unbegrenzt, Solarsatelliten hier gebaut, Platzhalterbilder
+- **Werft** (0.9.0, Schiffsliste nach Sandro 0.10.0): 23 Schiffe (0.33.0: ohne Aufklärer; Kampf/Hilf/Spezial; 0.11.4: Frachter-Leiter 5k/50k/250k/1M), 5 Waffentypen, 2 Hüllen, Werftaufträge unbegrenzt, Solarsatelliten hier gebaut, Platzhalterbilder
 
 
 - **Menü** unten in fester Reihenfolge (0.25.0): Übersicht, Gebäude (Produktion | Anlagen), Forschung, Werft, Verteidigung, Flotte, Weltraum, Rangliste, Nachrichten

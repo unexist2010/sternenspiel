@@ -85,7 +85,7 @@ test("0.30.0 Migration z.ki.v=4: altes, zu starkes KI-Militär + zu volle Lager 
   n.verteidigung = { raketenbatterie: 30, laserturm: 20 }; n.schiffe = { kleine_drohne: 12, kleiner_frachter: 4 }; n.rohstoffe = { metall: 90000, silizium: 60000, rohoel: 30000 }; z.ki.v = 3;
   const z2 = SS.kern.zustand.migriere(J(z));
   SS.kern.produktion.tick(z2, T0 + 1000);
-  assert.equal(z2.ki.v, 5);
+  assert.equal(z2.ki.v, 6);
   const n2 = KI.npcs(z2).find((x) => x.id === n.id), soll = KI.sollVon(z2, n2, z2.ki.spieltag);
   for (const id of Object.keys(n2.verteidigung)) assert.ok(n2.verteidigung[id] <= (soll.verteidigung[id] || 0));
   for (const id of Object.keys(n2.schiffe)) assert.ok(n2.schiffe[id] <= (soll.schiffe[id] || 0));

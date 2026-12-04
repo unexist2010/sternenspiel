@@ -54,7 +54,7 @@
     { id: "waffen", name: "Waffen-Technologie", gruppe: "waffen",
       beschreibung: "Steigert den Angriff aller Schiffe und Verteidigungsanlagen.",
       info: "+10 % Angriffswert je Stufe für alle Schiffe und Verteidigungsanlagen. Wird im Kampf-Kapitel angewendet.",
-      kosten: { metall: 800, silizium: 200 }, faktor: 2, vor: [],
+      kosten: { metall: 600, silizium: 200 }, faktor: 2, vor: [], // 0.33.0 (Sandro pt123u): Stufe 1 = 800 Rohstoffe (vorher 1.000); ab Forschungseinrichtung 1, keine weiteren Voraussetzungen
       wirkung: { typ: "prozent", je: 10, ziel: "Angriff aller Schiffe/Verteidigungen", aktiv: false } },
     { id: "schild", name: "Schild-Technologie", gruppe: "waffen", vor: [[v("energie", 3)]],
       beschreibung: "Verstärkt die Schilde (Energiehülle) aller Schiffe und Verteidigungsanlagen.",

@@ -16,7 +16,7 @@
   }
 
   // Programmversion: muss mit <html data-version> und den ?v=-Parametern in index.html übereinstimmen (Cache-Schutz).
-  SS.VERSION = "0.32.1";
+  SS.VERSION = "0.33.0";
 
   SS.BALANCE = tiefFrieren({
     // Version des Spielstand-Formats (für Migrationen in späteren Kapiteln)
@@ -120,8 +120,8 @@
       // Rivalen: f ≥ 1,0 → +1, sonst ±0 (gleich stark). Nie unter 0.
       FORSCHUNG_STUFEN: [[1.0, 1], [0.9, 0], [0.6, -1], [0, -2]], SIEDLER_FORSCHUNG: -1 },
     // 0.30.0 (Sandro pt111u): KI-Lager (= Beute-Basis, plünderbar sind 50 %) = MIN + JE_PUNKT × KI-Punkte^EXPONENT (wächst langsamer als die Punkte).
-    // Früh (Siedler ~100 P) ≈ 12.000 Lager → ≤ 6.000 Beute; Piraten ≈ 2×, Rivalen ≈ 3,5× als Ausgleich für Verluste. ANNAHME (iterativ).
-    KI_LAGER: { JE_PUNKT: { siedler: 220, pirat: 450, rivale: 800 }, MIN: { siedler: 1500, pirat: 3000, rivale: 6000 }, EXPONENT: 0.8 },
+    // 0.33.0: Siedler 1.000 + 150 × P^0,8 (≈ 4.200 Lager / 2.100 Beute bei 46 P); Piraten ≈ 3×, Rivalen ≈ 5,5× der Siedler bei gleichen Punkten. ANNAHME (iterativ).
+    KI_LAGER: { JE_PUNKT: { siedler: 150, pirat: 450, rivale: 800 }, MIN: { siedler: 1000, pirat: 3000, rivale: 6000 }, EXPONENT: 0.8 }, // 0.33.0 (pt123u): Siedler −⅓ (vorher 1500 + 220 × P^0,8)
     // 0.30.0 (Sandro pt111u): gleichzeitige Flotten = BASIS + Stufe Computer-Technologie (OGame). Sonden + Expeditionen zählen mit.
     FLOTTEN_SLOTS: { BASIS: 1 },
 

@@ -48,7 +48,7 @@
       huelle: "leichtmetall", waffen: { laser: 1 }, angriff: 130, energie: 50,
       vor: { verteidigungswerft: 2, forschung: [V("energie", 1), V("laser", 3)] },
       beschreibung: "Leichter Laser – knackt Energiehüllen.",
-      info: "OGame-Leichter Laser. Gegen reine Metallschiffe (Aufklärer, Drohnen) nahezu wirkungslos." },
+      info: "OGame-Leichter Laser. Gegen reine Metallschiffe (Drohnen) nahezu wirkungslos." },
     { id: "pulslaser", name: "Puls-Laser", gruppe: "geschuetz", phase: "boden", kosten: { metall: 6000, silizium: 2000 },
       huelle: "leichtmetall", waffen: { laser: 0.7, ionen: 0.3 }, angriff: 550, energie: 200,
       vor: { verteidigungswerft: 4, forschung: [V("energie", 3), V("laser", 6)] },

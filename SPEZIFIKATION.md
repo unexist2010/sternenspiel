@@ -70,7 +70,7 @@
 - **0.26.0 (Sandro pt86u):** Optik wie Konzept – vorgerenderte Bitmap-Sprites (`assets/karte/*.webp`, 4 Wuchsstufen je Gebäude), Hintergrundbild je Tab, Bühne 16:9; Schilder/Badges/Tabs/Menüleiste per CSS im Konzeptstil. SVG-Zeichnung nur noch Ersatz.
 
 ### Gebäude-Seite (ab 0.28.0)
-Szenen aus dem Konzept `sketch-v2`: Hintergrund ohne Pads je Tab (`assets/szene/bg-*.webp`), Pad-Overlay je Platz nur wenn leer (`pad-<id>.webp`), Gebäude-Ausschnitte `<id>-1…4.webp` (Stufe 1–4 · 5–9 · 10–14 · 15+), Lage in `js/data/szene.js`. Raumflughafen = Hangar-Komplex (Aufklärer → Große Frachter → Schlachtschiff); Buchstaben A/B/C an den Buchten = gebaute Startplätze (nur A–C, darüber hinaus keine Beschriftung). Kein Auswahl-Leuchten. HD-Satz `assets/szene/hd/` (2×) wenn Breite ≥ 900 px und Breite × DPR > 1472, sonst Standard (Handys immer Standard).
+Szenen aus dem Konzept `sketch-v2`: Hintergrund ohne Pads je Tab (`assets/szene/bg-*.webp`), Pad-Overlay je Platz nur wenn leer (`pad-<id>.webp`), Gebäude-Ausschnitte `<id>-1…4.webp` (Stufe 1–4 · 5–9 · 10–14 · 15+), Lage in `js/data/szene.js`. Raumflughafen = Hangar-Komplex (Kleine Drohne → Große Frachter → Schlachtschiff); Buchstaben A/B/C an den Buchten = gebaute Startplätze (nur A–C, darüber hinaus keine Beschriftung). Kein Auswahl-Leuchten. HD-Satz `assets/szene/hd/` (2×) wenn Breite ≥ 900 px und Breite × DPR > 1472, sonst Standard (Handys immer Standard).
 
 ### Gebäude-Seite (ab 0.27.0)
 Vollbild-16:9-Szene ohne Seitenleisten/Rohstoffleiste; Overlays Planet-Box (oben links) und Rohstoff-Spalte (oben rechts). Gebaute Gebäude stehen ohne Pad direkt auf dem Boden (Schatten, Farbangleichung, Staubrand); leere Plätze als eingelassene „+“-Pads.

@@ -214,7 +214,7 @@
     var r = zufall(z.ki.saat);
     verteileRivalen(z, r, tag);
     startBesiedlung(z, r, tag);
-    z.ki.v = 5; z.ki.fk = flottenkraft(z);
+    z.ki.v = 6; z.ki.fk = flottenkraft(z);
   }
   /** 0.21.1: Systeme in Sektor 1 (bzw. Heimatsektor) nah (≤ RIVALEN_NAH_ABSTAND) / fern. */
   function sektorSysteme(z, nah) {
@@ -305,6 +305,15 @@
     if (z.ki) z.ki.fk = fk;
   }
 
+  /** 0.33.0 (Sandro pt123u): Siedler-Lager einmalig auf das neue Soll kappen (nie erhöhen). Piraten/Rivalen und Militär bleiben unverändert. */
+  function kappeSiedlerLager(z, tag) {
+    var fk = flottenkraft(z);
+    npcs(z, "siedler").forEach(function (n) {
+      var soll = sollVon(z, n, tag, fk);
+      ["metall", "silizium", "rohoel"].forEach(function (id) { if ((n.rohstoffe[id] || 0) > soll.rohstoffe[id]) n.rohstoffe[id] = soll.rohstoffe[id]; });
+    });
+  }
+
   /** Aktueller Spieltag (zählt nur aktive Tage). Ohne z/ältere Stände: Kalendertag. */
   function spielTag(z, jetzt) { return z && z.ki && isFinite(z.ki.spieltag) ? z.ki.spieltag : tagVon(jetzt); }
 
@@ -317,6 +326,7 @@
     var migriert = false;
     if (!(z.ki.v >= 4)) { kappeAufSoll(z, z.ki.spieltag, true); z.ki.v = 4; migriert = true; } // Migration 0.30.0 (ersetzt 0.29.1/v3): Militär nach Flottenkraft, Lager gedeckelt
     if (!(z.ki.v >= 5)) { startWache(z); z.ki.v = 5; migriert = true; } // Migration 0.31.0: Piraten/Rivalen bekommen sofort ihre Start-Wache
+    if (!(z.ki.v >= 6)) { kappeSiedlerLager(z, z.ki.spieltag); z.ki.v = 6; migriert = true; } // Migration 0.33.0: Siedler-Lager auf das neue (1.000 + 150 × P^0,8) Soll kappen, einmalig
     if (!migriert) { var fkJetzt = flottenkraft(z); if (fkJetzt < (z.ki.fk || 0) * 0.9) kappeAufSoll(z, z.ki.spieltag); else if (fkJetzt > (z.ki.fk || 0)) z.ki.fk = fkJetzt; } // Flotte verloren → KI sofort mit runter
     var heute = tagVon(jetzt), meld = [];
     if (heute <= z.ki.letzterTag) return meld;
@@ -347,5 +357,5 @@
 
   SS.kern.ki = { K: K, TAG: TAG, tick: tick, initialisiere: initialisiere, simuliereTag: simuliereTag, punkte: function (z, n, jetzt) { return punkte(z, n, spielTag(z, jetzt)); },
     aktiv: function (n, jetzt, z) { return aktiv(n, spielTag(z, jetzt)); }, spielTag: spielTag, zielBestand: zielBestand, suchePosition: suchePosition, sektorSysteme: sektorSysteme, abstandsFaktor: abstandsFaktor, heimSystem: heimSystem, npcs: npcs,
-    driftFaktor: driftFaktor, drift: drift, flottenkraft: flottenkraft, npcForschung: npcForschung, forschungsVersatz: forschungsVersatz, militaerWert: militaerWert, lager: lager, sollVon: sollVon, billigsteVerteidigung: billigsteVerteidigung, startWache: startWache, kappeAufSoll: kappeAufSoll, MIX: MIX, tfAlterTage: tfAlterTage, bereinigeKi: bereinigeKi, wuerfleFaktor: wuerfleFaktor, zufall: zufall, NAMEN: NAMEN };
+    driftFaktor: driftFaktor, drift: drift, flottenkraft: flottenkraft, npcForschung: npcForschung, forschungsVersatz: forschungsVersatz, militaerWert: militaerWert, lager: lager, sollVon: sollVon, billigsteVerteidigung: billigsteVerteidigung, startWache: startWache, kappeAufSoll: kappeAufSoll, kappeSiedlerLager: kappeSiedlerLager, MIX: MIX, tfAlterTage: tfAlterTage, bereinigeKi: bereinigeKi, wuerfleFaktor: wuerfleFaktor, zufall: zufall, NAMEN: NAMEN };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -55,7 +55,7 @@ test("Stärke folgt Spielerpunkten: max +10 %, Mehrheit schwächer, Siedler nur 
   assert.ok(p.filter((x) => x > 10000).length / p.length < 0.25);
   const s = KI.npcs(z, "siedler")[0], soll = KI.zielBestand(s, 10000, 2e6);
   const zivil = (soll.schiffe.kleiner_frachter || 0) + (soll.schiffe.mittlerer_frachter || 0) + (soll.schiffe.grosser_frachter || 0);
-  const kampf = (soll.schiffe.kleine_drohne || 0) + (soll.schiffe.aufklaerer || 0);
+  const kampf = (soll.schiffe.kleine_drohne || 0);
   assert.ok(zivil > 0 && Object.keys(soll.verteidigung).length >= 3);
   const pr = KI.zielBestand({ ki: { art: "pirat", faktor: 0.6 } }, 10000, 2e6);
   assert.ok(pr.rohstoffe.metall > soll.rohstoffe.metall * 2, "Piraten lukrativer (Ausgleich für Verluste)");

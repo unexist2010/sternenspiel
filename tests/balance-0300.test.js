@@ -128,6 +128,6 @@ test("0.31.0 Start-Wache: Piraten/Rivalen haben von Anfang an 1 Raketenbatterie;
   const w = welt(150, {}); w.KI.tick(w.z, T0);
   w.KI.npcs(w.z).filter((n) => n.ki.art !== "siedler").forEach((n) => { n.verteidigung = {}; }); w.z.ki.v = 4;
   const z2 = w.SS.kern.zustand.migriere(JSON.parse(JSON.stringify(w.z))); w.SS.kern.produktion.tick(z2, T0 + 1000);
-  assert.equal(z2.ki.v, 5);
+  assert.equal(z2.ki.v, 6, "v5 → v6 (0.33.0 Siedler-Lager gekappt)");
   assert.ok(w.KI.npcs(z2).filter((n) => n.ki.art !== "siedler").every((n) => n.verteidigung.raketenbatterie >= 1));
 });

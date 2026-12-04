@@ -1,7 +1,7 @@
 /*
  * Sternenspiel – Schiffe, Hüllentypen, Waffentypen (Kapitel 4 „Werft“). ALLE Schiffswerte zentral hier.
  *
- * FEST (Sandro): 24 Schiffe (23 + Bodensammler + Großer Frachter − Orbitalplattform→Verteidigung 0.12.0), 6 Waffentypen (0.17.0), 2 Hüllentypen; Solarsatelliten werden in der Werft gebaut.
+ * FEST (Sandro): 23 Schiffe (24 − Aufklärer, 0.33.0; vorher 23 + Bodensammler + Großer Frachter − Orbitalplattform→Verteidigung 0.12.0), 6 Waffentypen (0.17.0), 2 Hüllentypen; Solarsatelliten werden in der Werft gebaut.
  * ANNAHME (Vorschlag, Sandro prüft – OFFENE-PUNKTE Frage 16): ALLE Namen, Kosten, Kampfwerte, Tempo, Verbrauch,
  *   Ladung, Voraussetzungen, Waffenanteile, Hüllenzuordnung (kein Schnellfeuer). Orientierung OGame-Retro
  *   (Metall/Kristall/Deuterium → Metall/Silizium/Rohöl), Kunststoff nur bei schweren Schiffen / Verbundpanzer.
@@ -27,7 +27,7 @@
   var SS = (g.SS = g.SS || {});
   SS.DATEN = SS.DATEN || {};
 
-  SS.DATEN.SCHIFFE_ANZAHL_SOLL = 24;      // FEST: 23 (Sandro) + Bodensammler + Großer Frachter (0.11.4) − Orbitalverteidigungsplattform (0.12.0 → Verteidigung)
+  SS.DATEN.SCHIFFE_ANZAHL_SOLL = 23;      // FEST: 24 − Aufklärer (0.33.0, Sandro pt123u); davor 23 (Sandro) + Bodensammler + Großer Frachter (0.11.4) − Orbitalverteidigungsplattform (0.12.0 → Verteidigung)
   SS.DATEN.WAFFENTYPEN_ANZAHL_SOLL = 6;   // FEST 0.17.0 (Sandro t47u): MG, Raketen, Laser, Ionen, Plasma, Railgun – Graviton weg
   SS.DATEN.HUELLENTYPEN_ANZAHL_SOLL = 2;  // FEST
 
@@ -59,24 +59,19 @@
   var V = function (id, st) { return { id: id, stufe: st }; };
   var L = [
     // ---------- Kampfschiffe 1–14 (Namen + Reihenfolge schwach → stark: FEST, Sandro) ----------
-    { id: "aufklaerer", name: "Aufklärer", gruppe: "kampf", kosten: { metall: 1500, silizium: 150, rohoel: 500 },
-      antrieb: "verbrennung", huelle: "leichtmetall", waffen: { gatling: 1 }, angriff: 15, schild: 0, tempo: 22500, verbrauch: 10, ladung: 100,
-      vor: { werft: 1, forschung: [V("verbrennung", 2), V("spionage", 1)] },
-      beschreibung: "Schneller, leicht bewaffneter Späher.",
-      info: "Schwächstes Kampfschiff. Anders als die Spionagesonde kann er kämpfen; Flottensicht im Nachbarsystem folgt im Flotten-Kapitel." },
     { id: "kleine_drohne", name: "Kleine Drohne", gruppe: "kampf", kosten: { metall: 2500, silizium: 500 },
       antrieb: "verbrennung", huelle: "leichtmetall", waffen: { gatling: 0.7, raketen: 0.3 }, angriff: 60, schild: 0, tempo: 17500, verbrauch: 15, ladung: 50,
-      vor: { werft: 1, forschung: [V("verbrennung", 1), V("computer", 1)] },
+      vor: { werft: 1, forschung: [V("verbrennung", 1), V("computer", 1), V("waffen", 1)] }, // 0.33.0 (Sandro pt123u): + Waffen-Technologie 1
       beschreibung: "Billiges Massenschiff – metalllastig.",
-      info: "Einzeln schwach, in Masse stark. Kann im Träger mitfliegen." },
+      info: "Einzeln schwach, in Masse stark – das einzige kleine Kampfschiff und das erste, das die Piraten-Startwache ohne Verlust knackt. Kann im Träger mitfliegen." },
     { id: "mittlere_drohne", name: "Mittlere Drohne", gruppe: "kampf", kosten: { metall: 5000, silizium: 1000, rohoel: 200 },
       antrieb: "verbrennung", huelle: "leichtmetall", waffen: { gatling: 0.5, raketen: 0.5 }, angriff: 120, schild: 0, tempo: 16250, verbrauch: 25, ladung: 80,
-      vor: { werft: 2, forschung: [V("verbrennung", 3), V("computer", 2), V("laser", 2)] },
+      vor: { werft: 3, forschung: [V("verbrennung", 4), V("computer", 3), V("laser", 4), V("waffen", 2)] }, // 0.33.0 (pt123u): größerer Abstand zur Kl. Drohne; Waffen 2
       beschreibung: "Kern des Drohnenschwarms.",
       info: "Metalllastig (Maschinengewehr + Raketen), keine Energiehülle. Kann im Träger mitfliegen." },
     { id: "schwere_drohne", name: "Schwere Drohne", gruppe: "kampf", kosten: { metall: 9000, silizium: 2000, rohoel: 500 },
       antrieb: "impuls", huelle: "leichtmetall", waffen: { raketen: 0.6, gatling: 0.4 }, angriff: 200, schild: 100, tempo: 13750, verbrauch: 40, ladung: 120,
-      vor: { werft: 3, forschung: [V("impuls", 2), V("computer", 3), V("panzerung", 2)] },
+      vor: { werft: 3, forschung: [V("impuls", 2), V("computer", 3), V("panzerung", 2), V("waffen", 3)] }, // 0.33.0 (pt123u): + Waffen 3
       beschreibung: "Gepanzerte Drohne mit Impulstriebwerk.",
       info: "Metalllastig; erstes Drohnen-Modell mit Impulstriebwerk. Kann im Träger mitfliegen." },
     { id: "korvette", name: "Korvette", gruppe: "kampf", kosten: { metall: 10000, silizium: 5000, rohoel: 1000 },
@@ -186,7 +181,7 @@
       info: "Nur Rohöl als Ladung; mehr Reichweite (Flotten-Kapitel)." }
   ];
   // 0.11.2/0.11.3: von Sandro freigegebene Bilder (PNG, 400×400); alle übrigen bleiben SVG-Platzhalter
-  var PNG_FREIGEGEBEN = { aufklaerer: 1, kleine_drohne: 1, mittlere_drohne: 1, schwere_drohne: 1, korvette: 1, fregatte: 1, zerstoerer: 1,
+  var PNG_FREIGEGEBEN = { kleine_drohne: 1, mittlere_drohne: 1, schwere_drohne: 1, korvette: 1, fregatte: 1, zerstoerer: 1,
     kreuzer: 1, schlachtkreuzer: 1, schlachtschiff: 1, traeger: 1, koloss: 1, mittlerer_frachter: 1, wracksammler: 1,
     spionagesonde: 1, kolonieschiff: 1, treibstofftanker: 1,
     titan: 1, kleiner_frachter: 1, bodensammler: 1, solarsatellit: 1,
@@ -216,6 +211,21 @@
   // 0.10.0: alte Schiff-IDs aus 0.9.0 → neue (1:1-Nachfolger); nicht aufgeführte alte IDs werden verworfen
   SS.DATEN.schiffUmbenennung = Object.freeze({ kleiner_transporter: "kleiner_frachter", grosser_transporter: "mittlerer_frachter",
     kolonisationsschiff: "kolonieschiff", recycler: "wracksammler", orbitalplattform: "orbitalverteidigungsplattform" });
+  // 0.33.0 (Sandro pt123u): Aufklärer entfernt. Alte Bestände (Planet, Hangar, Flotten im Flug, Testgegner) werden in Kleine Drohnen umgewandelt:
+  // je Ort n × Kostenwert-Verhältnis (Aufklärer 2.150 : Kl. Drohne 3.000 Rohstoffe), kaufmännisch gerundet, mindestens 1. Offene Werftaufträge werden voll erstattet.
+  SS.DATEN.entfernteSchiffe = Object.freeze({ aufklaerer: Object.freeze({ zu: "kleine_drohne", wert: 2150, zielWert: 3000 }) });
+  /** Wandelt entfernte Schiffs-IDs in einer Zuordnung { id: Anzahl } um (verändert das Objekt; idempotent). → Anzahl der umgewandelten alten Schiffe */
+  SS.DATEN.ersetzeEntfernteSchiffe = function (o) {
+    var weg = 0;
+    if (!o || typeof o !== "object") return 0;
+    Object.keys(SS.DATEN.entfernteSchiffe).forEach(function (id) {
+      var n = Math.floor(Number(o[id]) || 0), e = SS.DATEN.entfernteSchiffe[id];
+      if (id in o) delete o[id];
+      if (n <= 0) return;
+      weg += n; o[e.zu] = (Math.floor(Number(o[e.zu]) || 0)) + Math.max(1, Math.round(n * e.wert / e.zielWert));
+    });
+    return weg;
+  };
   SS.DATEN.schiffNachId = function (id) { for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; };
   SS.DATEN.waffentypNachId = function (id) { return SS.DATEN.waffentypen.filter(function (w) { return w.id === id; })[0] || null; };
   SS.DATEN.huellentypNachId = function (id) { return SS.DATEN.huellentypen.filter(function (h) { return h.id === id; })[0] || null; };

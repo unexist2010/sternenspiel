@@ -23,7 +23,6 @@ Frühe Schiffe ohne/mit kleiner Energiehülle (Metallfokus); ab Korvette Energie
 
 | Schiff | Waffen | Angriff | Energiehülle |
 |---|---|---|---|
-| Aufklärer | MG 100 % | 15 | 0 |
 | Kleine Drohne | MG 70 / Raketen 30 | 60 | 0 |
 | Mittlere Drohne | MG 50 / Raketen 50 | 120 | 0 |
 | Schwere Drohne | Raketen 60 / MG 40 | 200 | 100 |
@@ -160,4 +159,4 @@ koloss              0.29    0.34    0.41    0.10    0.13    0.38    0.27
 ## Bewusste Kompromisse
 - Titan ist von einer kostengleichen Flotte in einem Kampf nicht zu knacken (Hülle folgt der Kostenformel); EMP nützt v. a. seiner Begleitflotte.
 - Schlachtkreuzer: mehr Angriff als Schlachtschiff (Glaskanone), Schlachtschiff gewinnt das Duell.
-- Aufklärer (−9) und Träger (−8, Drohnen separat) bewusst unter Gleichkosten-Schnitt; Ionengeschütz ist Spezialist gegen Energiehüllen.
+- Träger (−8, Drohnen separat; Aufklärer entfiel 0.33.0) bewusst unter Gleichkosten-Schnitt; Ionengeschütz ist Spezialist gegen Energiehüllen.

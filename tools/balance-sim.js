@@ -6,7 +6,7 @@ const W = { // profil {e, m}, bypass = ignoriert Energiehülle
   plasma: { e: 1.0, m: 1.0 }, railgun: { e: 0, m: 1.0, bypass: true } };
 const K = { RUNDEN: 6, SCHWELLE: 0.5, BONUS: 1.5, MALUS: 0.5, EMP_GRENZE_JE_STUFE: 1000, EMP_ZIELE_JE_STUFE: 25 };
 const S = { // id: [kosten M+Si, verbund?, waffen, angriff, energie, wertKosten(M+Si+Öl)]
-  aufklaerer: [3000, 0, { gatling: 1 }, 15, 0, 3500], kleine_drohne: [3000, 0, { gatling: .7, raketen: .3 }, 60, 0, 3000],
+  kleine_drohne: [3000, 0, { gatling: .7, raketen: .3 }, 60, 0, 3000],
   mittlere_drohne: [6000, 0, { gatling: .5, raketen: .5 }, 120, 0, 6200], schwere_drohne: [11000, 0, { raketen: .6, gatling: .4 }, 200, 100, 11500],
   korvette: [15000, 0, { gatling: .5, laser: .5 }, 380, 300, 16000], fregatte: [24000, 0, { railgun: .5, laser: .5 }, 480, 500, 26000],
   zerstoerer: [32000, 0, { gatling: .6, laser: .4 }, 750, 700, 35000], kreuzer: [45000, 0, { ionen: .5, railgun: .5 }, 1000, 1100, 50000],
@@ -41,7 +41,7 @@ function kampf(a, b, opt = {}) { const A = Object.entries(a).map(([id, n]) => gr
     verlA: verl(A) / ges(A), verlB: verl(B) / ges(B), sieger: !rest(A) && !rest(B) ? "beide tot" : !rest(A) ? "B" : !rest(B) ? "A" : "offen", log }; }
 module.exports = { kampf, S, W, K };
 if (require.main === module) {
-  const BUDGET = Number(ARG[0]) || 2000000, ids = ["aufklaerer", "kleine_drohne", "mittlere_drohne", "schwere_drohne", "korvette", "fregatte", "zerstoerer", "kreuzer", "bomber", "schlachtkreuzer", "schlachtschiff", "traeger", "koloss"];
+  const BUDGET = Number(ARG[0]) || 2000000, ids = ["kleine_drohne", "mittlere_drohne", "schwere_drohne", "korvette", "fregatte", "zerstoerer", "kreuzer", "bomber", "schlachtkreuzer", "schlachtschiff", "traeger", "koloss"];
   const n = (id) => Math.max(1, Math.round(BUDGET / S[id][5]));
   console.log(`Matrix gleiche Kosten (${BUDGET}): Wert-Verlust Zeile − Spalte (negativ = Zeile gewinnt Tausch)`);
   console.log("".padEnd(16) + ids.map((x) => x.slice(0, 6).padStart(7)).join(""));

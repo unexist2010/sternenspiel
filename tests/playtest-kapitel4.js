@@ -1,4 +1,4 @@
-// Browser-Playtest Kapitel 4 (0.10.0, Schiffsliste nach Sandro): Werft – ohne Werft, 24 Schiffe, Bau mit Menge, Warteschlange, Übersicht, Info, Offline, Master.
+// Browser-Playtest Kapitel 4 (0.10.0, Schiffsliste nach Sandro): Werft – ohne Werft, 23 Schiffe (0.33.0), Bau mit Menge, Warteschlange, Übersicht, Info, Offline, Master.
 // Aufruf:  node tests/playtest-kapitel4.js                  → file:// (ohne Server)
 //          LIVE_URL=https://unexist2010.github.io/sternenspiel/ node tests/playtest-kapitel4.js
 //          PLAYTEST_BROWSER=firefox node tests/playtest-kapitel4.js
@@ -105,9 +105,9 @@ async function lauf(browser, g) {
   await aendern(() => { const z = window.SS.app.zustand; z.planeten[0].gebaeude.werft = 1; z.forschung.energie = 1; Object.assign(z.rohstoffe, { metall: 5e6, silizium: 5e6, rohoel: 5e6 }); });
   await geheZu("#werft", "werft");
   let ids = await kachelIds();
-  ok(ids.length === 24 && ids.includes("bodensammler") && !ids.includes("orbitalverteidigungsplattform") && !ids.includes("antimaterie_frachter"), `24 Schiffe sichtbar inkl. Bodensammler; Orbitalplattform jetzt unter Verteidigung (${ids.length})`);
+  ok(ids.length === 23 && ids.includes("bodensammler") && !ids.includes("orbitalverteidigungsplattform") && !ids.includes("antimaterie_frachter"), `23 Schiffe sichtbar inkl. Bodensammler; Orbitalplattform jetzt unter Verteidigung (${ids.length})`);
   ok((await page.$$eval("section[data-gruppe]", (s) => s.map((x) => x.getAttribute("data-gruppe")))).join() === "kampf,hilf,spezial", "Gruppen Kampfschiffe, Hilfsschiffe, Spezial");
-  ok((await page.$$eval("article.schiff-kachel img.anlage-bild", (im) => im.filter((i) => i.complete && i.naturalWidth > 0).length)) === 24, "Bilder der 24 Schiffe geladen");
+  ok((await page.$$eval("article.schiff-kachel img.anlage-bild", (im) => im.filter((i) => i.complete && i.naturalWidth > 0).length)) === 23, "Bilder der 23 Schiffe geladen");
   ok(/Voraussetzung fehlt: Verbrennungstriebwerk 1, Computer-Technologie 1/.test(await grund("kleine_drohne")) && !(await page.isEnabled('article[data-schiff="kleine_drohne"] button[data-aktion="schiff-bauen"]')), "Kleine Drohne gesperrt mit Grund (Verbrennung 1, Computer 1)");
   ok(/Verbund/.test(await page.textContent('article[data-schiff="bomber"] .schiff-marken')) && /Plasma/.test(await page.textContent('article[data-schiff="bomber"] .schiff-marken')), "Kachel zeigt Hülle + Waffen (Bomber: Verbund, Plasma)");
   ok(await page.isEnabled('article[data-schiff="solarsatellit"] button[data-aktion="schiff-bauen"]'), "Solarsatellit baubar mit Werft 1 + Energie 1");
@@ -179,7 +179,7 @@ async function lauf(browser, g) {
   // ---- Master ----
   await page.click("#knopf-master"); await sleep(200);
   await geheZu("#werft", "werft");
-  ok((await kachelIds()).length === 24, "Master: alle 24 Schiffe sichtbar");
+  ok((await kachelIds()).length === 23, "Master: alle 23 Schiffe sichtbar");
   const mm = await Z(() => window.SS.app.zustand.rohstoffe.metall);
   await page.fill('input[data-menge="titan"]', "2");
   await page.click('article[data-schiff="titan"] button[data-aktion="schiff-bauen"]'); await sleep(300);

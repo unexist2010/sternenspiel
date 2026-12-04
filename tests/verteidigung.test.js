@@ -47,10 +47,10 @@ test("Waffenprofile: Raketen/Gatling/Railgun metallstark, Laser/Ionen energiesta
     const s = D.schiffNachId(id), m = (s.kosten.metall + s.kosten.silizium) / 10 * D.huellentypNachId(s.huelle).faktor, q = s.schild / m;
     assert.ok(q >= 0.15 && q <= 0.31, id + " Energieanteil " + q.toFixed(2));
   }
-  for (const id of ["aufklaerer", "kleine_drohne", "mittlere_drohne", "schwere_drohne"]) {
+  for (const id of ["kleine_drohne", "mittlere_drohne", "schwere_drohne"]) {
     const s = D.schiffNachId(id); assert.ok(!Object.keys(s.waffen).some((x) => x === "laser" || x === "ionen"), id + " keine reinen Energiewaffen");
   }
-  assert.equal(D.schiffNachId("aufklaerer").schild, 0); assert.equal(D.schiffNachId("kleine_drohne").schild, 0);
+  assert.equal(D.schiffNachId("kleine_drohne").schild, 0);
   assert.ok(D.schiffNachId("titan").schild > D.schiffNachId("kreuzer").schild);
 });
 
