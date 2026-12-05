@@ -1,4 +1,4 @@
-// Browser-Playtest Kapitel 5 (0.12.0): Verteidigung – ohne Verteidigungswerft, 10 Anlagen, Bau, Warteschlange, Übersicht, Info, Kampf-Simulator, Offline, Master.
+// Browser-Playtest Kapitel 5 (0.12.0 / 0.33.2: 9 Anlagen): Verteidigung – ohne Verteidigungswerft, 9 Anlagen, Bau, Warteschlange, Übersicht, Info, Kampf-Simulator, Offline, Master.
 // Aufruf:  node tests/playtest-kapitel5.js                  → file:// (ohne Server)
 //          LIVE_URL=https://unexist2010.github.io/sternenspiel/ node tests/playtest-kapitel5.js
 //          PLAYTEST_BROWSER=firefox node tests/playtest-kapitel5.js
@@ -103,9 +103,9 @@ async function lauf(browser, g) {
   await aendern(() => { const z = window.SS.app.zustand; z.planeten[0].gebaeude.verteidigungswerft = 2; Object.assign(z.rohstoffe, { metall: 5e7, silizium: 5e7, rohoel: 5e7, kunststoff_t1: 1e6, kunststoff_t2: 1e6, kunststoff_t3: 1e6 }); });
   await geheZu("#verteidigung", "verteidigung");
   const ids = await kachelIds();
-  ok(ids.length === 10 && ids.includes("orbitalverteidigungsplattform") && ids.includes("maschinennest"), `10 Anlagen sichtbar inkl. Orbitalplattform (${ids.length})`);
+  ok(ids.length === 9 && ids.includes("orbitalverteidigungsplattform") && ids.includes("raketenbatterie") && !ids.includes("maschinennest"), `9 Anlagen sichtbar inkl. Orbitalplattform, ohne Maschinen-Nest (${ids.length})`);
   ok((await page.$$eval("[data-def-gruppe]", (s) => s.map((x) => x.getAttribute("data-def-gruppe")))).join() === "geschuetz,schild,orbit", "Gruppen Geschütze, Schilde, Orbit");
-  ok((await page.$$eval("article.def-kachel img.anlage-bild", (im) => im.filter((i) => i.complete && i.naturalWidth > 0).length)) === 10, "Bilder der 10 Anlagen geladen");
+  ok((await page.$$eval("article.def-kachel img.anlage-bild", (im) => im.filter((i) => i.complete && i.naturalWidth > 0).length)) === 9, "Bilder der 9 Anlagen geladen");
   ok(/Energiehülle \/ Metallhülle/.test(await page.textContent('article[data-def="laserturm"]')), "Kachel zeigt beide Hüllen");
   const gesperrt = await page.$$eval("article.def-kachel.gesperrt", (k) => k.length);
   ok(gesperrt > 0, `Anlagen mit fehlender Forschung gesperrt (${gesperrt})`);
@@ -113,19 +113,19 @@ async function lauf(browser, g) {
   await aendern(() => { const z = window.SS.app.zustand; Object.assign(z.forschung, { energie: 20, laser: 20, ionen: 20, plasma: 20, waffen: 20, schild: 20, panzerung: 20, computer: 20, spionage: 20, hyperspace: 20, verbrennung: 20, impuls: 20 }); });
   await page.fill('input[data-def-menge="raketenbatterie"]', "5");
   await page.click('article[data-def="raketenbatterie"] button[data-aktion="def-bauen"]'); await sleep(250);
-  ok((await q()) === 1, "Auftrag 5× Raketenbatterie gestartet");
+  ok((await q()) === 1, "Auftrag 5× Salvenwerfer gestartet");
   await page.click('article[data-def="schildkuppel"] button[data-aktion="def-bauen"]'); await sleep(250);
   ok((await q()) === 2 && /wartet/.test(await page.textContent('#def-box [data-live="vert-rest:1"]')), "Zweiter Auftrag wartet");
   ok(!(await page.isEnabled('article[data-def="schildkuppel"] button[data-aktion="def-bauen"]')) && /höchstens|bereits|max/i.test(await grund("schildkuppel")), "Schildkuppel höchstens 1 (" + await grund("schildkuppel") + ")");
   await geheZu("#anlagen", "anlagen");
   ok(/Verteidigungswerft/.test(await page.textContent('article[data-gebaeude="verteidigungswerft"] .grund')), "Anlagen: Ausbau während Bau gesperrt");
   await geheZu("#uebersicht", "uebersicht");
-  ok(/5× Raketenbatterie/.test(await page.textContent("#def-box")), "Übersicht zeigt Verteidigungs-Aufträge");
+  ok(/5× Salvenwerfer/.test(await page.textContent("#def-box")), "Übersicht zeigt Verteidigungs-Aufträge");
   await shot(handy ? "handy-uebersicht" : "desktop-uebersicht");
 
   await Z(() => { const q = window.SS.app.zustand.planeten[0].verteidigungsauftraege, a = q[0], d = a.ende - a.start; a.start = Date.now() - d - 2000; a.ende = Date.now() - 2000; const b = q[1], db = b.ende - b.start; b.start = a.ende; b.ende = a.ende + db; });
   await sleep(1500);
-  ok((await anzahl("raketenbatterie")) === 5, "5 Raketenbatterien fertig");
+  ok((await anzahl("raketenbatterie")) === 5, "5 Salvenwerfer fertig");
   await geheZu("#verteidigung", "verteidigung");
   ok(/^5$/.test((await page.textContent('[data-def-anzahl="raketenbatterie"]')).trim()), "Kachel: Anzahl 5");
   ok(await ueberlauf() <= 0, "Verteidigung: kein waagrechter Überlauf");
@@ -168,8 +168,8 @@ async function lauf(browser, g) {
   await shot(handy ? "handy-simulator" : "desktop-simulator");
 
   // Offline
-  await page.fill('input[data-def-menge="maschinennest"]', "3");
-  await page.click('article[data-def="maschinennest"] button[data-aktion="def-bauen"]'); await sleep(250);
+  await page.fill('input[data-def-menge="laserturm"]', "3");
+  await page.click('article[data-def="laserturm"] button[data-aktion="def-bauen"]'); await sleep(250);
   const pid = await Z(() => window.SS.app.aktivId);
   await page.click(handy ? "#knopf-menue-auf" : "#knopf-spieler-wechseln").catch(() => {});
   if (handy) { await sleep(300); await page.click("#knopf-spieler-wechseln"); }
@@ -183,7 +183,7 @@ async function lauf(browser, g) {
   await page.waitForSelector('#bildschirm-spiel.aktiv');
   ok(await page.isVisible("#dialog") && /Werft:\s*3 Verteidigung/.test(await page.textContent("#dialog")), "Offline: Anlagen beim Neuladen fertig (Willkommen-Dialog)");
   if (await page.isVisible("#dialog")) await page.click("#dialog-ok");
-  ok((await anzahl("maschinennest")) === 3, "3 Maschinen-Nester nach Offline-Zeit");
+  ok((await anzahl("laserturm")) === 3, "3 Laser-Türme nach Offline-Zeit");
 
   // Master
   await page.click("#knopf-master"); await sleep(200);

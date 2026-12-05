@@ -108,7 +108,7 @@ test("KI zieht sofort nach, wenn der Spieler Flotte verliert (kein Warten auf de
   assert.ok(nachher < vorher * 0.5, vorher + " → " + nachher);
 });
 
-test("0.31.0 Start-Wache: Piraten/Rivalen haben von Anfang an 1 Raketenbatterie; 2 Kl. Frachter verlieren, +1 Kl. Drohne gewinnt; Migration v5", () => {
+test("0.31.0 Start-Wache: Piraten/Rivalen haben von Anfang an 1 Salvenwerfer; 2 Kl. Frachter verlieren, +1 Kl. Drohne gewinnt; Migration v5", () => {
   const { SS, z, KI } = welt(150, { kleiner_frachter: 2, kleine_drohne: 1 });
   const TP = SS.kern.testphase, fk = KI.flottenkraft(z);
   for (const art of ["pirat", "rivale"]) {

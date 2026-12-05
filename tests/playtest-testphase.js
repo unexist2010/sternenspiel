@@ -92,7 +92,7 @@ async function lauf(browser, g) {
   ok((await Z(() => window.SS.app.zustand.flotten.length)) === 0 && Math.abs((await Z(() => window.SS.app.zustand.rohstoffe.metall)) - met) < 1e6, "Transport: entladen, Frachter zurück");
   // Spionage beider Gegner
   for (const k of gk) await senden({ spionagesonde: 1 }, k, "spionieren");
-  ok(await page.isVisible("#box-spionage") && /Kleine Drohne|Maschinennest/.test(await page.textContent("#spionage-bericht")), "Spionageberichte sichtbar");
+  ok(await page.isVisible("#box-spionage") && /Kleine Drohne|Salvenwerfer|Laser-Turm/.test(await page.textContent("#spionage-bericht")), "Spionageberichte sichtbar");
   ok(/Bodenbewegungen/.test(await page.textContent("#spionage-bericht")), "Spionage: Bodenbewegungs-Hinweis sichtbar");
   const tr = (i) => Z((i) => JSON.parse(JSON.stringify(window.SS.app.zustand.gegner[i].truemmer)), i);
   const roh = () => Z(() => ({ m: window.SS.app.zustand.rohstoffe.metall, s: window.SS.app.zustand.rohstoffe.silizium }));

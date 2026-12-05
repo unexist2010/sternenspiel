@@ -32,7 +32,7 @@
     NACHWUCHS: { siedler: 0.15, pirat: 0.35, rivale: 0.25 } // Anteil des Defizits, der pro Tag nachwächst
   };
   var MIX = { // Aufteilung des Militärwerts (Rohstoff-Äquivalent); Siedler: Verteidigung + nur zivile Schiffe (0.30.0)
-    siedler: { def: 1, schiffe: 0, zivil: 1, defListe: ["raketenbatterie", "laserturm", "maschinennest", "pulslaser", "schildkuppel"], kampf: [], ziv: ["kleiner_frachter", "mittlerer_frachter", "grosser_frachter"] },
+    siedler: { def: 1, schiffe: 0, zivil: 1, defListe: ["raketenbatterie", "laserturm", "pulslaser", "schildkuppel"], kampf: [], ziv: ["kleiner_frachter", "mittlerer_frachter", "grosser_frachter"] },
     pirat: { def: 0.15, schiffe: 0.85, zivil: 0.1, defListe: ["raketenbatterie", "laserturm"], kampf: ["kleine_drohne", "mittlere_drohne", "korvette", "fregatte"], ziv: ["kleiner_frachter"] },
     rivale: { def: 0.45, schiffe: 0.55, zivil: 0.3, defListe: ["raketenbatterie", "laserturm", "pulslaser", "ionengeschuetz"], kampf: ["kleine_drohne", "korvette", "fregatte", "zerstoerer"], ziv: ["kleiner_frachter", "mittlerer_frachter"] }
   };

@@ -26,7 +26,7 @@
   function namen(o, art) {
     if (o === null) return "<i>nicht aufgeklärt</i>";
     var D = SS.DATEN, ids = Object.keys(o || {});
-    return ids.length ? ids.map(function (id) { var d = art === "s" ? D.schiffNachId(id) : D.verteidigungNachId(id); return esc(d ? d.name : id) + " " + F().zahl(o[id]); }).join(", ") : "keine";
+    return ids.length ? ids.map(function (id) { var name = art === "s" ? ((D.schiffNachId(id) || {}).name) : (D.verteidigungName ? D.verteidigungName(id) : ((D.verteidigungNachId(id) || {}).name)); return esc(name || id) + " " + F().zahl(o[id]); }).join(", ") : "keine";
   }
   var RS = [["metall", "Metall"], ["silizium", "Silizium"], ["rohoel", "Rohöl"], ["kunststoff_t1", "Kunststoff T1"], ["kunststoff_t2", "Kunststoff T2"], ["kunststoff_t3", "Kunststoff T3"]];
   /** Rohstoffe im Spionagebericht (Metall/Silizium/Rohöl immer, Kunststoff nur wenn vorhanden). 0.30.0: null = nicht aufgeklärt. */

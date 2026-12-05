@@ -39,8 +39,7 @@ Frühe Schiffe ohne/mit kleiner Energiehülle (Metallfokus); ab Korvette Energie
 
 | Verteidigung | Angriff | Energiehülle |
 |---|---|---|
-| Maschinen-Nest | 40 | 0 |
-| Raketenbatterie | 40 | 0 |
+| Salvenwerfer (id raketenbatterie) | 40 | 0 |
 | Laserturm | 130 | 50 |
 | Pulslaser | 550 | 200 |
 | Railgun-Turm (id magnetkanone) | 500 | 800 |
@@ -50,9 +49,10 @@ Frühe Schiffe ohne/mit kleiner Energiehülle (Metallfokus); ab Korvette Energie
 
 ## Beispielkämpfe (Early / Mid / Late)
 ```
-E1 Early: 15 Kl. Drohnen vs 10 Raketenbatterie + 10 Maschinen-Nest
+E1 Early (historisch, vor 0.33.2): 15 Kl. Drohnen vs 10 Raketenbatterie + 10 Maschinen-Nest
   A {"kleine_drohne":15} vs B {"raketenbatterie":10,"maschinennest":10} 
-  → Sieger A, Runden 5, Rest A [kleine_drohne:5] B [raketenbatterie:0 maschinennest:0], Wertverlust A 67% B 100% 
+  → Sieger A, Runden 5, Rest A [kleine_drohne:5] B [raketenbatterie:0 maschinennest:0], Wertverlust A 67% B 100%
+  (0.33.2: Maschinen-Nest entfällt; Raketenbatterie heißt Salvenwerfer, id unverändert.)
 E2 Early: 20 Kl. Drohnen vs 30 Laser-Türme (Laser gegen Metall schwach)
   A {"kleine_drohne":20} vs B {"laserturm":30} 
   → Sieger offen, Runden 6, Rest A [kleine_drohne:10] B [laserturm:5], Wertverlust A 50% B 83% 

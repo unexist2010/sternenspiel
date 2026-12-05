@@ -14,7 +14,7 @@ const S = { // id: [kosten M+Si, verbund?, waffen, angriff, energie, wertKosten(
   schlachtschiff: [90000, 1, { plasma: .5, railgun: .5 }, 1300, 3000, 105000], traeger: [120000, 1, { raketen: .6, laser: .4 }, 600, 4500, 140000],
   koloss: [650000, 1, { plasma: .6, ionen: .4 }, 8000, 20000, 750000], titan: [6000000, 1, { plasma: .6, railgun: .3, gatling: .1 }, 60000, 200000, 7000000, true],
   // Verteidigung
-  maschinennest: [2000, 0, { gatling: 1 }, 40, 0, 2000], raketenbatterie: [2000, 0, { raketen: 1 }, 40, 0, 2000], laserturm: [2000, 0, { laser: 1 }, 130, 50, 2000],
+  raketenbatterie: [2000, 0, { raketen: 1 }, 40, 0, 2000], laserturm: [2000, 0, { laser: 1 }, 130, 50, 2000],
   pulslaser: [8000, 0, { laser: .7, ionen: .3 }, 550, 200, 8000], magnetkanone: [35000, 0, { railgun: 1 }, 500, 800, 37000],
   ionengeschuetz: [8000, 0, { ionen: 1 }, 650, 500, 8000], plasmaturm: [100000, 0, { plasma: 1 }, 2200, 2500, 130000] };
 const ARG = process.argv.slice(2);

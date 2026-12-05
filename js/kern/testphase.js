@@ -25,6 +25,7 @@
     }).map(function (x) {
       var sch = {}, def = {};
       if (x.schiffe) { x.schiffe = Object.assign({}, x.schiffe); D().ersetzeEntfernteSchiffe(x.schiffe); } // 0.33.0: Aufklärer → Kl. Drohnen
+      if (x.verteidigung) { x.verteidigung = Object.assign({}, x.verteidigung); if (D().ersetzeEntfernteVerteidigung) D().ersetzeEntfernteVerteidigung(x.verteidigung); } // 0.33.2: Maschinen-Nest → Salvenwerfer (id raketenbatterie)
       Object.keys(x.schiffe || {}).forEach(function (id) { var n = Math.floor(Number(x.schiffe[id]) || 0); if (n > 0 && D().schiffNachId(id)) sch[id] = n; });
       Object.keys(x.verteidigung || {}).forEach(function (id) { var n = Math.floor(Number(x.verteidigung[id]) || 0); if (n > 0 && D().verteidigungNachId(id)) def[id] = n; });
       var t = leerT();
@@ -261,7 +262,7 @@
       { id: "alpha", name: "Testgegner Alpha", sektor: nb[1].sektor, system: nb[1].system, planet: nb[1].planet,
         schiffe: { kleine_drohne: 4 }, verteidigung: { raketenbatterie: 1 }, solarsatelliten: 0, rohstoffe: { metall: 60000, silizium: 40000, rohoel: 20000, kunststoff_t1: 3000, kunststoff_t2: 1000 }, truemmer: leerT() },
       { id: "beta", name: "Testgegner Beta", sektor: nb[2].sektor, system: nb[2].system, planet: nb[2].planet,
-        schiffe: { kleine_drohne: 1 }, verteidigung: { maschinennest: 2, laserturm: 2 }, solarsatelliten: 0, rohstoffe: { metall: 30000, silizium: 20000, rohoel: 10000 }, truemmer: leerT() }
+        schiffe: { kleine_drohne: 1 }, verteidigung: { raketenbatterie: 2, laserturm: 2 }, solarsatelliten: 0, rohstoffe: { metall: 30000, silizium: 20000, rohoel: 10000 }, truemmer: leerT() }
     ];
     z.flotten = []; // ANNAHME: laufende Flüge verwerfen (sauberer Testbeginn)
     z.favoriten = z.favoriten || [];

@@ -481,8 +481,7 @@ Netzwerk: die Stufen der n besten Forschungseinrichtungen weiterer Planeten zäh
 
 | Anlage | Phase | Waffen | Hülle | Kosten | Angriff / Energiehülle | Max | Voraussetzungen |
 |---|---|---|---|---|---|---|---|
-| Maschinen-Nest | boden | gatling 100 % | leichtmetall | metall 1.500, silizium 500 | 60 / 0 | – | VW 1 |
-| Raketenbatterie | boden | raketen 100 % | leichtmetall | metall 2.000 | 80 / 0 | – | VW 1 |
+| Salvenwerfer (id raketenbatterie) | boden | raketen 100 % | leichtmetall | metall 2.000 | 80 / 0 | – | VW 1 |
 | Laser-Turm | boden | laser 100 % | leichtmetall | metall 1.500, silizium 500 | 100 / 25 | – | VW 2, energie 1, laser 3 |
 | Puls-Laser | boden | laser 70 % / ionen 30 % | leichtmetall | metall 6.000, silizium 2.000 | 250 / 100 | – | VW 4, energie 3, laser 6 |
 | Magnetkanone | boden | railgun 100 % | leichtmetall | metall 20.000, silizium 15.000, rohoel 2.000 | 1100 / 200 | – | VW 6, energie 6, waffen 3, schild 1 |
@@ -641,9 +640,9 @@ Siehe CHANGELOG 0.20.0 und `js/kern/ki.js` (Konstanten `SS.kern.ki.K`).
 
 ## Piraten-Startwache (0.31.0, Sandro pt112u/t113u)
 
-- `SS.BALANCE.KI_STAERKE.START_WACHE = { pirat: 1, rivale: 1 }`: Mindestbestand der billigsten Verteidigung aus der KI-Verteidigungsliste (Raketenbatterie), auch bei 0 Flottenkraft.
+- `SS.BALANCE.KI_STAERKE.START_WACHE = { pirat: 1, rivale: 1 }`: Mindestbestand der billigsten Verteidigung aus der KI-Verteidigungsliste (Salvenwerfer, id `raketenbatterie`), auch bei 0 Flottenkraft.
 - Ziel: 2 Kl. Frachter allein verlieren; 1–3 der kleinsten Kampfschiffe gewinnen mit höchstens kleinen Verlusten.
-- Kampfsimulation (deterministisch, Spieler ohne Forschung) gegen 1 Raketenbatterie:
+- Kampfsimulation (deterministisch, Spieler ohne Forschung) gegen 1 Salvenwerfer:
 
   | Angreifer | Ergebnis | Verluste |
   |---|---|---|
@@ -697,3 +696,11 @@ Siehe CHANGELOG 0.20.0 und `js/kern/ki.js` (Konstanten `SS.kern.ki.K`).
 
 - Gruppen (Kampfschiffe, Hilfsschiffe, Spezial bzw. Bodengeschütze, Schutzschilde, Orbitalverteidigung) als `<details>` mit Kopf ▾/▸, Name und Anzahl; Zustand je Spieler in `einstellungen.werftGruppenZu` / `vertGruppenZu` (Standard: alle offen).
 - Globale Checkbox „Nicht baubare ausblenden“ (`werftNurBaubar` / `vertNurBaubar`). Leere Klasse: Kopf „0 baubar“ plus Hinweis. Master blendet nichts aus.
+
+
+## Release 0.33.2 – Maschinen-Nest entfernt, Salvenwerfer (Sandro pt133u/pt135u)
+
+- **Maschinen-Nest entfernt** (Anlagenliste 10 → **9**, `SS.DATEN.VERTEIDIGUNG_ANZAHL_SOLL = 9`). Waffentyp `gatling` bleibt bei den Schiffen.
+  - **Migration (bei jedem Laden, idempotent):** Bestand auf allen Planeten (inkl. Kolonien), bei Testgegnern und KI-NPCs sowie in gespeicherten Spionageberichten → **Salvenwerfer 1:1** (id `raketenbatterie`, auf vorhandenen Bestand dazuaddiert). Offene Verteidigungsaufträge werden **voll erstattet** (nach Zeit schon fertige, noch nicht gutgeschriebene Stücke zählen als Bestand), spätere Aufträge rücken auf. Alte Kampfberichte behalten den Namen. Spielstandversion bleibt 13.
+  - Implementierung: `SS.DATEN.entfernteVerteidigung` / `ersetzeEntfernteVerteidigung` (js/data/verteidigung.js), `zustand.migriere`, `testphase.bereinige`.
+- **Anzeigename:** Raketenbatterie → **Salvenwerfer** (id unverändert `raketenbatterie`). Beschreibung: „Feuert Salven kleiner Raketen – zerlegt Metallhüllen.“ Kein „OGame-Raketenwerfer“ mehr im Infotext. Bilder unverändert (neue folgen später).

@@ -102,7 +102,7 @@ test("Migration z.ki.v=6: Siedler-Lager über dem neuen Soll wird einmalig gekap
   assert.ok(KI.npcs(z3).find((x) => x.id === s.id).rohstoffe.metall >= 1, "kein zweites Kappen nötig, Wachstum bleibt");
 });
 
-test("Balance: 1 Kl. Drohne schlägt die Piraten-Startwache (1 Raketenbatterie) ohne Verlust, 2 Kl. Frachter verlieren, Frühe Siedler ungeschützt", () => {
+test("Balance: 1 Kl. Drohne schlägt die Piraten-Startwache (1 Salvenwerfer) ohne Verlust, 2 Kl. Frachter verlieren, Frühe Siedler ungeschützt", () => {
   const { SS, z } = neu(), KI = SS.kern.ki, K = SS.kern.kampf, TP = SS.kern.testphase;
   z.punkte = 100;
   const pirat = { ki: { art: "pirat", faktor: 0.5, seit: 0, tfSeit: null } };

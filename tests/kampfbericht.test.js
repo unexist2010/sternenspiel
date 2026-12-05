@@ -12,7 +12,7 @@ function setup() {
 
 test("Rundenprotokoll: je Runde und Typ Start + Verluste; nächste Runde startet mit Rest", () => {
   const { z, p, KA } = setup();
-  p.verteidigung = { raketenbatterie: 30, maschinennest: 20, orbitalverteidigungsplattform: 1 };
+  p.verteidigung = { raketenbatterie: 50, orbitalverteidigungsplattform: 1 };
   const b = KA.simuliere(z, p, { angreifer: { schwere_drohne: 40 } });
   for (const ph of b.phasen) {
     ph.runden.forEach((r, i) => {

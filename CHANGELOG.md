@@ -1,5 +1,14 @@
 # Changelog – Sternenspiel
 
+## [0.33.2] – 2026-12-05 – Maschinen-Nest entfernt, Raketenbatterie heißt Salvenwerfer (Sandro pt133u/pt135u)
+
+- **Maschinen-Nest entfernt** (Verteidigungsliste 10 → **9** Anlagen, `SS.DATEN.VERTEIDIGUNG_ANZAHL_SOLL = 9`). Der Waffentyp Maschinengewehr (`gatling`) bleibt bei den Schiffen.
+  - Alte Spielstände: Maschinen-Nester auf jedem Planeten (auch Kolonien) werden **1:1 zu Salvenwerfern** (id `raketenbatterie`, auf vorhandenen Bestand dazuaddiert). Dasselbe gilt für KI-/NPC-Planeten, Testgegner und gespeicherte Spionageberichte.
+  - Offene Verteidigungsaufträge für Maschinen-Nester werden **voll erstattet**. Nach Zeit schon fertige, noch nicht gutgeschriebene Stücke zählen als Bestand, spätere Aufträge rücken auf. Die Umwandlung läuft beim Laden und ist wiederholbar ohne Wirkung. Alte Kampfberichte behalten den Namen „Maschinen-Nest“.
+- **Raketenbatterie heißt Salvenwerfer** (interne id bleibt `raketenbatterie`, Spielstände brauchen keine Umbenennung). Beschreibung: „Feuert Salven kleiner Raketen – zerlegt Metallhüllen.“ Der Hinweis „OGame-Raketenwerfer“ entfällt. Die Bilder bleiben vorerst unverändert.
+- KI-Erzeugung setzt keine Maschinen-Nester mehr an (Siedler-Liste: Salvenwerfer, Laser-Turm, Puls-Laser, Schildkuppel). Testgegner Beta startet mit 2 Salvenwerfern statt 2 Nestern.
+- Neues Test-Set `tests/release-0332.test.js`.
+
 ## [0.33.1] – 2026-12-04 – Werft-Klassen einklappbar, nicht baubare ausblenden (Sandro pt125u)
 
 - **Klassen einklappbar:** Kampfschiffe, Hilfsschiffe und Spezial (und auf der Verteidigungsseite Bodengeschütze, Schutzschilde, Orbitalverteidigung) haben eine Kopfzeile mit ▾/▸, Name und Anzahl. Antippen klappt die Gruppe zu oder auf. Der Zustand liegt je Spieler im Spielstand (`einstellungen.werftGruppenZu` / `vertGruppenZu`) und bleibt über das Laden erhalten.

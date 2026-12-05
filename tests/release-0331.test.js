@@ -66,9 +66,12 @@ test("Verteidigung: gleiche Klassen- und Filterlogik", () => {
   assert.match(html, /id="vert-gruppe-geschuetz" data-def-gruppe="geschuetz">/);
   assert.match(html, /id="vert-gruppe-schild"[^>]* open/);
   assert.match(html, /data-aktion="vert-filter" checked/);
-  // Maschinen-Nest braucht nur VW 1
+  // Salvenwerfer (id raketenbatterie) braucht nur VW 1 (Maschinen-Nest seit 0.33.2 entfernt)
   assert.match(html, /Bodengeschütze<\/span><span class="box-zahl">\d+ baubar<\/span>/);
-  assert.match(html, /data-def="maschinennest"/);
+  assert.match(html, /data-def="raketenbatterie"/);
+  assert.match(html, /Salvenwerfer/);
+  assert.doesNotMatch(html, /data-def="maschinennest"/);
+  assert.doesNotMatch(html, /Raketenbatterie/);
 });
 
 test("Migration setzt Filter- und Klapp-Felder, bestehende Werte bleiben", () => {

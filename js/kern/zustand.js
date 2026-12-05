@@ -312,6 +312,26 @@
         }
       }
       if (p.schiffe) SS.DATEN.ersetzeEntfernteSchiffe(p.schiffe);
+      // 0.33.2 (Sandro pt133u): Maschinen-Nest entfernt – Bestände 1:1 → Salvenwerfer (id raketenbatterie, dazuaddiert);
+      // offene Verteidigungsaufträge voll erstattet (nach Zeit fertige, noch nicht gutgeschriebene Stücke zählen als Bestand).
+      // Läuft bei jedem Laden, ist idempotent.
+      var EV = SS.DATEN.entfernteVerteidigung, jetztDef = Date.now();
+      if (Array.isArray(p.verteidigungsauftraege) && EV) {
+        p.verteidigung = p.verteidigung && typeof p.verteidigung === "object" ? p.verteidigung : {};
+        for (var di = 0; di < p.verteidigungsauftraege.length; di++) {
+          var da = p.verteidigungsauftraege[di];
+          if (!da || !EV[da.id]) continue;
+          var dFertig = Math.max(0, Math.floor(Number(da.fertig) || 0)), dMenge = Math.max(0, Math.floor(Number(da.menge) || 0)), dSm = Number(da.stueckMs) || 0;
+          var dZeitFertig = dSm > 0 && isFinite(da.start) ? Math.max(dFertig, Math.min(dMenge, Math.floor((jetztDef - da.start) / dSm + 1e-9))) : dFertig;
+          if (dZeitFertig > dFertig) p.verteidigung[da.id] = (Math.floor(Number(p.verteidigung[da.id]) || 0)) + (dZeitFertig - dFertig);
+          var dRest = Math.max(0, dMenge - dZeitFertig), dFrei = Math.max(0, (Number(da.ende) || 0) - Math.max(jetztDef, Number(da.start) || 0));
+          if (da.stueckKosten && typeof da.stueckKosten === "object") Object.keys(da.stueckKosten).forEach(function (r) { if (r in z.rohstoffe) z.rohstoffe[r] += (Number(da.stueckKosten[r]) || 0) * dRest; });
+          p.verteidigungsauftraege.splice(di, 1);
+          for (var dk = di; dk < p.verteidigungsauftraege.length; dk++) { if (p.verteidigungsauftraege[dk]) { p.verteidigungsauftraege[dk].start -= dFrei; p.verteidigungsauftraege[dk].ende -= dFrei; } }
+          di--;
+        }
+      }
+      if (p.verteidigung) SS.DATEN.ersetzeEntfernteVerteidigung(p.verteidigung);
     });
     if (Array.isArray(z.flotten)) z.flotten.forEach(function (f) { // Flotten im Flug
       if (!f || !f.schiffe || typeof f.schiffe !== "object") return;
@@ -359,6 +379,10 @@
     z.truemmerfelder = Array.isArray(z.truemmerfelder) ? z.truemmerfelder : [];
     z.ereignisse = Array.isArray(z.ereignisse) ? z.ereignisse : [];
     if (SS.kern.nachrichten) SS.kern.nachrichten.migriere(z); // 0.23.0 Nachrichten (alte Berichte übernommen)
+    // 0.33.2: Maschinen-Nest in gespeicherten Spionageberichten 1:1 zu Salvenwerfern, id raketenbatterie (Kampfberichte behalten den Namen)
+    var spioDef = function (b) { if (b && b.verteidigung && typeof b.verteidigung === "object" && !Array.isArray(b.verteidigung) && SS.DATEN.ersetzeEntfernteVerteidigung) SS.DATEN.ersetzeEntfernteVerteidigung(b.verteidigung); };
+    if (z.letzterSpionagebericht) spioDef(z.letzterSpionagebericht);
+    (z.nachrichten || []).forEach(function (n) { if (n && n.daten) spioDef(n.daten); });
     z.einstellungen = z.einstellungen || {};
     if (typeof z.einstellungen.schildAutoaktivierung !== "boolean") z.einstellungen.schildAutoaktivierung = true;
     z.einstellungen.master = z.einstellungen.master === true;

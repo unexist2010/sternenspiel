@@ -15,10 +15,13 @@ function setup(geb = {}, roh = {}, fo = {}) {
 }
 const ALLE_FO = { energie: 20, laser: 20, ionen: 20, plasma: 20, emp: 20, waffen: 20, schild: 20, panzerung: 20, roboter: 20, computer: 20, spionage: 20, hyperspace: 20, verbrennung: 20, impuls: 20, hyperraumantrieb: 20 };
 
-test("Daten: 10 Anlagen (9 Verteidigung + Orbitalplattform), Gruppen, Bilder, gültige Bezüge", () => {
+test("Daten: 9 Anlagen (8 Boden + Orbitalplattform, ohne Maschinen-Nest), Gruppen, Bilder, gültige Bezüge", () => {
   const { D } = setup();
-  assert.equal(D.verteidigung.length, D.VERTEIDIGUNG_ANZAHL_SOLL); assert.equal(D.verteidigung.length, 10);
-  gleich(D.verteidigung.map((d) => d.id).sort(), ["festungsschild", "ionengeschuetz", "laserturm", "magnetkanone", "maschinennest", "orbitalverteidigungsplattform", "plasmaturm", "pulslaser", "raketenbatterie", "schildkuppel"]);
+  assert.equal(D.verteidigung.length, D.VERTEIDIGUNG_ANZAHL_SOLL); assert.equal(D.verteidigung.length, 9);
+  gleich(D.verteidigung.map((d) => d.id).sort(), ["festungsschild", "ionengeschuetz", "laserturm", "magnetkanone", "orbitalverteidigungsplattform", "plasmaturm", "pulslaser", "raketenbatterie", "schildkuppel"]);
+  assert.equal(D.verteidigungNachId("maschinennest"), null);
+  assert.equal(D.verteidigungNachId("raketenbatterie").name, "Salvenwerfer");
+  assert.ok(D.waffentypNachId("gatling"), "Waffentyp gatling bleibt für Schiffe");
   const fs = require("fs"), path = require("path");
   for (const d of D.verteidigung) {
     assert.ok(fs.existsSync(path.join(__dirname, "..", d.bild)), d.id + " Bild");
@@ -75,9 +78,9 @@ test("Bau: ohne Verteidigungswerft gesperrt; Kosten, Einzel-Lieferung, Abbrechen
 
 test("Offline + Master: simuliereBis liefert; Master sofort/kostenlos, Werft nötig", () => {
   const { z, p, VT, P, Bau } = setup({ verteidigungswerft: 1 }, VIEL, ALLE_FO);
-  VT.starte(z, p, "maschinennest", 5, T0);
+  VT.starte(z, p, "raketenbatterie", 5, T0);
   P.simuliereBis(z, T0 + 1000 * STD);
-  assert.equal(VT.anzahl(p, "maschinennest"), 5); assert.equal(p.verteidigungsauftraege.length, 0);
+  assert.equal(VT.anzahl(p, "raketenbatterie"), 5); assert.equal(p.verteidigungsauftraege.length, 0);
   assert.ok(z.statistik.verteidigungGebaut >= 5 || z.statistik.verteidigungGebaut === undefined);
   const s2 = setup({}, {}, {});
   s2.z.einstellungen.master = true;
@@ -121,7 +124,7 @@ test("Kampf: Verteilung Startplatz/Hangar; simuliere ändert nichts; Orbit vor B
   assert.equal(JSON.stringify(z), vorher, "Simulation verändert den Spielstand nicht");
   gleich(b.phasen.map((x) => x.id), ["orbit", "boden"]);
   assert.ok(b.orbit.some((x) => x.id === "orbitalverteidigungsplattform"), "Plattform kämpft im Orbit");
-  assert.ok(b.boden.some((x) => x.id === "raketenbatterie"), "Raketenbatterie am Boden");
+  assert.ok(b.boden.some((x) => x.id === "raketenbatterie"), "Salvenwerfer am Boden");
   assert.equal(b.live.schnellfeuer, undefined);
 });
 
@@ -170,7 +173,7 @@ test("0.17.0: Railgun ignoriert Energiehülle, Metallhülle 0 = tot, EMP nur am 
 test("Planetenschild absorbiert Bodenschaden; Reparatur + Schrott ≤ 50 %, Bergung 50–75 % / Orbit 80 %; anwenden", () => {
   const { z, p, KA, SS } = setup({ verteidigungswerft: 1 });
   const K = SS.BALANCE.KAMPF;
-  p.verteidigung = { maschinennest: 50, schildkuppel: 1 };
+  p.verteidigung = { raketenbatterie: 50, schildkuppel: 1 };
   const b = KA.simuliere(z, p, { angreifer: { schwere_drohne: 40 } });
   assert.ok(b.schild && b.schild.start > 0);
   assert.ok(b.phasen[1].runden.some((r) => r.schildAbsorb > 0), "Schild fängt ab");
@@ -183,12 +186,12 @@ test("Planetenschild absorbiert Bodenschaden; Reparatur + Schrott ≤ 50 %, Berg
   for (const x of stark.boden) assert.equal(x.repariert + x.zerstoert, x.verloren);
   KA.anwenden(z, p, stark);
   assert.ok(p.truemmer.orbit.metall >= 0 && p.truemmer.boden.metall > 0, "Schrott am Boden");
-  assert.ok((p.verteidigung.maschinennest || 0) < 50);
+  assert.ok((p.verteidigung.raketenbatterie || 0) < 50);
 });
 
 test("t27u: Planetenschild ohne Cooldown; Orbitalplattform 100 % wieder da außer bei Titan", () => {
   const { z, p, KA } = setup({ verteidigungswerft: 1 });
-  p.verteidigung = { maschinennest: 10, schildkuppel: 1, orbitalverteidigungsplattform: 5 };
+  p.verteidigung = { raketenbatterie: 10, schildkuppel: 1, orbitalverteidigungsplattform: 5 };
   const b = KA.simuliere(z, p, { angreifer: { schlachtschiff: 300 } });
   assert.ok(b.schild.gefallen && b.schild.wiederAktiv);
   const sk = b.boden.find((x) => x.id === "schildkuppel"); assert.equal(sk.verloren, 0, "Schild nie zerstört");

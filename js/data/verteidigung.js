@@ -1,9 +1,10 @@
 /*
  * Sternenspiel – Verteidigungsanlagen (Kapitel 5 „Verteidigung“, 0.12.0). ALLE Verteidigungswerte zentral hier.
  *
- * FEST (Sandro 2026-10-31): Rollen/Namen nach OGame – Raketenbatterie, Laser-Turm, Puls-Laser, Railgun-Turm (id magnetkanone), Ionen-Geschütz,
- *   Plasma-Turm, Schildkuppel, Festungsschild, Maschinen-Nest (früh); Bau über die Verteidigungswerft;
+ * FEST (Sandro 2026-10-31): Rollen/Namen – Salvenwerfer (id raketenbatterie), Laser-Turm, Puls-Laser, Railgun-Turm (id magnetkanone), Ionen-Geschütz,
+ *   Plasma-Turm, Schildkuppel, Festungsschild; Bau über die Verteidigungswerft;
  *   Orbitalverteidigungsplattform ist KEIN Schiff mehr, sondern Verteidigung (Phase Orbit), 6 Stufenbilder bleiben.
+ *   0.33.2 (Sandro pt133u/pt135u): Maschinen-Nest entfernt (9 Anlagen); Anzeigename Raketenbatterie → Salvenwerfer (id bleibt raketenbatterie). Waffentyp gatling bleibt bei Schiffen.
  *   Zwei Hüllen je Anlage: Metallhülle + Energiehülle.
  * ANNAHME (Sandro prüft – OFFENE-PUNKTE Frage 21): alle Kosten, Angriffswerte, Energiehüllen, Waffenanteile, Voraussetzungen,
  *   Höchstanzahl der Schilde (je 1) und die Wirkung der Schilde als gemeinsamer Planetenschild.
@@ -24,7 +25,7 @@
   "use strict";
   var SS = (g.SS = g.SS || {});
   SS.DATEN = SS.DATEN || {};
-  SS.DATEN.VERTEIDIGUNG_ANZAHL_SOLL = 10; // 9 Boden (Sandro) + Orbitalverteidigungsplattform
+  SS.DATEN.VERTEIDIGUNG_ANZAHL_SOLL = 9; // 8 Boden (Sandro, 0.33.2 ohne Maschinen-Nest) + Orbitalverteidigungsplattform
 
   SS.DATEN.verteidigungGruppen = Object.freeze([
     { id: "geschuetz", name: "Bodengeschütze" },
@@ -34,16 +35,11 @@
 
   var V = function (id, st) { return { id: id, stufe: st }; };
   var L = [
-    { id: "maschinennest", name: "Maschinen-Nest", gruppe: "geschuetz", phase: "boden", kosten: { metall: 1500, silizium: 500 },
-      huelle: "leichtmetall", waffen: { gatling: 1 }, angriff: 40, energie: 0,
-      vor: { verteidigungswerft: 1, forschung: [] },
-      beschreibung: "Billige Frühverteidigung – Maschinengewehr gegen Metallhüllen.",
-      info: "Reine Metallhülle. Gut gegen frühe Drohnen, schwach gegen Energiehüllen." },
-    { id: "raketenbatterie", name: "Raketenbatterie", gruppe: "geschuetz", phase: "boden", kosten: { metall: 2000 },
+    { id: "raketenbatterie", name: "Salvenwerfer", gruppe: "geschuetz", phase: "boden", kosten: { metall: 2000 },
       huelle: "leichtmetall", waffen: { raketen: 1 }, angriff: 40, energie: 0,
       vor: { verteidigungswerft: 1, forschung: [] },
-      beschreibung: "Günstigste Anlage – Raketen zerlegen Metallhüllen.",
-      info: "OGame-Raketenwerfer. Gegen Energiehüllen fast wirkungslos, nach deren Zusammenbruch sehr stark." },
+      beschreibung: "Feuert Salven kleiner Raketen – zerlegt Metallhüllen.",
+      info: "Günstigste Anlage. Gegen Energiehüllen fast wirkungslos, nach deren Zusammenbruch sehr stark." },
     { id: "laserturm", name: "Laser-Turm", gruppe: "geschuetz", phase: "boden", kosten: { metall: 1500, silizium: 500 },
       huelle: "leichtmetall", waffen: { laser: 1 }, angriff: 130, energie: 50,
       vor: { verteidigungswerft: 2, forschung: [V("energie", 1), V("laser", 3)] },
@@ -95,6 +91,26 @@
   SS.DATEN.verteidigung = Object.freeze(L);
   SS.DATEN.verteidigungIds = Object.freeze(L.map(function (d) { return d.id; }));
   SS.DATEN.verteidigungNachId = function (id) { for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; };
+  // 0.33.2 (Sandro pt133u/pt135u): Maschinen-Nest entfernt. Alte Bestände (Planet, KI/NPC, Spionageberichte) werden 1:1 zu Salvenwerfern (id raketenbatterie, dazuaddiert). Offene Bauaufträge werden voll erstattet.
+  SS.DATEN.entfernteVerteidigung = Object.freeze({ maschinennest: Object.freeze({ zu: "raketenbatterie", name: "Maschinen-Nest" }) });
+  /** Wandelt entfernte Verteidigungs-IDs in einer Zuordnung { id: Anzahl } um (verändert das Objekt; idempotent, 1:1 dazuaddiert). → Anzahl der umgewandelten alten Anlagen */
+  SS.DATEN.ersetzeEntfernteVerteidigung = function (o) {
+    var weg = 0;
+    if (!o || typeof o !== "object") return 0;
+    Object.keys(SS.DATEN.entfernteVerteidigung).forEach(function (id) {
+      var n = Math.floor(Number(o[id]) || 0), e = SS.DATEN.entfernteVerteidigung[id];
+      if (id in o) delete o[id];
+      if (n <= 0) return;
+      weg += n; o[e.zu] = (Math.floor(Number(o[e.zu]) || 0)) + n;
+    });
+    return weg;
+  };
+  SS.DATEN.verteidigungName = function (id) {
+    var d = SS.DATEN.verteidigungNachId(id);
+    if (d) return d.name;
+    var e = SS.DATEN.entfernteVerteidigung && SS.DATEN.entfernteVerteidigung[id];
+    return e ? e.name : id;
+  };
   /** Bild je Anzahl (Orbitalplattform: 6 Stufenbilder aus schiffe.js). */
   SS.DATEN.verteidigungBild = function (d, anzahl) { return SS.DATEN.schiffBild ? SS.DATEN.schiffBild(d, anzahl) : d.bild; };
 })(typeof globalThis !== "undefined" ? globalThis : this);
