@@ -1,5 +1,12 @@
 # Changelog – Sternenspiel
 
+## [0.33.3] – 2026-12-06 – Finale Bilder der Bodenverteidigung (Sandro pt141u)
+
+- **8 neue Anlagenbilder** (`assets/verteidigung/<id>.png`, 400×400 wie die Schiffsbilder): Salvenwerfer (Nacht, Salve aus den Rohren), Laser-Turm B, Puls-Laser A, Railgun-Turm A, Ionen-Geschütz (blaue Lanze), Plasma-Turm (grün-violette Bahn), **Schildkuppel** (kleine blaue Kuppel über einer kompakten Kolonie, viel Landschaft drumherum) und **Festungsschild** (große Nacht-Kuppel mit Einschlägen über einer Kolonie – ersetzt das frühere 8C).
+- Die Seite Verteidigung zeigt die Bilder groß (200×200) wie die Schiffe in der Werft; Info-Fenster nutzt dasselbe Bild. Orbitalverteidigungsplattform unverändert (6 Stufenbilder).
+- Technik: `SS.DATEN.verteidigungPngFreigegeben` (wie bei den Schiffen), die alten SVGs bleiben als Fallback. Neuer Test `tests/release-0333.test.js` (Pfad, Existenz, 400×400, Orbitalplattform unverändert, Version) und Screenshot-Skript `tests/screenshot-verteidigung.js`.
+- Version 0.33.3, Cache-Schutz `?v=0.33.3`.
+
 ## [0.33.2] – 2026-12-05 – Maschinen-Nest entfernt, Raketenbatterie heißt Salvenwerfer (Sandro pt133u/pt135u)
 
 - **Maschinen-Nest entfernt** (Verteidigungsliste 10 → **9** Anlagen, `SS.DATEN.VERTEIDIGUNG_ANZAHL_SOLL = 9`). Der Waffentyp Maschinengewehr (`gatling`) bleibt bei den Schiffen.

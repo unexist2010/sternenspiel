@@ -5,6 +5,7 @@
  *   Plasma-Turm, Schildkuppel, Festungsschild; Bau über die Verteidigungswerft;
  *   Orbitalverteidigungsplattform ist KEIN Schiff mehr, sondern Verteidigung (Phase Orbit), 6 Stufenbilder bleiben.
  *   0.33.2 (Sandro pt133u/pt135u): Maschinen-Nest entfernt (9 Anlagen); Anzeigename Raketenbatterie → Salvenwerfer (id bleibt raketenbatterie). Waffentyp gatling bleibt bei Schiffen.
+ *   0.33.3 (Sandro pt141u): finale Bilder der 8 Bodenanlagen (assets/verteidigung/<id>.png, 400×400); Schildkuppel = kleine Kolonie-Kuppel, Festungsschild = große Kuppel.
  *   Zwei Hüllen je Anlage: Metallhülle + Energiehülle.
  * ANNAHME (Sandro prüft – OFFENE-PUNKTE Frage 21): alle Kosten, Angriffswerte, Energiehüllen, Waffenanteile, Voraussetzungen,
  *   Höchstanzahl der Schilde (je 1) und die Wirkung der Schilde als gemeinsamer Planetenschild.
@@ -84,8 +85,11 @@
       beschreibung: "Kämpft in Phase 1 im Orbit zusammen mit der Flotte.",
       info: "Seit 0.12.0 Verteidigung statt Schiff (zählt nicht mehr zu den Schiffen). Begrenzte Waffenslots: 2, ab Computer 10 drei Freie Bestückung folgt später; jetzt fest 50 % Ionen / 50 % Railgun (ANNAHME)." }
   ];
+  var PNG_FREIGEGEBEN = { raketenbatterie: 1, laserturm: 1, pulslaser: 1, magnetkanone: 1, ionengeschuetz: 1, plasmaturm: 1, schildkuppel: 1, festungsschild: 1 };
+  SS.DATEN.verteidigungPngFreigegeben = Object.freeze(Object.keys(PNG_FREIGEGEBEN));
   L.forEach(function (d) {
-    d.bild = d.id === "orbitalverteidigungsplattform" ? "assets/schiffe/orbitalverteidigungsplattform.svg" : "assets/verteidigung/" + d.id + ".svg";
+    // 0.33.3 (Sandro pt141u): die 8 Bodenanlagen haben fertige PNG-Bilder (400×400 wie die Schiffe); Orbitalplattform bleibt bei den Stufenbildern (schiffe.js).
+    d.bild = d.id === "orbitalverteidigungsplattform" ? "assets/schiffe/orbitalverteidigungsplattform.svg" : "assets/verteidigung/" + d.id + (PNG_FREIGEGEBEN[d.id] ? ".png" : ".svg");
     Object.freeze(d.kosten); Object.freeze(d.waffen); Object.freeze(d.vor.forschung); Object.freeze(d.vor); Object.freeze(d);
   });
   SS.DATEN.verteidigung = Object.freeze(L);
