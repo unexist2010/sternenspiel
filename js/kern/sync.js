@@ -9,6 +9,8 @@
  *   nur lokal geändert → hochladen · nur in der Cloud geändert → herunterladen · beide geändert → KONFLIKT (Spieler wählt)
  *   lokal gelöscht (Cloud unverändert) → in der Cloud löschen (Grabstein) · Grabstein + lokal unverändert → lokal löschen
  *   Cloud-Datei fehlt → alles Lokale hochladen (erste Anmeldung = Übernahme der lokalen Spielstände).
+ * 0.34.0: Profile sind an die Google-Konto-ID gebunden (meta.konto). Abgeglichen werden nur ungebundene und eigene Profile –
+ *   Spieler eines anderen Kontos auf demselben Gerät landen nie in fremdem Drive und werden ohne dessen Anmeldung nicht geladen.
  * Vor dem Überschreiben/Löschen eines lokalen Stands bleibt eine Sicherung (<schlüssel>_vor_sync).
  * Kein DOM, fetch und Token werden hereingereicht → Node-Tests mit nachgebauter Drive-API.
  */
@@ -40,9 +42,11 @@
    *  Reines Autospeichern ändert syncStand nicht → ein untätiger Tab gilt nicht als „weitergespielt“. */
   function zeitVon(z, meta) { return Number(z && z.zeit && (z.zeit.syncStand || z.zeit.zuletztGespeichert || z.zeit.letzterTick)) || Number(meta && meta.zuletztGespielt) || 0; }
   /** { <id>: { meta, ts, zustand } } aus localStorage (kaputte Stände werden übersprungen). */
-  function lokaleProfile(speicher) {
+  /** 0.34.0: mit konto nur Profile, die ungebunden sind oder diesem Google-Konto gehören (fremde Profile werden nie hoch-/abgeglichen). */
+  function lokaleProfile(speicher, konto) {
     var PR = SS.kern.profile, out = {};
     PR.ladeIndex(speicher).index.profile.forEach(function (m) {
+      if (konto !== undefined && !PR.gehoertZu(m, konto)) return;
       var roh; try { roh = speicher.getItem(PR.spielstandSchluessel(m.id)); } catch (e) { roh = null; }
       if (roh == null) return;
       var z; try { z = JSON.parse(roh); } catch (e) { return; }
@@ -177,7 +181,7 @@
       };
       return holen().then(function (roh) {
         remoteRoh = roh;
-        var remote = entpacke(roh), lokal = lokaleProfile(o.speicher);
+        var remote = entpacke(roh), lokal = lokaleProfile(o.speicher, st.konto || null);
         var basis = roh ? Object.assign({}, st.basis) : {}; // keine Cloud-Datei → nichts löschen, alles hochladen
         var plan = plane(lokal, remote, basis), ent = opt.entscheidungen || {};
         var offen = plan.filter(function (x) { return x.aktion === "konflikt" && !ent[x.id]; });
@@ -188,6 +192,7 @@
           var s2 = ladeStatus(o.speicher);
           s2.basis = r.basis; s2.dateiId = neueId || dateiId; s2.letzterSync = jetzt; s2.ausstehend = false; s2.fehler = null;
           schreibeStatus(o.speicher, s2);
+          if (st.konto) SS.kern.profile.binde(o.speicher, Object.keys(r.profile), st.konto); // 0.34.0: abgeglichene Profile gehören jetzt diesem Konto
           return { status: "ok", hoch: r.hoch, runter: r.runter, lokalGeloescht: r.lokalGeloescht, remoteGeloescht: r.remoteGeloescht };
         };
         if (!schreiben) return fertig(dateiId);

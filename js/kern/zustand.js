@@ -36,11 +36,31 @@
   }
 
   /** Hauptplanet auf zufälliger Koordinate (ANNAHME). */
-  function hauptplanet(wunschname, zufallFn) {
-    var W = SS.DATEN.weltraum;
-    // 0.21.0 (Sandro pt61u FEST): neue Spieler starten immer in Sektor 1, System START_SYSTEM (50), Planet zufällig 1–12.
-    var r = typeof zufallFn === "function" ? zufallFn : Math.random, sys = SS.BALANCE.WELTRAUM.START_SYSTEM || 50;
-    var k = { sektor: W.sektorVonSystem(sys), system: sys, planet: 1 + Math.floor(r() * SS.BALANCE.WELTRAUM.PLANETEN_PRO_SYSTEM) };
+  /** 0.34.0: FNV-1a (32 Bit) – stabiler Hash für die Heimat-Koordinate. */
+  function hash32(text) { var h = 0x811c9dc5, s = String(text); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+  /**
+   * 0.34.0 (Sandro t146u FEST): Jeder Spieler bekommt einen EIGENEN Startplaneten – deterministisch aus schluessel
+   * (Google-Konto bzw. Spielername + Profil-ID), Sektor 1, System START_SYSTEM ± HEIM_STREU (44–56), nie auf einer NPC-Position
+   * des gemeinsamen Universums (Welt-Tag 0) und nie auf der Universums-Mitte. Später entstehende NPCs auf dem Platz werden verdrängt.
+   * Ohne schluessel (Altstände, defekte Heimat): wie bisher 1:50:(zufällig 1–12).
+   */
+  function heimKoordinate(schluessel) {
+    var W = SS.DATEN.weltraum, B = SS.BALANCE.WELTRAUM, mitte = B.START_SYSTEM || 50, streu = B.HEIM_STREU || 6, n = B.PLANETEN_PRO_SYSTEM, belegt = {};
+    if (SS.kern.ki && SS.kern.ki.universum) SS.kern.ki.universum(0).forEach(function (u) { belegt[u.system + ":" + u.planet] = 1; });
+    for (var v = 0; v < 200; v++) {
+      var h = hash32(String(schluessel) + (v ? "#" + v : "")), sys = mitte - streu + (h % (2 * streu + 1)), pl = 1 + ((h >>> 12) % n);
+      if (sys === mitte || belegt[sys + ":" + pl]) continue;
+      return { sektor: W.sektorVonSystem(sys), system: sys, planet: pl };
+    }
+    return { sektor: W.sektorVonSystem(mitte), system: mitte, planet: 1 + (hash32(schluessel) % n) };
+  }
+  function hauptplanet(wunschname, zufallFn, schluessel) {
+    var W = SS.DATEN.weltraum, k;
+    if (schluessel !== undefined && schluessel !== null && String(schluessel) !== "") k = heimKoordinate(schluessel);
+    else { // 0.21.0: 1:50:(1–12)
+      var r = typeof zufallFn === "function" ? zufallFn : Math.random, sys = SS.BALANCE.WELTRAUM.START_SYSTEM || 50;
+      k = { sektor: W.sektorVonSystem(sys), system: sys, planet: 1 + Math.floor(r() * SS.BALANCE.WELTRAUM.PLANETEN_PRO_SYSTEM) };
+    }
     var name = String(wunschname || "").trim().slice(0, 24) || W.planet(k.system, k.planet).name;
     return { sektor: k.sektor, system: k.system, planet: k.planet, name: name };
   }
@@ -183,7 +203,7 @@
       version: SS.BALANCE.SPIELSTAND_VERSION,
       name: name,
       erstelltAm: jetzt,
-      heimat: hauptplanet(opt.planetName, opt.zufall), // Hauptplanet: Sektor:System:Planet
+      heimat: hauptplanet(opt.planetName, opt.zufall, opt.heimSchluessel !== undefined ? opt.heimSchluessel : name.toLowerCase() + "|" + jetzt), // 0.34.0: eigene Koordinate je Spieler
       // Kapitel 2: Kunststoff T1–T3 sichtbar (wird produziert); Antimaterie bleibt ausgeblendet (FEST)
       // 0.7.0: Kunststoffwerk T2/T3 gesperrt – Freischaltbedingung folgt später (offene Frage); Master ignoriert die Sperre
       freigeschaltet: { kunststoff_t1: true, kunststoff_t2: true, kunststoff_t3: true, antimaterie: false, kunststoffwerk_t2: false, kunststoffwerk_t3: false },
@@ -394,5 +414,5 @@
     return z;
   }
 
-  SS.kern.zustand = { bildZuteilen: bildZuteilen, eingehendeAngriffe: eingehendeAngriffe, hauptplanet: hauptplanet, neuerPlanet: neuerPlanet, neuerSpielstand: neuerSpielstand, istGueltig: istGueltig, migriere: migriere };
+  SS.kern.zustand = { bildZuteilen: bildZuteilen, eingehendeAngriffe: eingehendeAngriffe, hauptplanet: hauptplanet, heimKoordinate: heimKoordinate, hash32: hash32, neuerPlanet: neuerPlanet, neuerSpielstand: neuerSpielstand, istGueltig: istGueltig, migriere: migriere };
 })(typeof globalThis !== "undefined" ? globalThis : this);

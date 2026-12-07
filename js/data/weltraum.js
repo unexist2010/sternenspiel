@@ -9,7 +9,7 @@
  *  - 0.16.1 (Sandro t41u): KEINE Eigennamen – Sektoren heißen „Sektor N“, Systeme „System N“, Planeten „Planet P“;
  *    Navigation nur per Nummer. Sterntyp/Planetentyp bleiben rein optisch und deterministisch.
  *  - Nichts davon wird im Spielstand gespeichert – nur die Koordinaten des Hauptplaneten.
- *  - Der Hauptplanet liegt seit 0.21.0 auf 1:50:(zufällig 1–12) (zustand.js → hauptplanet; START_SYSTEM).
+ *  - Der Hauptplanet lag 0.21.0–0.33.x auf 1:50:(1–12). Seit 0.34.0 hat jeder Spieler einen eigenen Startplaneten in 1:44–56 (zustand.js → heimKoordinate).
  */
 (function (g) {
   "use strict";

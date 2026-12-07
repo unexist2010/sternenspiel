@@ -94,3 +94,11 @@ eingetragenen JavaScript-Quellen und die Testnutzer-Liste.
 
 Google Play Games Services gibt es für Web-Spiele praktisch nicht (nur Android-Apps bzw. PC-Spiele über das Play-Games-SDK).
 Für ein Browserspiel ist der offizielle Weg **Google Identity Services** (Anmeldung) + **Google Drive App-Ordner** (Speicher) – genau das nutzt das Sternenspiel.
+
+## Seit 0.34.0: Spielstände gehören einem Google-Konto
+
+- Beim ersten Abgleich wird jeder Spieler an die Google-Konto-ID (`sub`) gebunden.
+- Auf einem Gerät, das gerade mit einem anderen Konto angemeldet ist, erscheinen fremde Spieler mit 🔒. Sie werden nicht hochgeladen und lassen sich erst nach der Anmeldung mit dem richtigen Konto spielen.
+- Neue Geräte zeigen ohne Spieler groß „Mit Google anmelden“. Nach der Anmeldung wird der Spielstand automatisch geladen.
+- **Neue Testnutzer** (z. B. Sandra) müssen weiterhin in der Google Cloud Console eingetragen sein, sonst meldet Google `403 access_denied`: Projekt `sternenspiel` → Google Auth Platform → Zielgruppe → Testnutzer → „Add users“ → E-Mail eintragen → Speichern.
+

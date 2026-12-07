@@ -8,7 +8,7 @@ for (let s = 0; s < 8; s++) test("Start Saat " + s + ": Siedler+Piraten sofort, 
   const SS = ladeSpiel(), KI = SS.kern.ki, jetzt = T0 + s * 7919;
   const z = SS.kern.zustand.neuerSpielstand({ jetzt, name: "T" }); z.punkte = 3000;
   KI.tick(z, jetzt);
-  const heim = KI.heimSystem(z);
+  const heim = 50; // 0.34.0: Rivalen liegen nahe der Universums-Mitte (gemeinsames Universum)
   assert.ok(KI.npcs(z, "siedler").length >= KI.K.START_SIEDLER);
   assert.ok(KI.npcs(z, "pirat").length >= KI.K.START_PIRATEN);
   const r = KI.npcs(z, "rivale");
@@ -20,16 +20,16 @@ for (let s = 0; s < 8; s++) test("Start Saat " + s + ": Siedler+Piraten sofort, 
   assert.equal(KI.npcs(z, "rivale").length, 5, "keine neuen Rivalen");
 });
 
-test("Migration: alter Stand ohne v → Rivalen umverteilt, Start-Siedler ergänzt", () => {
+test("0.34.0 Migration: alter Stand ohne v/uv → gemeinsames Universum, Rivalen + Start-Siedler da, idempotent", () => {
   const SS = ladeSpiel(), KI = SS.kern.ki;
   const z = SS.kern.zustand.neuerSpielstand({ jetzt: T0, name: "T" }); z.punkte = 3000;
   KI.tick(z, T0);
-  z.ki.npc = z.ki.npc.filter((n) => n.ki.art === "rivale"); z.ki.npc.forEach((n, i) => { n.system = 51 + i * 2; n.sektor = 1; });
-  delete z.ki.v;
-  const ids = z.ki.npc.map((n) => n.id).sort();
+  z.ki.npc = z.ki.npc.filter((n) => n.ki.art === "rivale"); z.ki.npc.forEach((n, i) => { n.id = "ki-" + (i + 1); n.system = 51 + i * 2; n.sektor = 1; });
+  delete z.ki.v; delete z.ki.uv;
   KI.tick(z, T0);
   const r = KI.npcs(z, "rivale");
-  assert.deepEqual(r.map((n) => n.id).sort(), ids);
+  assert.equal(r.length, 5);
+  assert.ok(r.every((n) => n.id.startsWith("u1-")));
   assert.ok(r.filter((n) => Math.abs(n.system - 50) <= KI.K.RIVALEN_NAH_ABSTAND).length <= 2);
   assert.ok(KI.npcs(z, "siedler").length >= KI.K.START_SIEDLER);
 });

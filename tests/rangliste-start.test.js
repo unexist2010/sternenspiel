@@ -4,13 +4,16 @@ const assert = require("node:assert/strict");
 const { ladeSpiel } = require("./lade-spiel");
 const T0 = Date.UTC(2026, 9, 31, 8, 0, 0), TAG = 86400000;
 
-test("Neuer Spieler startet auf 1:50:(1–12)", () => {
-  const SS = ladeSpiel();
+test("0.34.0: Neuer Spieler startet auf eigenem Planeten in 1:44–56 (nicht auf der Mitte, nie auf einem NPC)", () => {
+  const SS = ladeSpiel(), npc = new Set(SS.kern.ki.universum(0).map((u) => u.system + ":" + u.planet)), koord = new Set();
   for (let i = 0; i < 20; i++) {
     const z = SS.kern.zustand.neuerSpielstand({ jetzt: T0 + i, name: "T" + i });
-    assert.equal(z.heimat.sektor, 1); assert.equal(z.heimat.system, 50);
+    assert.equal(z.heimat.sektor, 1); assert.ok(z.heimat.system >= 44 && z.heimat.system <= 56 && z.heimat.system !== 50, "System " + z.heimat.system);
     assert.ok(z.heimat.planet >= 1 && z.heimat.planet <= 12);
+    assert.ok(!npc.has(z.heimat.system + ":" + z.heimat.planet), "nicht auf NPC");
+    koord.add(z.heimat.system + ":" + z.heimat.planet);
   }
+  assert.ok(koord.size >= 15, "verschiedene Startplaneten: " + koord.size);
 });
 
 test("KI füllt rund um das Heimatsystem (auf- und abwärts), nahe zuerst; fern eher schwächer", () => {
@@ -49,8 +52,8 @@ test("Rangliste: Kategorien, Spieler + KI + Alpha/Beta, Link ins Sonnensystem", 
       assert.equal(e.punkte.gesamt, e.punkte.gebaeude + e.punkte.forschung + e.punkte.flotte + e.punkte.verteidigung); });
   }
   const ich = R.liste(z, "gebaeude", T0).find((e) => e.eigen);
-  assert.ok(ich.punkte.gebaeude > 0); assert.equal(ich.koord.system, 50);
+  assert.ok(ich.punkte.gebaeude > 0); assert.equal(ich.koord.system, z.heimat.system);
   const html = SS.ui.rangliste({ esc: (s) => String(s), box: (t, b) => b, zustand: () => z, teile: () => ["flotte"] }).seite();
-  assert.match(html, /href="#weltraum\/system\/50"/);
+  assert.ok(html.includes('href="#weltraum/system/' + z.heimat.system + '"'));
   assert.match(html, /rl-tabelle/);
 });

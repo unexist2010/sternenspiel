@@ -15,13 +15,6 @@ function pngGroesse(datei) {
   return { b: b.readUInt32BE(16), h: b.readUInt32BE(20) };
 }
 
-test("0.33.3: Version in SS.VERSION, package.json und index.html", () => {
-  const SS = ladeSpiel();
-  assert.equal(SS.VERSION, "0.33.3");
-  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version, "0.33.3");
-  assert.match(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), /data-version="0\.33\.3"/);
-});
-
 test("0.33.3: alle 8 Bodenanlagen zeigen assets/verteidigung/<id>.png (existiert, 400×400, mehr als 20 KB)", () => {
   const D = ladeSpiel().DATEN;
   assert.deepEqual(Array.from(D.verteidigungPngFreigegeben).sort(), BODEN.slice().sort()); // vm-Kontext: Array.from wegen anderem Array-Prototyp

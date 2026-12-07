@@ -36,7 +36,7 @@ function kolonieSetup() {
 test("Kolonisieren: Planet entsteht, Kolonieschiff verbraucht, Flotte + Ladung da, Limit", () => {
   const { SS, z, FL, hp } = kolonieSetup();
   assert.equal(SS.kern.kolonie.maxKolonien(z), 2);
-  const h = z.heimat, ziel = { sektor: h.sektor, system: h.system, planet: h.planet === 7 ? 8 : 7 };
+  const h = z.heimat, frei = [7, 8, 10, 11, 3].filter((p) => p !== h.planet), ziel = { sektor: h.sektor, system: h.system, planet: frei[0] }; // 0.34.0: Heimat-Planet variiert
   const vorher = z.rohstoffe.metall;
   const r = FL.senden(z, hp, { schiffe: { kolonieschiff: 1, kleiner_frachter: 2, korvette: 1 }, ziel, mission: "kolonisieren", ladung: { metall: 5000 } }, Date.now());
   assert.ok(r.ok, r.grund);
@@ -53,7 +53,7 @@ test("Kolonisieren: Planet entsteht, Kolonieschiff verbraucht, Flotte + Ladung d
   assert.ok(!r2.ok && /gehört dir/.test(r2.grund));
   // Limit: Astro 1 → 1 Kolonie
   z.forschung.astrophysik = 1;
-  const r3 = FL.pruefe(z, hp, { schiffe: { kolonieschiff: 1 }, ziel: { ...ziel, planet: ziel.planet === 11 ? 10 : 11 }, mission: "kolonisieren" });
+  const r3 = FL.pruefe(z, hp, { schiffe: { kolonieschiff: 1 }, ziel: { ...ziel, planet: frei[2] }, mission: "kolonisieren" });
   assert.ok(!r3.ok && /Limit/.test(r3.grund), r3.grund);
   // Kolonie hat alle Gebäude (Stufe 0) und produziert Grundproduktion
   assert.deepEqual(Object.keys(k.gebaeude).sort(), Object.keys(hp.gebaeude).sort());

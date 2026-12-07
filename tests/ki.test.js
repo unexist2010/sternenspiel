@@ -41,8 +41,9 @@ test("≤5 neue Planeten je Tag, ≤50 % Belegung je System, keine Nachbarpositi
   }
   const pir = KI.npcs(z, "pirat").length, sie = KI.npcs(z, "siedler").length;
   assert.ok(sie > 0 && pir >= 1 && pir < sie * 0.2);
-  // Keine KI im Heimatsystem
-  assert.ok(KI.npcs(z).every((n) => n.system !== z.heimat.system));
+  // 0.34.0: gemeinsames Universum – keine KI auf eigenen Planeten (verdrängt), Universums-Mitte (System 50) bleibt frei
+  assert.ok(KI.npcs(z).every((n) => !(n.system === z.heimat.system && n.planet === z.heimat.planet)));
+  assert.ok(KI.npcs(z).every((n) => n.system !== 50));
 });
 
 test("Stärke folgt Spielerpunkten: max +10 %, Mehrheit schwächer, Siedler nur Verteidigung + zivil, Piraten mehr Beute (0.30.0)", () => {

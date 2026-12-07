@@ -17,7 +17,10 @@
  *    Rivalen bleiben bei 5 (keine neuen), verteilt über ganz Sektor 1 – nur 1–2 davon im Umkreis ≤ RIVALEN_NAH_ABSTAND Systeme.
  *    Pro Spieltag kommen weiter nur Siedler/Piraten langsam dazu. Alte Stände: Rivalen werden einmalig so umverteilt.
  *  - 0.21.0 (Sandro pt61u FEST): KI siedelt rund um das Heimatsystem (auf+ab), nahe zuerst, fern eher schwächer (durchmischt).
- * ANNAHME: KI siedelt nicht in Systemen mit eigenen Planeten oder Testgegnern (leichtes Early Game, Testphase unverändert).
+ *  - 0.34.0 (Sandro t146u FEST): GEMEINSAMES UNIVERSUM – NPC-Identitäten (ID, Name, Art, Koordinate, relativer Faktor) kommen aus der
+ *    festen Saat SS.BALANCE.UNIVERSUM und sind bei allen Spielern gleich (rund um die Universums-Mitte, System 50 bleibt frei).
+ *    Stärke weiter je Spieler (Punkte + Flottenkraft). Eigene Planeten/Testgegner verdrängen NPCs auf gleicher Koordinate.
+ *    Alte Stände (zufällige KI je Spielstand) werden einmalig umgestellt (universumPruefen).
  */
 (function (g) {
   "use strict";
@@ -157,86 +160,158 @@
     return out;
   }
 
-  function besetzt(z) {
-    var l = (z.gegner || []).concat(z.ki.npc || []).map(function (x) { return { sektor: x.sektor, system: x.system, planet: x.planet, ki: x.ki }; });
-    return l.concat(SS.kern.flotte.eigenePlaneten(z));
-  }
-  function gesperrteSysteme(z) {
-    var s = {}; SS.kern.flotte.eigenePlaneten(z).forEach(function (e) { s[e.system] = 1; });
-    (z.gegner || []).forEach(function (x) { if (!x.ki) s[x.system] = 1; }); return s;
-  }
-  /**
-   * Freie Position nach FEST-Regeln (≤50 % KI-Belegung, keine Nachbarposition belegt). null wenn nichts frei.
-   * 0.21.0 (Sandro pt61u): KI füllt sich RUND UM das Heimatsystem des Spielers auf (aufwärts UND abwärts, auch über Sektorgrenzen).
-   * Abstand d = 1 + ⌊r² · Streu⌋, Streu = STREU_START + Anzahl KI · STREU_JE_NPC (wächst mit der Welt) → nahe Systeme zuerst.
-   * opt.streu überschreibt die Streuung (Rivalen). Rückgabe enthält abstand (Systeme zum Heimatsystem).
-   */
-  function suchePosition(z, r, opt) {
-    opt = opt && typeof opt === "object" ? opt : {};
-    var B = SS.BALANCE.WELTRAUM, sperre = gesperrteSysteme(z), alle = besetzt(z), heim = heimSystem(z);
-    var anzahl = ((z.ki && z.ki.npc) || []).length, streu = opt.streu || (K.STREU_START + anzahl * K.STREU_JE_NPC);
-    for (var v = 0; v < 60; v++) {
-      var sys;
-      if (opt.systeme) { if (!opt.systeme.length) return null; sys = opt.systeme[Math.floor(r() * opt.systeme.length)]; }
-      else { var x = r(), d = 1 + Math.floor(x * x * streu + v / 6); sys = heim + (r() < 0.5 ? -d : d); // bei Fehlversuchen langsam weiter raus
-        if (sys < 1 || sys > B.SYSTEME_GESAMT) sys = heim * 2 - sys; } // am Rand spiegeln
-      if (sys < 1 || sys > B.SYSTEME_GESAMT || sperre[sys]) continue;
-      var hier = alle.filter(function (x) { return x.system === sys; });
-      var kiZahl = hier.filter(function (x) { return x.ki && x.ki.art !== "rivale"; }).length;
-      if (kiZahl + 1 > Math.floor(B.PLANETEN_PRO_SYSTEM * K.BELEGUNG_MAX)) continue;
-      var pos = 1 + Math.floor(r() * B.PLANETEN_PRO_SYSTEM);
-      if (hier.some(function (x) { return Math.abs(x.planet - pos) <= 1; })) continue;
-      return { sektor: W().sektorVonSystem(sys), system: sys, planet: pos, abstand: Math.abs(sys - heim) };
-    }
-    return null;
-  }
   function heimSystem(z) { return z.planeten && z.planeten.length ? SS.kern.flotte.herkunftKoord(z, z.planeten[0]).system : (SS.BALANCE.WELTRAUM.START_SYSTEM || 50); }
-  /** 0.21.0: nahe KI wächst mit dem Spieler, weiter weg eher schwächer – aber durchmischt (FERN_MIX bleibt ungedämpft). */
+  /** 0.21.0: nahe KI stärker, weiter weg eher schwächer – aber durchmischt (FERN_MIX bleibt ungedämpft). 0.34.0: Abstand zur Universums-Mitte. */
   function abstandsFaktor(r, d) {
     if (!(d > K.NAH_ABSTAND) || r() < K.FERN_MIX) return 1;
     return Math.max(K.FERN_MIN, 1 - (d - K.NAH_ABSTAND) * K.FERN_ABZUG_JE_SYSTEM);
   }
-  function neuerNpc(z, r, art, tag, k) {
-    z.ki.zaehler = (z.ki.zaehler || 0) + 1;
-    var n = { id: "ki-" + z.ki.zaehler, name: NAMEN[art] + " " + z.ki.zaehler, sektor: k.sektor, system: k.system, planet: k.planet,
+  function npcs(z, art) { return ((z.ki && z.ki.npc) || []).filter(function (x) { return x.ki && (!art || x.ki.art === art); }); }
+
+  // ---------- 0.34.0 (Sandro t146u FEST): gemeinsames Universum ----------
+  // Identitäten (ID, Name, Art, Koordinate, relativer Faktor, Welt-Tag) hängen NUR von BALANCE.UNIVERSUM.SAAT ab → bei allen Spielern gleich.
+  // Pro Spieler lebt nur der Zustand (Schiffe, Verteidigung, Lager, Trümmer) – und die Stärke aus SEINEN Punkten + SEINER Flottenkraft.
+  // Welt-Tag w = z.ki.spieltag − z.ki.start (nur aktive Tage zählen, 0.20.1). Eigene Planeten/Testgegner verdrängen NPCs auf gleicher Koordinate.
+  var UV = function () { return SS.BALANCE.UNIVERSUM || { SAAT: 0x53544e31, VERSION: 1, ID_PRAEFIX: "u1-" }; };
+  var MAX_WELT_TAGE = 3650, uCache = null;
+  function uMitte() { return SS.BALANCE.WELTRAUM.START_SYSTEM || 50; }
+  var kSchl = function (k) { return k.sektor + ":" + k.system + ":" + k.planet; };
+  /** Freie Position im Universum (≤50 % Belegung je System ohne Rivalen, keine Nachbarposition belegt) rund um die Mitte; die Mitte selbst bleibt frei. */
+  function uPosition(c, r, opt) {
+    opt = opt || {};
+    var B = SS.BALANCE.WELTRAUM, mitte = uMitte(), streu = opt.streu || (K.STREU_START + c.liste.length * K.STREU_JE_NPC);
+    for (var v = 0; v < 60; v++) {
+      var sys;
+      if (opt.systeme) { if (!opt.systeme.length) return null; sys = opt.systeme[Math.floor(r() * opt.systeme.length)]; }
+      else { var x = r(), d = 1 + Math.floor(x * x * streu + v / 6); sys = mitte + (r() < 0.5 ? -d : d);
+        if (sys < 1 || sys > B.SYSTEME_GESAMT) sys = mitte * 2 - sys; }
+      if (sys < 1 || sys > B.SYSTEME_GESAMT) continue;
+      var hier = c.proSystem[sys] || [];
+      if (hier.filter(function (u) { return u.art !== "rivale"; }).length + 1 > Math.floor(B.PLANETEN_PRO_SYSTEM * K.BELEGUNG_MAX)) continue;
+      var pos = 1 + Math.floor(r() * B.PLANETEN_PRO_SYSTEM);
+      if (hier.some(function (u) { return Math.abs(u.planet - pos) <= 1; })) continue;
+      return { sektor: W().sektorVonSystem(sys), system: sys, planet: pos, abstand: Math.abs(sys - mitte) };
+    }
+    return null;
+  }
+  function uNeu(c, r, art, tag, k) {
+    c.zaehler += 1; c.art[art] = (c.art[art] || 0) + 1;
+    var basis = art === "pirat" ? Math.min(wuerfleFaktor(r), 0.9) : wuerfleFaktor(r);
+    var u = { id: UV().ID_PRAEFIX + c.zaehler, name: NAMEN[art] + " " + c.zaehler, art: art, sektor: k.sektor, system: k.system, planet: k.planet, tag: tag,
+      faktor: Math.max(0.05, basis * (art === "rivale" ? 1 : abstandsFaktor(r, k.abstand))) };
+    Object.freeze(u); c.liste.push(u); (c.proSystem[k.system] = c.proSystem[k.system] || []).push(u);
+    return u;
+  }
+  /** Ein Welt-Tag des Universums: Tag 0 = 5 Rivalen (1–2 nah der Mitte, Rest in Sektor 1) + Start-Siedler/Piraten; danach 2–5 neue je Tag. */
+  function uTag(c, d) {
+    var U = UV(), i, k;
+    if (d === 0) {
+      var r = zufall(U.SAAT), m = uMitte(), P = W().SYSTEME_PRO_SEKTOR || 60, sek = W().sektorVonSystem(m), nah = [], fern = [];
+      for (var s = (sek - 1) * P + 1; s <= sek * P; s++) { var ab = Math.abs(s - m); if (ab) (ab <= K.RIVALEN_NAH_ABSTAND ? nah : fern).push(s); }
+      var nahZahl = 1 + Math.floor(r() * K.RIVALEN_NAH_MAX);
+      for (i = 0; i < K.RIVALEN; i++) { k = uPosition(c, r, { systeme: i < nahZahl ? nah : fern }); if (k) uNeu(c, r, "rivale", 0, k); }
+      for (i = 0; i < K.START_SIEDLER; i++) { k = uPosition(c, r); if (k) uNeu(c, r, "siedler", 0, k); }
+      for (i = 0; i < K.START_PIRATEN; i++) { k = uPosition(c, r); if (k) uNeu(c, r, "pirat", 0, k); }
+      return;
+    }
+    if (c.liste.length >= K.NPC_MAX) return;
+    var rt = zufall((U.SAAT + d * 9973) >>> 0), neu = K.NEU_PRO_TAG_MIN + Math.floor(rt() * (K.NEU_PRO_TAG_MAX - K.NEU_PRO_TAG_MIN + 1));
+    for (i = 0; i < neu && c.liste.length < K.NPC_MAX; i++) {
+      var pir = c.art.pirat || 0, sie = c.art.siedler || 0;
+      var art = (pir < Math.max(1, Math.floor((sie + 1) * K.PIRATEN_ANTEIL)) && rt() < 0.3) ? "pirat" : "siedler";
+      k = uPosition(c, rt); if (k) uNeu(c, rt, art, d, k);
+    }
+  }
+  /** Alle NPC-Identitäten des gemeinsamen Universums bis Welt-Tag bisTag (rein, deterministisch, zwischengespeichert). */
+  function universum(bisTag) {
+    var U = UV(); bisTag = Math.max(0, Math.min(MAX_WELT_TAGE, Math.floor(Number(bisTag) || 0)));
+    if (!uCache || uCache.saat !== U.SAAT || uCache.version !== U.VERSION) uCache = { saat: U.SAAT, version: U.VERSION, tage: -1, liste: [], proSystem: {}, zaehler: 0, art: {} };
+    while (uCache.tage < bisTag) { uCache.tage += 1; uTag(uCache, uCache.tage); }
+    return uCache.liste.filter(function (u) { return u.tag <= bisTag; });
+  }
+  function weltTag(z, tag) { var st = z && z.ki && isFinite(z.ki.start) ? z.ki.start : tag; return Math.max(0, Math.floor(tag - st)); }
+  /** Koordinaten, die NPCs für diesen Spieler verdrängen: eigene Planeten (Heimat + Kolonien) und Testgegner. */
+  function verdraengt(z) {
+    var s = {}; SS.kern.flotte.eigenePlaneten(z).concat((z.gegner || []).filter(function (x) { return !x.ki; })).forEach(function (k) { s[kSchl(k)] = 1; });
+    return s;
+  }
+  function npcAus(z, u, seit, tag, fk) {
+    var n = { id: u.id, name: u.name, sektor: u.sektor, system: u.system, planet: u.planet,
       schiffe: {}, verteidigung: {}, rohstoffe: {}, solarsatelliten: 0, truemmer: { orbit: { metall: 0, silizium: 0 }, boden: { metall: 0, silizium: 0 } },
-      ki: { art: art, faktor: Math.max(0.05, (art === "pirat" ? Math.min(wuerfleFaktor(r), 0.9) : wuerfleFaktor(r)) * (art === "rivale" ? 1 : abstandsFaktor(r, k.abstand))), seit: tag, tfSeit: null } };
-    var soll = sollVon(z, n, tag);
+      ki: { art: u.art, faktor: u.faktor, seit: seit, tfSeit: null } };
+    var soll = sollVon(z, n, tag, fk);
     // Neue Planeten starten bei 40 % ihres Solls (leichtes Early Game)
     n.schiffe = naehere({}, soll.schiffe, 0.4); n.verteidigung = naehere({}, soll.verteidigung, 0.4); n.rohstoffe = soll.rohstoffe;
-    z.ki.npc.push(n); return n;
+    return n;
   }
-  function npcs(z, art) { return ((z.ki && z.ki.npc) || []).filter(function (x) { return x.ki && (!art || x.ki.art === art); }); }
+  /** Spieler-NPC-Liste an das Universum (bis Spieltag tag) angleichen: Zustand je ID bleibt, neue IDs kommen dazu, Fremdes fällt weg. Idempotent. */
+  function abgleichUniversum(z, tag, fk) {
+    var start = isFinite(z.ki.start) ? z.ki.start : tag, ids = universum(weltTag(z, tag)), sperre = verdraengt(z), alt = {}, neu = [];
+    npcs(z).forEach(function (n) { alt[n.id] = n; });
+    if (fk === undefined) fk = flottenkraft(z);
+    ids.forEach(function (u) {
+      if (sperre[kSchl(u)]) return; // Spielerplanet verdrängt den NPC
+      var n = alt[u.id];
+      if (n) { n.name = u.name; n.sektor = u.sektor; n.system = u.system; n.planet = u.planet; n.ki.art = u.art; n.ki.faktor = u.faktor; n.ki.seit = start + u.tag; }
+      else n = npcAus(z, u, start + u.tag, tag, fk);
+      neu.push(n);
+    });
+    z.ki.npc = neu; z.ki.zaehler = ids.length;
+    return neu;
+  }
+  /**
+   * 0.34.0: einmalige, idempotente Umstellung alter Stände (zufällige KI je Spielstand) auf das gemeinsame Universum.
+   * Heimat/Kolonien bleiben. Alte NPCs → durch das Universum ersetzt. Flüge (hin/halten) zu weggefallenen NPC-Koordinaten werden
+   * zurückgerufen (volles Rohöl zurück, Ladung kommt mit). Spionageberichte alter NPCs bleiben, aber als „veraltet“ markiert.
+   */
+  function universumPruefen(z, jetzt) {
+    if (!z || !z.ki || typeof z.ki !== "object" || !z.planeten || !z.planeten.length) return null;
+    if (z.ki.uv === UV().VERSION) return null;
+    if (!isFinite(z.ki.spieltag)) z.ki.spieltag = isFinite(z.ki.letzterTag) ? z.ki.letzterTag : tagVon(jetzt);
+    if (!isFinite(z.ki.start)) z.ki.start = z.ki.spieltag;
+    var altIds = {}, bleibt = {}, wegKoord = {}, zurueck = 0, erstattet = 0, veraltet = 0;
+    npcs(z).forEach(function (n) { altIds[n.id] = n; });
+    z.ki.saat = UV().SAAT;
+    abgleichUniversum(z, z.ki.spieltag).forEach(function (n) { bleibt[n.id] = 1; });
+    var weg = Object.keys(altIds).filter(function (id) { return !bleibt[id]; });
+    weg.forEach(function (id) { wegKoord[kSchl(altIds[id])] = altIds[id]; });
+    (z.flotten || []).forEach(function (f) {
+      if (!f.ziel || !(f.phase === "hin" || f.phase === "halten") || !wegKoord[kSchl(f.ziel)]) return;
+      var t = f.phase === "hin" ? Math.min(jetzt, f.ankunft) : jetzt, geflogen = f.phase === "hin" ? Math.max(0, t - f.abflug) : Math.max(0, f.ankunft - f.abflug);
+      if (f.phase === "halten") f.haltEnde = t;
+      f.phase = "rueck"; f.rueckkehr = t + geflogen; f.zurueckgerufen = true;
+      var e = Math.max(0, Math.floor(f.rohoel || 0)); z.rohstoffe.rohoel = (z.rohstoffe.rohoel || 0) + e;
+      f.bericht = "Ziel „" + wegKoord[kSchl(f.ziel)].name + "“ gibt es im gemeinsamen Universum nicht mehr – zurückgerufen, Rohöl erstattet: " + e;
+      zurueck += 1; erstattet += e;
+    });
+    var alt = function (b) { return b && b.gegner && !bleibt[b.gegner] && (altIds[b.gegner] || /^ki-/.test(String(b.gegner))); };
+    if (alt(z.letzterSpionagebericht)) { z.letzterSpionagebericht.veraltet = true; veraltet += 1; }
+    (z.nachrichten || []).forEach(function (n) {
+      if (!n || n.kat !== "spionage" || !alt(n.daten)) return;
+      n.daten.veraltet = true; veraltet += 1;
+      if (String(n.titel).indexOf("[veraltet]") !== 0) n.titel = "[veraltet] " + n.titel;
+    });
+    z.ki.uv = UV().VERSION;
+    var info = { ersetzt: weg.length, neu: npcs(z).length, zurueckgerufen: zurueck, erstattet: erstattet, veraltet: veraltet };
+    z.ki.uvInfo = info;
+    if (weg.length && SS.kern.nachrichten) SS.kern.nachrichten.neu(z, { kat: "spieler", zeit: jetzt, titel: "Gemeinsames Universum",
+      text: "Alle Spieler teilen jetzt dasselbe Universum (gleiche Siedler, Piraten und Rivalen an gleichen Orten; Stärke weiter nach deinen Punkten). " +
+        weg.length + " alte KI-Planeten wurden ersetzt" + (zurueck ? ", " + zurueck + " Flotte(n) zurückgerufen (" + erstattet + " Rohöl erstattet)" : "") +
+        (veraltet ? ", " + veraltet + " Spionagebericht(e) als veraltet markiert" : "") + ". Deine Planeten bleiben, wo sie sind." });
+    return info;
+  }
 
   function initialisiere(z, jetzt) {
     var tag = tagVon(jetzt);
-    z.ki = { saat: (Math.floor(jetzt) ^ 0x5eed) >>> 0, letzterTag: tag, spieltag: tag, zaehler: 0, start: tag, npc: [] };
-    var r = zufall(z.ki.saat);
-    verteileRivalen(z, r, tag);
-    startBesiedlung(z, r, tag);
+    z.ki = { saat: UV().SAAT, uv: UV().VERSION, letzterTag: tag, spieltag: tag, zaehler: 0, start: tag, npc: [] };
+    abgleichUniversum(z, tag);
     z.ki.v = 6; z.ki.fk = flottenkraft(z);
   }
-  /** 0.21.1: Systeme in Sektor 1 (bzw. Heimatsektor) nah (≤ RIVALEN_NAH_ABSTAND) / fern. */
+  /** 0.21.1: Systeme im Sektor der Universums-Mitte nah (≤ RIVALEN_NAH_ABSTAND) / fern. */
   function sektorSysteme(z, nah) {
-    var heim = heimSystem(z), P = W().SYSTEME_PRO_SEKTOR || 60, sek = W().sektorVonSystem(heim), out = [];
+    var heim = uMitte(), P = W().SYSTEME_PRO_SEKTOR || 60, sek = W().sektorVonSystem(heim), out = [];
     for (var s = (sek - 1) * P + 1; s <= sek * P; s++) { var d = Math.abs(s - heim); if (d && (nah ? d <= K.RIVALEN_NAH_ABSTAND : d > K.RIVALEN_NAH_ABSTAND)) out.push(s); }
     return out;
-  }
-  /** 0.21.1 (pt62u): 5 Rivalen über ganz Sektor 1, davon 1–2 nah am Spieler. Bestehende Rivalen werden verschoben. */
-  function verteileRivalen(z, r, tag) {
-    var alt = npcs(z, "rivale"), nahZahl = 1 + Math.floor(r() * K.RIVALEN_NAH_MAX), nah = sektorSysteme(z, true), fern = sektorSysteme(z, false);
-    z.ki.npc = z.ki.npc.filter(function (n) { return !(n.ki && n.ki.art === "rivale"); });
-    for (var i = 0; i < K.RIVALEN; i++) {
-      var k = suchePosition(z, r, { systeme: i < nahZahl ? nah : fern }); if (!k) continue;
-      var o = alt[i];
-      if (o) { o.sektor = k.sektor; o.system = k.system; o.planet = k.planet; z.ki.npc.push(o); } else neuerNpc(z, r, "rivale", tag, k);
-    }
-  }
-  /** 0.21.1 (pt62u): erste Siedler + ein paar Piraten direkt zum Start. */
-  function startBesiedlung(z, r, tag) {
-    var i, k;
-    for (i = npcs(z, "siedler").length; i < K.START_SIEDLER; i++) { k = suchePosition(z, r); if (k) neuerNpc(z, r, "siedler", tag, k); }
-    for (i = npcs(z, "pirat").length; i < K.START_PIRATEN; i++) { k = suchePosition(z, r); if (k) neuerNpc(z, r, "pirat", tag, k); }
   }
 
   function heimSektor(z) { return SS.kern.flotte.herkunftKoord(z, z.planeten[0]).sektor; }
@@ -271,16 +346,8 @@
       ziel.truemmer.orbit.metall += Math.floor(tf * 0.6); ziel.truemmer.orbit.silizium += Math.floor(tf * 0.4);
       if (ziel.ki.tfSeit === null || ziel.ki.tfSeit === undefined) ziel.ki.tfSeit = tag; // wächst, Alter läuft ab erstem TF
     });
-    // 4) Neue Planeten (≤5/Tag)
-    if (npcs(z).length < K.NPC_MAX) {
-      var neu = K.NEU_PRO_TAG_MIN + Math.floor(r() * (K.NEU_PRO_TAG_MAX - K.NEU_PRO_TAG_MIN + 1));
-      for (var i = 0; i < neu; i++) {
-        var pir = npcs(z, "pirat").length, sie = npcs(z, "siedler").length;
-        var art = (pir < Math.max(1, Math.floor((sie + 1) * K.PIRATEN_ANTEIL)) && r() < 0.3) ? "pirat" : "siedler";
-        var k = suchePosition(z, r);
-        if (k) neuerNpc(z, r, art, tag, k);
-      }
-    }
+    // 4) 0.34.0: neue Planeten kommen aus dem gemeinsamen Universum (gleiche Saat für alle, 2–5 je Welt-Tag)
+    abgleichUniversum(z, tag, fk);
     // 5) Rivale wird aktiv → Meldung
     npcs(z, "rivale").forEach(function (n) { if (tag - n.ki.seit === K.RIVALEN_AKTIV_TAGE && meld) meld.push({ art: "ki", text: n.name + " ist aktiv geworden." }); });
   }
@@ -322,8 +389,9 @@
     if (!z || !z.planeten || !z.planeten.length) return [];
     if (!z.ki || typeof z.ki !== "object" || !isFinite(z.ki.letzterTag)) initialisiere(z, jetzt);
     if (!isFinite(z.ki.spieltag)) z.ki.spieltag = z.ki.letzterTag; // Migration 0.20.0 → Spieltage stetig weiterzählen
-    if (!(z.ki.v >= 2)) { var rm = zufall(z.ki.saat ^ 0x2121); verteileRivalen(z, rm, z.ki.spieltag); startBesiedlung(z, rm, z.ki.spieltag); z.ki.v = 2; } // Migration 0.21.1
-    var migriert = false;
+    if (!isFinite(z.ki.start)) z.ki.start = z.ki.spieltag;
+    var migriert = !!universumPruefen(z, jetzt); // 0.34.0: gemeinsames Universum (ersetzt auch die Rivalen-Umverteilung 0.21.1)
+    if (!(z.ki.v >= 2)) z.ki.v = 2;
     if (!(z.ki.v >= 4)) { kappeAufSoll(z, z.ki.spieltag, true); z.ki.v = 4; migriert = true; } // Migration 0.30.0 (ersetzt 0.29.1/v3): Militär nach Flottenkraft, Lager gedeckelt
     if (!(z.ki.v >= 5)) { startWache(z); z.ki.v = 5; migriert = true; } // Migration 0.31.0: Piraten/Rivalen bekommen sofort ihre Start-Wache
     if (!(z.ki.v >= 6)) { kappeSiedlerLager(z, z.ki.spieltag); z.ki.v = 6; migriert = true; } // Migration 0.33.0: Siedler-Lager auf das neue (1.000 + 150 × P^0,8) Soll kappen, einmalig
@@ -356,6 +424,6 @@
   }
 
   SS.kern.ki = { K: K, TAG: TAG, tick: tick, initialisiere: initialisiere, simuliereTag: simuliereTag, punkte: function (z, n, jetzt) { return punkte(z, n, spielTag(z, jetzt)); },
-    aktiv: function (n, jetzt, z) { return aktiv(n, spielTag(z, jetzt)); }, spielTag: spielTag, zielBestand: zielBestand, suchePosition: suchePosition, sektorSysteme: sektorSysteme, abstandsFaktor: abstandsFaktor, heimSystem: heimSystem, npcs: npcs,
+    aktiv: function (n, jetzt, z) { return aktiv(n, spielTag(z, jetzt)); }, spielTag: spielTag, zielBestand: zielBestand, sektorSysteme: sektorSysteme, universum: universum, abgleichUniversum: abgleichUniversum, universumPruefen: universumPruefen, weltTag: weltTag, UV: UV, abstandsFaktor: abstandsFaktor, heimSystem: heimSystem, npcs: npcs,
     driftFaktor: driftFaktor, drift: drift, flottenkraft: flottenkraft, npcForschung: npcForschung, forschungsVersatz: forschungsVersatz, militaerWert: militaerWert, lager: lager, sollVon: sollVon, billigsteVerteidigung: billigsteVerteidigung, startWache: startWache, kappeAufSoll: kappeAufSoll, kappeSiedlerLager: kappeSiedlerLager, MIX: MIX, tfAlterTage: tfAlterTage, bereinigeKi: bereinigeKi, wuerfleFaktor: wuerfleFaktor, zufall: zufall, NAMEN: NAMEN };
 })(typeof globalThis !== "undefined" ? globalThis : this);

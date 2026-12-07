@@ -40,8 +40,20 @@
     }
     function kontoText() { var k = st().konto; return k ? h.esc(k.name ? k.name + " (" + k.email + ")" : k.email || "Google-Konto") : ""; }
     /** Kasten auf dem Startbildschirm: Wahl „Lokal spielen“ / „Mit Google anmelden“ + Status. */
+    var lokalGewaehlt = false, nachLogin = false;
+    function profilZahl() { try { return SS.kern.profile.liste(h.speicher).profile.length; } catch (e) { return 0; } }
+    /** 0.34.0 (Sandro t146u): Kein Spieler + keine Google-Verknüpfung → groß „einmal mit Google anmelden“, lokal nur als kleine Alternative. */
+    function heldNoetig() { return eingerichtet() && !google() && !st().konto && !lokalGewaehlt && profilZahl() === 0; }
+    function heldHtml() {
+      return "<div class=\"sync-held\" id=\"sync-held\"><h2 class=\"neu-titel\">Willkommen im Sternenspiel</h2>" +
+        "<p>Melde dich <b>einmal</b> mit deinem Google-Konto an – dein Spielstand wird dann automatisch über Google Drive geladen und gesichert. Handy und PC spielen denselben Stand.</p>" +
+        "<button type=\"button\" class=\"knopf primaer gross sync-held-knopf\" data-sync=\"google\" id=\"sync-google\"><span class=\"g-logo\" aria-hidden=\"true\">G</span> Mit Google anmelden</button>" +
+        "<p class=\"hinweis\">Das Spiel sieht nur seine eigene Sicherungsdatei, nicht dein restliches Drive. Spielstände anderer Google-Konten bleiben gesperrt.</p>" +
+        "<p class=\"sync-lokal-alt\"><button type=\"button\" class=\"link-knopf\" data-sync=\"lokal-start\" id=\"sync-lokal\">oder lokal spielen (nur auf diesem Gerät)</button></p></div>";
+    }
     function startHtml() {
       var gm = google(), ein = eingerichtet();
+      if (heldNoetig()) return heldHtml();
       var html = "<h2 class=\"neu-titel\">Spielstand speichern</h2><div class=\"sync-optionen\" role=\"group\" aria-label=\"Speicherort wählen\">" +
         "<button type=\"button\" class=\"sync-option" + (!gm ? " aktiv" : "") + "\" data-sync=\"lokal\" id=\"sync-lokal\" aria-pressed=\"" + !gm + "\"><b>💾 Lokal spielen</b><span>Nur in diesem Browser auf diesem Gerät</span></button>" +
         "<button type=\"button\" class=\"sync-option" + (gm ? " aktiv" : "") + (ein ? "" : " aus") + "\" data-sync=\"google\" id=\"sync-google\" aria-pressed=\"" + gm + "\"" + (ein ? "" : " disabled aria-disabled=\"true\"") + ">" +
@@ -96,14 +108,15 @@
     }
     function holeKonto() {
       return g.fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + token } }).then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) { return j ? { email: j.email || "", name: j.name || "" } : null; }, function () { return null; });
+        .then(function (j) { return j ? { sub: j.sub ? String(j.sub) : "", email: j.email || "", name: j.name || "" } : null; }, function () { return null; });
     }
     function anmelden(wechseln) {
       if (!eingerichtet()) { h.meldung("Google-Sicherung ist noch nicht eingerichtet.", "info"); return Promise.resolve(); }
       anzeige = "sync"; aktualisiere();
       return holeToken(wechseln || !st().konto ? "select_account" : "").then(holeKonto).then(function (konto) {
-        var s = st(), alt = s.konto && s.konto.email;
-        if (konto && alt && konto.email !== alt) { s.basis = {}; s.dateiId = null; s.letzterSync = 0; } // anderes Konto → neue Cloud-Datei, nichts löschen
+        var s = st(), PR = SS.kern.profile, alt = s.konto;
+        if (konto && alt && !PR.gehoertZu({ konto: PR.kontoId(alt) }, konto) && !PR.gehoertZu({ konto: PR.kontoId(konto) }, alt)) { s.basis = {}; s.dateiId = null; s.letzterSync = 0; } // anderes Konto → neue Cloud-Datei, nichts löschen
+        nachLogin = true;
         s.modus = "google"; s.konto = konto || s.konto || { email: "", name: "" }; K.schreibeStatus(h.speicher, s);
         anzeige = null;
         return synchronisiere();
@@ -145,7 +158,7 @@
         else if (r.status === "offline") anzeige = "offline";
         else if (r.status === "fehler") { anzeige = "fehler"; h.meldung("Google-Sicherung: " + r.fehler, "schlecht"); }
         aktualisiere();
-        if (r.status === "ok" && h.nachSync) h.nachSync(r);
+        if (r.status === "ok") { r.nachLogin = nachLogin; nachLogin = false; if (h.nachSync) h.nachSync(r); }
         return r;
       });
     }
@@ -163,10 +176,11 @@
       if (a === "sync-abmelden") return abmelden();
       if (a === "sync-jetzt") return synchronisiere();
       if (a === "lokal") { if (google()) abmelden(); else aktualisiere(); return; }
+      if (a === "lokal-start") { lokalGewaehlt = true; aktualisiere(); var e = g.document && g.document.getElementById("eingabe-name"); if (e) e.focus(); return; }
       if (a === "google") { if (!eingerichtet()) { h.meldung("Google-Sicherung ist noch nicht eingerichtet.", "info"); return; } return anmelden(false); }
     }
     if (g.addEventListener) g.addEventListener("online", function () { anzeige = anzeige === "offline" ? null : anzeige; sofort(); aktualisiere(); });
     return { startHtml: startHtml, panelHtml: panelHtml, chipHtml: chipHtml, aktualisiere: aktualisiere, geaendert: geaendert, sofort: sofort, synchronisiere: synchronisiere,
-      aktion: aktion, eingerichtet: eingerichtet, zustand: zustand, SCOPES: SCOPES };
+      aktion: aktion, eingerichtet: eingerichtet, zustand: zustand, SCOPES: SCOPES, konto: function () { return st().konto; }, heldNoetig: heldNoetig };
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

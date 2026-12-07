@@ -196,6 +196,7 @@
 
   /** Echtzeit-Tick / Offline: Produktion höchstens OFFLINE_MAX_STUNDEN, Bauaufträge werden immer fertig. */
   function tick(z, jetzt) {
+    if (SS.kern.ki && SS.kern.ki.universumPruefen) SS.kern.ki.universumPruefen(z, jetzt); // 0.34.0: vor Ankünften → Flüge zu alten KI-Zielen zuerst zurückrufen
     var delta = jetzt - z.zeit.letzterTick;
     if (!(delta > 0)) {
       z.zeit.letzterTick = jetzt; // Uhr zurückgestellt: nichts gutschreiben, ab jetzt weiterrechnen

@@ -1,5 +1,35 @@
 # Changelog – Sternenspiel
 
+## [0.34.0] – 2026-12-07 – Gemeinsames Universum, eigener Startplanet, Google-Start (Sandro t146u)
+
+- **Gemeinsames Universum:** feste, versionierte Saat `SS.BALANCE.UNIVERSUM = { SAAT, VERSION: 1, ID_PRAEFIX: "u1-" }`.
+  - Alle Spieler sehen dieselben NPCs (Siedler, Piraten, Rivalen) mit gleicher ID, gleichem Namen, gleicher Art, Koordinate und gleichem relativen Faktor.
+  - Pro aktivem Spieltag kommen 2–5 neue NPCs deterministisch aus derselben Saat dazu (Welt-Tag = Spieltage seit Start). Zwei Spieler am selben Welt-Tag haben also dieselbe NPC-Liste.
+  - Die **Stärke bleibt individuell:** Punkte, Militär und Lager richten sich weiter nach den Punkten und der Flottenkraft des jeweiligen Spielers.
+  - Jeder Spieler hat seinen eigenen Zustand der NPCs (Schiffe, Verteidigung, Lager, Trümmer).
+  - NPCs liegen rund um die Universums-Mitte (System 50, bleibt frei). Rivalen: 1–2 nahe der Mitte, die übrigen in Sektor 1.
+- **Eigener Startplanet je Spieler:** neue Spieler starten nicht mehr alle in System 50.
+  - Sektor 1, System 44–56 (nicht 50). Die Position ist deterministisch aus einem Hash von Google-Konto-ID (sonst Spielername) und Profil-ID.
+  - Der Startplanet liegt nie auf einem NPC-Platz. Eigene Planeten (Heimat und Kolonien) und Testgegner verdrängen NPCs auf derselben Koordinate.
+- **Migration alter Stände** (einmalig, idempotent über `z.ki.uv`):
+  - Heimat und Kolonien bleiben, wo sie sind.
+  - Die alten, zufälligen KI-Planeten (`ki-N`) werden durch das gemeinsame Universum ersetzt, und zwar bis zum bisherigen Welt-Tag. Neue NPCs starten bei 40 % ihres Solls.
+  - Flüge (hin/halten) zu einem weggefallenen KI-Ziel werden zurückgerufen: das **volle Rohöl kommt zurück**, Schiffe und Ladung kehren heim.
+  - Spionageberichte alter NPCs bleiben in den Nachrichten, werden aber mit „[veraltet]“ markiert und nicht mehr im Weltraum angezeigt.
+  - Eine Nachricht „Gemeinsames Universum“ fasst die Umstellung zusammen. Die Migration läuft vor den Ankünften (`produktion.tick`).
+- **Startbildschirm:**
+  - Ohne Spieler und ohne Google-Verknüpfung erscheint groß „Einmal mit Google anmelden“. Danach wird der Spielstand automatisch über Google Drive geladen: gibt es genau einen eigenen Spieler, geht es direkt ins Spiel.
+  - „oder lokal spielen“ bleibt als kleine Alternative.
+- **Spielername gemerkt:** Der Name wird im Cookie `sternenspiel_name` (1 Jahr) und in localStorage gespeichert und beim nächsten Start vorausgefüllt.
+- **Spielstände an das Google-Konto gebunden:**
+  - Jedes Profil trägt `meta.konto`, die Google-Konto-ID (`sub`).
+  - Der Abgleich nimmt nur ungebundene und eigene Profile. Fremde Profile landen nie in einem anderen Drive.
+  - Auf einem Gerät, das mit einem anderen Konto angemeldet ist, sind fremde Spieler 🔒 gesperrt und erst mit deren Anmeldung spielbar.
+  - Das ist eine Bedien-Sperre, keine Verschlüsselung: die Daten liegen weiter im localStorage des Geräts.
+- **Mehrspieler-Anzeige („Sandra sieht Sandro“): nur untersucht, nichts gebaut.** Die Optionen stehen in `docs/MEHRSPIELER-OPTIONEN.md`.
+- Tests: neues `tests/release-0340.test.js`, angepasst `ki.test.js`, `ki-start.test.js`, `rangliste-start.test.js` und `kolonie.test.js`. Neuer Browser-Playtest `tests/playtest-universum-0340.js` (32 Prüfungen, nachgebautes Google).
+- Version 0.34.0, Cache-Schutz `?v=0.34.0`.
+
 ## [0.33.3] – 2026-12-06 – Finale Bilder der Bodenverteidigung (Sandro pt141u)
 
 - **8 neue Anlagenbilder** (`assets/verteidigung/<id>.png`, 400×400 wie die Schiffsbilder): Salvenwerfer (Nacht, Salve aus den Rohren), Laser-Turm B, Puls-Laser A, Railgun-Turm A, Ionen-Geschütz (blaue Lanze), Plasma-Turm (grün-violette Bahn), **Schildkuppel** (kleine blaue Kuppel über einer kompakten Kolonie, viel Landschaft drumherum) und **Festungsschild** (große Nacht-Kuppel mit Einschlägen über einer Kolonie – ersetzt das frühere 8C).

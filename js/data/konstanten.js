@@ -16,7 +16,7 @@
   }
 
   // Programmversion: muss mit <html data-version> und den ?v=-Parametern in index.html übereinstimmen (Cache-Schutz).
-  SS.VERSION = "0.33.3";
+  SS.VERSION = "0.34.0";
 
   SS.BALANCE = tiefFrieren({
     // Version des Spielstand-Formats (für Migrationen in späteren Kapiteln)
@@ -39,9 +39,14 @@
     WELTRAUM: {
       SEKTOREN: 5,
       SYSTEME_GESAMT: 300,
-      START_SYSTEM: 50, // 0.21.0 (Sandro pt61u FEST): neue Spieler starten auf 1:50:(1–12)
+      START_SYSTEM: 50, // 0.21.0: Mitte des gemeinsamen Universums (0.34.0: Heimatplaneten verteilt um START_SYSTEM ± HEIM_STREU)
+      HEIM_STREU: 6,     // 0.34.0 (Sandro t146u): neue Heimatplaneten deterministisch in System 44–56 (Hash aus Konto/Name + Profil-ID)
       PLANETEN_PRO_SYSTEM: 12
     },
+    // 0.34.0 (Sandro t146u FEST): gemeinsames Universum – feste, versionierte Saat. Alle Spieler sehen dieselben NPC-Identitäten
+    // (ID, Name, Art, Koordinate, relativer Faktor); neue NPCs kommen pro Spieltag deterministisch aus derselben Saat dazu.
+    // Die Stärke bleibt individuell (Punkte + Flottenkraft des jeweiligen Spielers). VERSION erhöhen = neues Universum (Migration).
+    UNIVERSUM: { SAAT: 0x53544e31, VERSION: 1, ID_PRAEFIX: "u1-" },
 
     // ---------- Kapitel 2: Anlagen ----------
     // Formeln OGame-angelehnt (siehe docs/SPEZIFIKATION.md, Abschnitt C). Einzelwerte je Gebäude in js/data/gebaeude.js.

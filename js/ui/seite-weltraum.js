@@ -92,11 +92,11 @@
     function berichte(zz) {
       var m = {};
       (zz.nachrichten || []).forEach(function (n) {
-        if (n.kat !== "spionage" || !n.daten) return;
+        if (n.kat !== "spionage" || !n.daten || n.daten.veraltet) return; // 0.34.0: Berichte alter (ersetzter) KI-Planeten nicht mehr im Weltraum zeigen
         var k = typeof n.koord === "string" ? n.koord : n.koord ? W.koordinatenText(n.koord) : "";
         if (k && (!m[k] || (n.zeit || 0) > (m[k].zeit || 0))) m[k] = n.daten;
       });
-      var lb = zz.letzterSpionagebericht; if (lb && lb.koordinaten) { var kk = W.koordinatenText(lb.koordinaten); if (!m[kk] || (lb.zeit || 0) >= (m[kk].zeit || 0)) m[kk] = lb; }
+      var lb = zz.letzterSpionagebericht; if (lb && lb.koordinaten && !lb.veraltet) { var kk = W.koordinatenText(lb.koordinaten); if (!m[kk] || (lb.zeit || 0) >= (m[kk].zeit || 0)) m[kk] = lb; }
       return m;
     }
     function rsSumme(o) { var s = 0; Object.keys(o || {}).forEach(function (k) { if (typeof o[k] === "number") s += o[k]; }); return s; }

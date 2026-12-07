@@ -704,3 +704,26 @@ Siehe CHANGELOG 0.20.0 und `js/kern/ki.js` (Konstanten `SS.kern.ki.K`).
   - **Migration (bei jedem Laden, idempotent):** Bestand auf allen Planeten (inkl. Kolonien), bei Testgegnern und KI-NPCs sowie in gespeicherten Spionageberichten → **Salvenwerfer 1:1** (id `raketenbatterie`, auf vorhandenen Bestand dazuaddiert). Offene Verteidigungsaufträge werden **voll erstattet** (nach Zeit schon fertige, noch nicht gutgeschriebene Stücke zählen als Bestand), spätere Aufträge rücken auf. Alte Kampfberichte behalten den Namen. Spielstandversion bleibt 13.
   - Implementierung: `SS.DATEN.entfernteVerteidigung` / `ersetzeEntfernteVerteidigung` (js/data/verteidigung.js), `zustand.migriere`, `testphase.bereinige`.
 - **Anzeigename:** Raketenbatterie → **Salvenwerfer** (id unverändert `raketenbatterie`). Beschreibung: „Feuert Salven kleiner Raketen – zerlegt Metallhüllen.“ Kein „OGame-Raketenwerfer“ mehr im Infotext. Bilder unverändert (neue folgen später).
+
+## Release 0.34.0 – Gemeinsames Universum, eigener Startplanet, Google-Start (Sandro t146u, FEST)
+
+- **Universum:** `SS.BALANCE.UNIVERSUM.SAAT` (fest) + `VERSION`. `SS.kern.ki.universum(w)` liefert alle NPC-Identitäten bis Welt-Tag `w`. Das Ergebnis ist rein und deterministisch; jede Identität hat `{ id "u1-N", name, art, sektor, system, planet, faktor, tag }`.
+  - Tag 0: 5 Rivalen (1–2 im Umkreis von 6 Systemen um die Mitte, die übrigen in Sektor 1), 4 Siedler, 2 Piraten.
+  - Ab Tag 1: 2–5 neue NPCs pro Tag, höchstens `NPC_MAX` (400).
+  - Belegungsregeln wie bisher: ≤ 50 % je System (ohne Rivalen), keine Nachbarpositionen, die Mitte (System 50) bleibt frei.
+  - Der Faktor kommt aus der Saat; ferne NPCs (Abstand zur Mitte > 5) sind gemischt schwächer.
+- **Je Spieler:** `abgleichUniversum(z, tag)` gleicht `z.ki.npc` mit den Identitäten bis `weltTag = spieltag − start` ab.
+  - Der Zustand je ID bleibt erhalten. Neue IDs kommen mit 40 % ihres Solls dazu.
+  - NPCs auf eigenen Planeten oder Testgegnern werden verdrängt.
+  - Die Stärke berechnen wie bisher `sollVon`, `militaerWert` und `lager` aus den Punkten und der Flottenkraft des Spielers.
+- **Startplanet:** `zustand.heimKoordinate(schluessel)`, FNV-1a-Hash aus `(kontoId | "name:"+name) + "|" + profilId`.
+  - Sektor 1, System `START_SYSTEM ± HEIM_STREU` (44–56) ohne 50, Planet 1–12.
+  - Nie auf einer NPC-Position von Tag 0. Bei einer Kollision wird mit `#v` neu gehasht.
+- **Migration** (`ki.universumPruefen`, idempotent, `z.ki.uv`): Heimat und Kolonien bleiben. Alte NPCs werden ersetzt. Flüge hin/halten zu weggefallenen KI-Koordinaten werden zurückgerufen (volles Rohöl, Rückflug = bisherige Flugzeit). Spionageberichte alter NPCs werden auf `veraltet` gesetzt.
+- **Konto-Bindung:** `meta.konto = kontoId` („g:<sub>“, sonst „email:<adresse>“).
+  - `sync.lokaleProfile(speicher, konto)` nimmt nur ungebundene und eigene Profile; nach einem erfolgreichen Abgleich werden die Profile gebunden (`profile.binde`).
+  - Der Startbildschirm sperrt Profile anderer Konten (`profile.gehoertZu`).
+- **Startbildschirm:** Ohne Spieler und ohne gespeichertes Google-Konto erscheint der Kasten `#sync-held` (Google groß, „oder lokal spielen“ klein). Nach der Anmeldung lädt das Spiel automatisch, wenn es genau einen eigenen Spieler gibt.
+- **Name merken:** `profile.merkeName` / `gemerkterName` (Cookie `sternenspiel_name`, 1 Jahr, SameSite=Lax, plus `localStorage sternenspiel_name_v1`). Der Name wird vorausgefüllt, wenn es den Spieler auf dem Gerät noch nicht gibt.
+- **Offen:** Mitspieler anzeigen – siehe `docs/MEHRSPIELER-OPTIONEN.md` (Entscheidung Sandro).
+

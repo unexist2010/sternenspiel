@@ -59,7 +59,12 @@
       vorSync: function () { if (zustand && aktivId) { try { PR.speichereProfil(speicher, aktivId, zustand, jetzt()); } catch (e) { /* voll */ } } },
       nachSync: function (r) {
         var neu = (r.runter || []).length + (r.lokalGeloescht || []).length;
-        if (!zustand) { if (neu) { zeigeStart(); meldung("Spielstände von Google übernommen (" + (r.runter || []).length + ").", "gut"); } return; }
+        if (!zustand) {
+          // 0.34.0 (Sandro t146u): nach der Google-Anmeldung den eigenen Spielstand automatisch laden (genau ein eigener Spieler)
+          if (r.nachLogin) { var eig = spielbareProfile(); if (eig.length === 1) { ladeUndBetrete(eig[0].id); meldung("Spielstand von Google geladen – willkommen, " + eig[0].name + "!", "gut"); return; } }
+          if (neu || r.nachLogin) { zeigeStart(); if (neu) meldung("Spielstände von Google übernommen (" + (r.runter || []).length + ").", "gut"); }
+          return;
+        }
         if ((r.lokalGeloescht || []).indexOf(aktivId) >= 0) { zeigeStart(); meldung("Dieser Spieler wurde auf einem anderen Gerät gelöscht.", "info"); return; }
         if ((r.runter || []).indexOf(aktivId) >= 0) { var id = aktivId; zustand = null; ladeUndBetrete(id); meldung("Neuerer Spielstand von Google geladen.", "gut"); }
       } }));
@@ -141,6 +146,10 @@
 
   // ---------- Startbildschirm = Spielerauswahl ----------
   var startHinweise = [];
+  /** 0.34.0: Konto dieses Geräts (letzte Google-Anmeldung) – Profile anderer Konten sind gesperrt (UX-Sperre, keine Kryptografie). */
+  function geraeteKonto() { try { return SS.ui.sync ? SY().konto() : null; } catch (e) { return null; } }
+  function gesperrt(p) { return !PR.gehoertZu(p, geraeteKonto()); }
+  function spielbareProfile() { try { return PR.liste(speicher).profile.filter(function (p) { return !gesperrt(p); }); } catch (e) { return []; } }
   function zeigeStart() {
     stoppeSchleifen();
     zustand = null;
@@ -161,6 +170,9 @@
       el.innerHTML = "<p class=\"hinweis\">Noch keine Spieler angelegt – erschaffe unten deinen ersten Spieler.</p>";
     } else {
       el.innerHTML = r.profile.map(function (p) {
+        if (gesperrt(p)) return "<div class=\"profil gesperrt\" data-profil=\"" + esc(p.id) + "\" data-gesperrt=\"1\"><div class=\"profil-info\"><b>🔒 " + esc(p.name) + "</b>" +
+          "<span class=\"hinweis\">Gehört zu einem anderen Google-Konto – nur mit dessen Anmeldung spielbar.</span></div>" +
+          "<div class=\"profil-knoepfe\"><button class=\"knopf\" type=\"button\" data-aktion=\"entsperren\" data-id=\"" + esc(p.id) + "\">Mit Google anmelden</button></div></div>";
         return "<div class=\"profil\" data-profil=\"" + esc(p.id) + "\"><div class=\"profil-info\"><b>" + esc(p.name) + "</b>" +
           "<span>" + esc(p.planet) + " <span class=\"koord\">[" + esc(p.koordinaten) + "]</span></span>" +
           "<span class=\"hinweis\">Zuletzt gespielt: " + (p.zuletztGespielt ? F.uhrzeit(p.zuletztGespielt) : "–") + "</span></div>" +
@@ -171,6 +183,9 @@
     zeigeHinweise();
     zeige("start");
     var sb = $("sync-bereich"); if (sb && SS.ui.sync) { try { sb.innerHTML = SY().startHtml(); } catch (e) { sb.innerHTML = ""; } }
+    // 0.34.0: gemerkten Spielernamen (Cookie + localStorage) vorausfüllen – nur wenn es den Spieler hier noch nicht gibt
+    var en = $("eingabe-name"), gm = PR.gemerkterName(document, speicher);
+    if (en && !en.value && gm && !r.profile.some(function (p) { return p.name.trim().toLowerCase() === gm.toLowerCase(); })) en.value = gm;
   }
 
   function zeigeHinweise() {
@@ -183,8 +198,10 @@
   }
 
   function starteNeuesSpiel() {
-    var r = PR.erstelle(speicher, { name: $("eingabe-name").value, planetName: $("eingabe-planet").value, jetzt: jetzt() });
+    var gk = SS.ui.sync && SY().zustand() !== "lokal" ? geraeteKonto() : null; // 0.34.0: mit Google → Profil gleich an das Konto binden
+    var r = PR.erstelle(speicher, { name: $("eingabe-name").value, planetName: $("eingabe-planet").value, jetzt: jetzt(), konto: gk });
     if (r.fehler) { startHinweise.push(esc(r.fehler)); zeigeHinweise(); meldung(r.fehler, "schlecht"); $("eingabe-name").focus(); return; }
+    PR.merkeName(document, speicher, r.profil.name);
     $("eingabe-name").value = ""; $("eingabe-planet").value = "";
     zustand = r.zustand;
     aktivId = r.profil.id;
@@ -1394,7 +1411,9 @@
   }
 
   function ladeUndBetrete(id) {
-    var r;
+    var r, pm = PR.liste(speicher).profile.filter(function (x) { return x.id === id; })[0];
+    if (pm && gesperrt(pm)) { startHinweise.push("Der Spieler „" + esc(pm.name) + "“ gehört zu einem anderen Google-Konto. Melde dich mit diesem Konto an, um ihn zu spielen."); zeigeStart(); return; }
+    if (pm) PR.merkeName(document, speicher, pm.name);
     try { r = PR.ladeProfil(speicher, id); } catch (e) { r = { zustand: null, fehler: e.message || String(e) }; }
     if (!r.zustand) {
       startHinweise.push("Spieler konnte nicht geladen werden: " + esc(r.fehler || "unbekannter Fehler") + " – du kannst ihn löschen oder einen neuen Spieler erschaffen.");
@@ -1460,6 +1479,7 @@
     var id = b.getAttribute("data-id");
     if (b.getAttribute("data-aktion") === "spielen") ladeUndBetrete(id);
     else if (b.getAttribute("data-aktion") === "loeschen") loescheSpieler(id);
+    else if (b.getAttribute("data-aktion") === "entsperren") SY().aktion("sync-wechseln");
   });
   an("knopf-menue-auf", "click", function () { if ($("menue").classList.contains("offen")) schliesseMenue(); else oeffneMenue(); });
   an("menue-schleier", "click", schliesseMenue);

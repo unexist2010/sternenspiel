@@ -32,7 +32,7 @@
       if (!idx || !Array.isArray(idx.profile)) throw new Error("Format");
       idx.profile = idx.profile.filter(function (p) { return p && typeof p.id === "string" && p.id; }).map(function (p) {
         return { id: p.id, name: String(p.name || "Spieler").slice(0, 24), planet: String(p.planet || "").slice(0, 24), koordinaten: String(p.koordinaten || ""),
-          erstelltAm: Number(p.erstelltAm) || 0, zuletztGespielt: Number(p.zuletztGespielt) || 0 };
+          erstelltAm: Number(p.erstelltAm) || 0, zuletztGespielt: Number(p.zuletztGespielt) || 0, konto: p.konto ? String(p.konto).slice(0, 120) : undefined };
       });
       idx.version = INDEX_VERSION;
       return { index: idx, fehler: null };
@@ -47,8 +47,43 @@
   function meta(id, z, jetzt, alt) {
     return {
       id: id, name: z.name, planet: z.heimat.name, koordinaten: SS.DATEN.weltraum.koordinatenText(z.heimat),
-      erstelltAm: (alt && alt.erstelltAm) || z.erstelltAm || jetzt, zuletztGespielt: jetzt
+      erstelltAm: (alt && alt.erstelltAm) || z.erstelltAm || jetzt, zuletztGespielt: jetzt,
+      konto: (alt && alt.konto) || undefined // 0.34.0: an ein Google-Konto gebunden (kontoId)
     };
+  }
+
+  // ---------- 0.34.0 (Sandro t146u): Konto-Bindung ----------
+  /** Stabile Konto-Kennung aus { sub, email }: bevorzugt die Google-Konto-ID (sub), sonst „email:<adresse>“. */
+  function kontoId(k) { if (!k) return ""; if (k.sub) return "g:" + String(k.sub); return k.email ? "email:" + String(k.email).trim().toLowerCase() : ""; }
+  /** Gehört ein Profil (meta.konto) zu konto { sub, email }? Ungebundene Profile gehören jedem (lokal angelegt, noch nie synchronisiert). */
+  function gehoertZu(m, k) {
+    if (!m || !m.konto) return true;
+    if (!k) return false;
+    return m.konto === kontoId(k) || (!!k.email && m.konto === "email:" + String(k.email).trim().toLowerCase()) || (!!k.sub && m.konto === "g:" + k.sub);
+  }
+  /** Profile an ein Konto binden (bzw. „email:“-Bindung auf die Konto-ID heben). Liefert die Zahl geänderter Einträge. */
+  function binde(speicher, ids, k) {
+    var kid = kontoId(k); if (!kid) return 0;
+    var idx = ladeIndex(speicher).index, n = 0, set = {}; (ids || []).forEach(function (id) { set[id] = 1; });
+    idx.profile.forEach(function (p) { if (set[p.id] && gehoertZu(p, k) && p.konto !== kid) { p.konto = kid; n += 1; } });
+    if (n) schreibeIndex(speicher, idx);
+    return n;
+  }
+
+  // ---------- 0.34.0: Spielername auf dem Gerät merken (Cookie + localStorage) ----------
+  var NAME_COOKIE = "sternenspiel_name", NAME_SCHLUESSEL = "sternenspiel_name_v1";
+  function merkeName(doc, speicher, name) {
+    name = String(name || "").trim().slice(0, 24); if (!name) return false;
+    try { if (doc) doc.cookie = NAME_COOKIE + "=" + encodeURIComponent(name) + "; max-age=31536000; path=/; SameSite=Lax"; } catch (e) { /* file:// o. Ä. */ }
+    try { if (speicher) speicher.setItem(NAME_SCHLUESSEL, name); } catch (e) { /* voll/privat */ }
+    return true;
+  }
+  function gemerkterName(doc, speicher) {
+    var c = ""; try { c = String((doc && doc.cookie) || ""); } catch (e) { c = ""; }
+    var m = c.split(/;\s*/).filter(function (t) { return t.indexOf(NAME_COOKIE + "=") === 0; })[0];
+    if (m) { try { var v = decodeURIComponent(m.slice(NAME_COOKIE.length + 1)).trim(); if (v) return v.slice(0, 24); } catch (e) { /* kaputt */ } }
+    try { var l = speicher && speicher.getItem(NAME_SCHLUESSEL); if (l) return String(l).trim().slice(0, 24); } catch (e) { /* egal */ }
+    return "";
   }
 
   function nameVergeben(idx, name, ausserId) {
@@ -101,10 +136,11 @@
     if (!name) return { profil: null, zustand: null, fehler: "Bitte einen Spielernamen eingeben." };
     if (nameVergeben(idx, name)) return { profil: null, zustand: null, fehler: "Den Spieler „" + name + "“ gibt es schon." };
     if (idx.profile.length >= B.MAX_PROFILE) return { profil: null, zustand: null, fehler: "Höchstens " + B.MAX_PROFILE + " Spieler möglich." };
-    var z = SS.kern.zustand.neuerSpielstand({ name: name, planetName: opt.planetName, jetzt: jetzt, zufall: opt.zufall });
-    var id = neueId(jetzt, opt.zufall);
+    var id = neueId(jetzt, opt.zufall), kid = kontoId(opt.konto);
+    // 0.34.0: eigener Startplanet je Spieler – Hash aus Google-Konto (sonst Spielername) + Profil-ID
+    var z = SS.kern.zustand.neuerSpielstand({ name: name, planetName: opt.planetName, jetzt: jetzt, zufall: opt.zufall, heimSchluessel: (kid || "name:" + name.toLowerCase()) + "|" + id });
     SS.kern.speicher.speichere(speicher, z, jetzt, spielstandSchluessel(id));
-    var m = meta(id, z, jetzt);
+    var m = meta(id, z, jetzt, kid ? { konto: kid } : null);
     idx.profile.push(m);
     schreibeIndex(speicher, idx);
     return { profil: m, zustand: z, fehler: null };
@@ -164,6 +200,12 @@
     migriereEinzelstand: migriereEinzelstand,
     liste: liste,
     erstelle: erstelle,
+    kontoId: kontoId,
+    gehoertZu: gehoertZu,
+    binde: binde,
+    merkeName: merkeName,
+    gemerkterName: gemerkterName,
+    NAME_COOKIE: NAME_COOKIE,
     ladeProfil: ladeProfil,
     speichereProfil: speichereProfil,
     loesche: loesche,
