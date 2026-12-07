@@ -145,13 +145,7 @@ test("Konto-Bindung: fremde Profile werden nicht abgeglichen; eigene/ungebundene
   assert.equal(PR.ladeIndex(sp).index.profile.find((p) => p.id === a.id).konto, "g:111");
 });
 
-test("0.34.0: Version in SS.VERSION, package.json und index.html (inkl. Cache-Schutz)", () => {
-  const SS = ladeSpiel(), html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.equal(SS.VERSION, "0.34.0");
-  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version, "0.34.0");
-  assert.match(html, /data-version="0\.34\.0"/);
-  assert.ok(!/\?v=0\.33/.test(html), "kein alter Cache-Stempel");
-});
+// Versions-Test → tests/release-0350.test.js (0.35.0)
 
 test("0.34.0: Startbildschirm – Google groß, lokal klein; gesperrte Fremdprofile; Name wird vorausgefüllt (app.js)", () => {
   const sui = fs.readFileSync(path.join(ROOT, "js/ui/sync-ui.js"), "utf8"), app = fs.readFileSync(path.join(ROOT, "js/ui/app.js"), "utf8");

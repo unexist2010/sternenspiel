@@ -229,6 +229,9 @@
       eingehendeAngriffe: [], // 0.29.0: Angriffswarnung der Übersicht (Haken für spätere KI-Angriffe)
       ereignisse: [],
       nachrichten: [], nachrichtenZaehler: 0, // 0.23.0 Nachrichten
+      tutorial: { k: { start: "offen", forschung: "offen", werft: "offen", universum: "offen" }, aktiv: null, schritt: 0 }, // 0.35.0 (Sandro t157u–t159u): Kapitel-Tutorial
+      missionen: { v: 1, status: {}, gemeldet: {} }, // 0.35.0: Missionskette (js/data/missionen.js)
+      avatar: SS.DATEN.AVATAR_STANDARD || "m1", // 0.35.0 (Sandro t160u): Porträt in der Übersicht, Standard M1 Kommandant
       einstellungen: { schildAutoaktivierung: true, master: false, werftNurBaubar: false, vertNurBaubar: false, werftGruppenZu: {}, vertGruppenZu: {} } // Schild: Solo-Regel · master: Testmodus · 0.33.1: Werft/Verteidigung einklappbar + Filter
     };
     bildZuteilen(neu, neu.planeten[0], opt.zufall); // 0.29.0: auch der Heimatplanet bekommt ein zufälliges Bild (Sandro pt107u)
@@ -410,6 +413,11 @@
     if (typeof z.einstellungen.vertNurBaubar !== "boolean") z.einstellungen.vertNurBaubar = false;
     if (!z.einstellungen.werftGruppenZu || typeof z.einstellungen.werftGruppenZu !== "object") z.einstellungen.werftGruppenZu = {};
     if (!z.einstellungen.vertGruppenZu || typeof z.einstellungen.vertGruppenZu !== "object") z.einstellungen.vertGruppenZu = {};
+    // 0.35.0 (Sandro t157u/t158u): Tutorial + Missionen. Bestehende Spielstände: Tutorial gilt als nicht abgeschlossen (wird beim nächsten Start gezeigt),
+    // schon erfüllte Missionen werden ohne Belohnung abgehakt.
+    if (SS.kern.tutorial) SS.kern.tutorial.sicher(z);
+    if (!SS.DATEN.avatarNachId || !SS.DATEN.avatarNachId(z.avatar)) z.avatar = SS.DATEN.AVATAR_STANDARD || "m1"; // 0.35.0 (t160u): still nachrüsten
+    if (SS.kern.missionen) { var mNeu = !z.missionen || typeof z.missionen !== "object"; SS.kern.missionen.sicher(z); if (mNeu) SS.kern.missionen.fuerBestand(z); }
     z.version = SS.BALANCE.SPIELSTAND_VERSION;
     return z;
   }

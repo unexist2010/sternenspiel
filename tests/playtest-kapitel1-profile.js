@@ -19,6 +19,7 @@ function ladePlaywright() {
   throw new Error("playwright-core nicht gefunden");
 }
 const PW = ladePlaywright();
+require("./tutorial-aus")(PW.chromium, PW.firefox, PW.webkit); // 0.35.0: ohne Tutorial
 const CHROME = process.env.CHROME || ["/usr/bin/google-chrome", "/opt/google/chrome/chrome", "/usr/bin/chromium"].find((p) => fs.existsSync(p));
 const WURZEL = path.join(__dirname, "..");
 const LIVE = process.env.LIVE_URL || "";

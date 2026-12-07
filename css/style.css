@@ -1203,3 +1203,84 @@ a.gx-chip:hover { border-color: var(--gx-eigen); }
 .link-knopf:hover { color: #fff; }
 .profil.gesperrt { opacity: .72; border-left-color: #8892a0; }
 .profil.gesperrt b { color: #c9d2dc; }
+
+/* ===== 0.35.0 (Sandro t157u–t159u): Tutorial-Kapitel, Missionen, Planetenbild-Stift ===== */
+#menue-liste a.tut-aus { opacity: .32; filter: grayscale(1); cursor: not-allowed; }
+#menue-liste a.tut-aus.tut-fokus { opacity: .6; }
+.tut-ziel, .tut-fokus { position: relative; z-index: 2; border-radius: 10px; outline: 2px solid #ffd166; outline-offset: 2px; animation: tut-puls 1.4s ease-in-out infinite; }
+.tut-fokus { animation: none; outline-style: dashed; }
+@keyframes tut-puls { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,209,102,.75); } 50% { box-shadow: 0 0 0 9px rgba(255,209,102,0); } }
+.tut-popup { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: 84px; width: min(440px, calc(100vw - 16px)); max-height: 58vh; overflow: auto;
+  background: linear-gradient(180deg, #17202c, #0f151e); color: #e8eef5; border: 1px solid #ffd16699; border-radius: 14px; padding: 12px 14px 12px; box-shadow: 0 10px 40px rgba(0,0,0,.6); font-size: 14px; line-height: 1.45; }
+.tut-popup[hidden] { display: none; }
+.tut-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; letter-spacing: .04em; color: #ffd166; text-transform: uppercase; }
+.tut-zu { background: none; border: 0; color: #c4d0dc; font-size: 18px; line-height: 1; cursor: pointer; padding: 4px 6px; }
+.tut-titel { display: block; margin: 6px 0 2px; font-size: 16.5px; }
+.tut-text { margin: 0 0 8px; }
+.tut-punkte { display: flex; gap: 5px; margin: 0 0 10px; flex-wrap: wrap; }
+.tut-punkte i { width: 8px; height: 8px; border-radius: 50%; background: #3a4a5c; }
+.tut-punkte i.war { background: #8fb3d9; } .tut-punkte i.jetzt { background: #ffd166; }
+.tut-knoepfe { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.tut-knoepfe.tut-ende { flex-direction: column; align-items: stretch; }
+.tut-knoepfe.tut-ende .knopf { white-space: normal; text-align: center; }
+.tut-hinweis { margin: 0 0 8px; font-size: 12.5px; color: #b8c6d4; }
+.ue-stift { position: absolute; z-index: 3; pointer-events: auto; --gr: min(84vh, 84dvh, 58vw, 900px); left: calc(70% + var(--gr) * .30); top: calc(46.5% + var(--gr) * .27);
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid #ffffff55; background: rgba(12,18,26,.78); color: #fff; font-size: 19px; line-height: 38px; text-align: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.ue-stift:hover, .ue-stift:focus-visible { background: #2b6cb0; }
+@media (max-width: 1180px) and (min-width: 821px) { .ue-stift { --gr: min(76vh, 56vw); left: calc(66% + var(--gr) * .30); } }
+@media (max-width: 820px) { .ue-stift { --gr: min(78vw, 46vh, 380px); left: calc(50% + var(--gr) * .30); top: calc(var(--gr) * .70); } }
+.planetbild-wahl { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 8px 0 4px; max-height: 60vh; overflow: auto; }
+.pb-wahl { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 10px; border: 2px solid transparent; background: #0f151e; color: #dfe7ef; cursor: pointer; font-size: 11.5px; }
+.pb-wahl img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.pb-wahl.aktiv { border-color: #ffd166; } .pb-wahl:hover { border-color: #8fb3d9; }
+.missionen-seite { display: flex; flex-direction: column; gap: 12px; padding-bottom: 90px; }
+.mi-uebersicht { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mi-fortschritt { flex: 1; min-width: 200px; } .mi-fortschritt .balken > div { height: 100%; background: #4caf50; }
+.mi-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mi-karte { border: 1px solid #2c3a4a; border-radius: 10px; padding: 10px 12px; background: #111923; }
+.mi-kopf { display: flex; align-items: center; gap: 8px; }
+.mi-nr { min-width: 26px; height: 26px; border-radius: 50%; background: #233142; text-align: center; line-height: 26px; font-size: 12px; }
+.mi-kopf b { flex: 1; } .mi-status { font-size: 12px; color: #9fb1c4; }
+.mi-text { margin: 6px 0; color: #c4d0dc; }
+.mi-ziele { list-style: none; margin: 6px 0; padding: 0; } .mi-ziele li { padding: 2px 0; } .mi-ziele li.ok { color: #8bd48f; }
+.mi-haken { display: inline-block; width: 1.4em; } .mi-zahl { color: #9fb1c4; font-size: 12px; }
+.mi-fuss { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.mi-einheit { color: #ffd166; font-size: 13px; }
+.mi-bereit { border-color: #4caf50; box-shadow: 0 0 0 1px #4caf5066; } .mi-aktiv { border-color: #ffd16688; }
+.mi-gesperrt { opacity: .45; } .mi-fertig { opacity: .75; } .mi-fertig .mi-status { color: #8bd48f; }
+.tut-kapitel { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.tut-kapitel li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; background: #111923; }
+.tut-kapitel li.gesperrt { opacity: .55; }
+.tk-nr { min-width: 24px; height: 24px; border-radius: 50%; background: #233142; text-align: center; line-height: 24px; font-size: 12px; }
+.tk-name { flex: 1; display: flex; flex-direction: column; } .tk-name small { color: #9fb1c4; }
+.mission-badge { background: #2e7d32 !important; }
+/* 0.35.0 (Sandro t160u): Avatar im Kommandant-Panel – klein, rund, eigener Stift */
+.ue-kmd { display: grid; grid-template-columns: auto 1fr; align-items: center; }
+.ue-kmd > h2, .ue-kmd > .ue-kmd-werte { grid-column: 2; }
+.ue-kmd > h2 { flex-wrap: wrap; border-bottom: 0; padding-left: 10px; }
+.ue-avatar-name { flex: 1 0 100%; font-size: 10px; letter-spacing: .06em; color: #8e9db0; margin-top: 2px; }
+.ue-avatar { grid-column: 1; grid-row: 1 / span 2; position: relative; width: 64px; height: 64px; margin: 8px 0 8px 10px; }
+.ue-avatar img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(64,224,208,.55); box-shadow: 0 2px 10px rgba(0,0,0,.5); background: #0b0f15; }
+.ue-avatar-stift { position: absolute; right: -6px; bottom: -4px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #ffffff55; background: rgba(12,18,26,.9); color: #fff; font-size: 13px; line-height: 24px; text-align: center; cursor: pointer; padding: 0; }
+.ue-avatar-stift:hover, .ue-avatar-stift:focus-visible { background: #2b6cb0; }
+.avatar-wahl .pb-wahl img { border-radius: 50%; object-fit: cover; }
+@media (max-width: 820px) { .ue-avatar, .ue-avatar img { width: 56px; height: 56px; } }
+/* 0.35.0 (Sandro t161u): Anlege-Formular mit Begrüßung, Avatar- und Planetenwahl – kompakt, handytauglich */
+.neu-willkommen { margin: 4px 0 12px; font-size: .9rem; line-height: 1.5; color: var(--text); background: rgba(64,224,208,.06); border-left: 3px solid rgba(64,224,208,.5); padding: 8px 10px; border-radius: 3px; }
+.wahl-raster { border: 0; margin: 4px 0 10px; padding: 0; min-width: 0; }
+.wahl-raster legend { font-size: .85rem; color: var(--leise); margin-bottom: 4px; padding: 0; }
+.wahl-reihe { display: grid; gap: 6px; }
+.avatar-raster .wahl-reihe { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.planet-raster .wahl-reihe { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.wahl-kachel { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border-radius: 8px; border: 2px solid transparent; background: #04102a; cursor: pointer; font-size: 10.5px; color: var(--leise); text-align: center; line-height: 1.15; }
+.wahl-kachel input { position: absolute; opacity: 0; pointer-events: none; }
+.wahl-kachel img { width: 100%; max-width: 72px; height: auto; aspect-ratio: 1; object-fit: cover; }
+.avatar-raster .wahl-kachel img { border-radius: 50%; }
+.planet-raster .wahl-kachel img { object-fit: contain; max-width: 60px; }
+.wahl-kachel span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.wahl-kachel:hover { border-color: #3d5a80; }
+.wahl-kachel:has(input:checked) { border-color: #ffd166; background: #0d1d3d; color: var(--text); box-shadow: 0 0 0 1px #ffd16655; }
+.wahl-kachel:has(input:checked)::after { content: "✓"; position: absolute; top: 2px; right: 4px; font-size: 12px; color: #ffd166; font-weight: 700; }
+.wahl-kachel:has(input:focus-visible) { outline: 2px solid #8fb3d9; outline-offset: 1px; }
+@media (max-width: 480px) { .wahl-kachel { font-size: 9.5px; } .planet-raster .wahl-kachel span { display: none; } }
+@media (max-width: 820px) { .ue-kmd { order: 4; } } /* 0.35.0: Avatar auf dem Handy direkt unter dem Planetennamen */

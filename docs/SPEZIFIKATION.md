@@ -727,3 +727,36 @@ Siehe CHANGELOG 0.20.0 und `js/kern/ki.js` (Konstanten `SS.kern.ki.K`).
 - **Name merken:** `profile.merkeName` / `gemerkterName` (Cookie `sternenspiel_name`, 1 Jahr, SameSite=Lax, plus `localStorage sternenspiel_name_v1`). Der Name wird vorausgefüllt, wenn es den Spieler auf dem Gerät noch nicht gibt.
 - **Offen:** Mitspieler anzeigen – siehe `docs/MEHRSPIELER-OPTIONEN.md` (Entscheidung Sandro).
 
+
+
+## Release 0.35.0 – Kapitel-Tutorial, Missionen, Avatare, Planetenbild (Sandro t157u–t161u, FEST)
+
+- **Tutorial-Zustand** je Spieler: `z.tutorial = { k: { start, forschung, werft, universum: "offen" | "fertig" }, aktiv, schritt }`. „fertig“ nur über „Tutorial beim nächsten Spielstart nicht mehr anzeigen“. Offene Kapitel: „Aufbau“ und „Flotte & Universum“ automatisch beim Spielstart (Universum erst, wenn ein Raumschiff existiert und „Aufbau“ abgeschlossen oder in dieser Sitzung gezeigt wurde), „Forschung“/„Werft“ beim ersten Besuch der Seite je Sitzung.
+- **Freischaltung:** Forschung ab Forschungseinrichtung ≥ 1 (irgendein Planet), Werft-Kapitel ab Werft ≥ 1 und einem fliegenden Schiff mit erfüllten Voraussetzungen (Solarsatellit zählt nicht), Universum ab einem Raumschiff (ohne Solarsatelliten) auf einem Planeten oder unterwegs. Master schaltet alles frei.
+- **Menü-Sperre:** Forschung ausgegraut bis Forschungseinrichtung, Werft bis Werft (Klick zeigt Sandros Hinweistext). Während „Aufbau“ zusätzlich alle noch nicht erklärten Punkte. `localStorage["sternenspiel-tutorial-aus"] = "1"` schaltet Tutorial und Sperre ab (nur für alte Playtests).
+- **Raumflughafen-Texte** stammen aus `BALANCE.STARTPLAETZE` (26 Plätze, 10 Stufen, Kapazität je Stufe 10/20/41/…, Kosten A1 800/400/200, ×1,35 je Stufe, Punkteschwellen 0/75/200/400 …), `gebaeude.raumflughafen.kosten` (1.000/600/300) und den Regeln aus C4, Punkt 80, C10 und „Hangar-Schutz + Spionage (0.14.3)“. Abweichung Spec ↔ Code: Punkt 3/25 der alten Liste nennt „Stufe 1–15“, A7/79 und der Code `STUFE_MAX = 10` → 10 gilt. `HANGAR_AKTIV: false` und der Kommentar „noch NICHT umgesetzt“ in konstanten.js sind veraltet – Kampf (kampf.verteilung) und Spionage nutzen den Hangar seit 0.13/0.14.3.
+- **Missionen:** `z.missionen = { v: 1, status: { id: "abgeholt" | "uebersprungen" }, gemeldet: { id: zeit } }`, aktiv ist immer die erste Mission ohne Status; Abholen nur, wenn alle Ziele erfüllt sind. Einheiten-Belohnungen landen auf dem Hauptplaneten (ohne Punkte). Migration: fehlt `z.missionen`, werden erfüllte Missionen „uebersprungen“ (keine Belohnung).
+
+| # | Mission | Ziele | Belohnung |
+|---|---|---|---|
+| m01 | Erste Schritte | Metallmine Stufe 2 · Siliziummine Stufe 2 | 60 Metall, 30 Silizium |
+| m02 | Strom fürs Reich | Solarfarm Stufe 2 · Metallmine Stufe 3 | 80 Metall |
+| m03 | Förderband | Metallmine Stufe 4 · Siliziummine Stufe 3 · Solarfarm Stufe 3 | 100 Metall, 50 Silizium |
+| m04 | Schwarzes Gold | Bohrstation Stufe 2 · Solarfarm Stufe 4 | 80 Silizium, 30 Rohöl |
+| m05 | Kunststoff | Kunststoffwerk T1 Stufe 1 · Bohrstation Stufe 3 | 150 Metall, 50 Rohöl |
+| m06 | Wissen ist Macht | Siliziummine Stufe 4 · Forschungseinrichtung Stufe 1 · Forschung „Energie-Technologie“ starten | 250 Silizium, 100 Rohöl |
+| m07 | Grundlagenforschung | Energie-Technologie Stufe 1 · Computer-Technologie Stufe 1 | 150 Silizium, 100 Rohöl |
+| m08 | Antrieb und Waffen | Verbrennungstriebwerk Stufe 1 · Waffen-Technologie Stufe 1 | 200 Metall, 100 Rohöl |
+| m09 | Die Werft | Werft Stufe 1 · Solarfarm Stufe 5 | 150 Metall, 80 Silizium |
+| m10 | Erstes Schiff | Kleine Drohne bauen | 300 Metall, 1× Kleine Drohne |
+| m11 | Erste Verteidigung | Verteidigungswerft Stufe 1 · 2× Salvenwerfer bauen | 200 Metall, 1× Salvenwerfer |
+| m12 | Startbahn frei | Raumflughafen Stufe 1 · Startplatz A Stufe 1 | 200 Metall, 150 Silizium |
+| m13 | Frachtraum | Werft Stufe 2 · Verbrennungstriebwerk Stufe 2 · Kleiner Frachter bauen | 600 Metall, 400 Silizium |
+| m14 | Augen im All | Spionage-Technologie Stufe 2 · Verbrennungstriebwerk Stufe 3 · Werft Stufe 3 | 300 Silizium, 1× Spionagesonde |
+| m15 | Erster Kontakt | Einen fremden Planeten ausspionieren | 200 Metall, 200 Silizium |
+| m16 | Impulse | Energie-Technologie Stufe 2 · Verbrennungstriebwerk Stufe 5 · Impulstriebwerk Stufe 1 | 2.000 Metall, 2.000 Rohöl |
+| m17 | Sterne deuten | Spionage-Technologie Stufe 4 · Impulstriebwerk Stufe 3 · Astrophysik Stufe 1 | 5.000 Silizium, 2.000 Rohöl |
+| m18 | Ins Unbekannte | Eine Expedition starten | 1.000 Metall, 1.000 Silizium |
+| m19 | Neue Heimat | Werft Stufe 4 · Kolonieschiff bauen · Eine Kolonie gründen (2 Planeten) | 3.000 Metall, 3.000 Silizium |
+
+- **Avatar:** `z.avatar` ∈ m1…m4, w1…w4 (Standard m1, still nachgerüstet). **Planetenbild:** `planet.bild` 1–10. Beide im Anlege-Formular wählbar (`profile.erstelle({ avatar, bild })`) und per Stift in der Übersicht änderbar.

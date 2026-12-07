@@ -154,6 +154,7 @@
     stoppeSchleifen();
     zustand = null;
     aktivId = null;
+    baueNeuWahl(); // 0.35.0
     schliesseMenue();
     schliesseInfo();
     aktualisiereMaster();
@@ -197,9 +198,20 @@
     startHinweise = [];
   }
 
+  /** 0.35.0 (Sandro t161u): Avatar- und Planetenwahl im Formular „Neuen Spieler erschaffen“ (Radio-Kacheln, Vorauswahl M1 / Planet 01). */
+  function baueNeuWahl() {
+    var av = $("neu-avatare"), pl = $("neu-planeten"); if (!av || !pl || av.querySelector("input")) return;
+    var kachel = function (gruppe, wert, bild, gross, name, an) {
+      return "<label class=\"wahl-kachel\" title=\"" + esc(name) + "\"><input type=\"radio\" name=\"" + gruppe + "\" value=\"" + wert + "\"" + (an ? " checked" : "") + ">" +
+        "<img src=\"" + bild + "\" srcset=\"" + bild + " 1x, " + gross + " 2x\" alt=\"\" width=\"72\" height=\"72\" loading=\"lazy\"><span>" + esc(name) + "</span></label>";
+    };
+    av.insertAdjacentHTML("beforeend", "<div class=\"wahl-reihe\">" + D.avatare.map(function (a) { return kachel("neu-avatar", a.id, D.avatarPfad(a.id, true), D.avatarPfad(a.id), a.name, a.id === D.AVATAR_STANDARD); }).join("") + "</div>");
+    pl.insertAdjacentHTML("beforeend", "<div class=\"wahl-reihe\">" + D.planetenbilder.map(function (b) { return kachel("neu-bild", b.nr, D.planetBildPfad(b.nr, true), D.planetBildPfad(b.nr, true), b.name, b.nr === 1); }).join("") + "</div>");
+  }
+  function neuWahl(gruppe) { var x = document.querySelector("#form-neu input[name=\"" + gruppe + "\"]:checked"); return x ? x.value : null; }
   function starteNeuesSpiel() {
     var gk = SS.ui.sync && SY().zustand() !== "lokal" ? geraeteKonto() : null; // 0.34.0: mit Google → Profil gleich an das Konto binden
-    var r = PR.erstelle(speicher, { name: $("eingabe-name").value, planetName: $("eingabe-planet").value, jetzt: jetzt(), konto: gk });
+    var r = PR.erstelle(speicher, { name: $("eingabe-name").value, planetName: $("eingabe-planet").value, jetzt: jetzt(), konto: gk, avatar: neuWahl("neu-avatar"), bild: Number(neuWahl("neu-bild")) });
     if (r.fehler) { startHinweise.push(esc(r.fehler)); zeigeHinweise(); meldung(r.fehler, "schlecht"); $("eingabe-name").focus(); return; }
     PR.merkeName(document, speicher, r.profil.name);
     $("eingabe-name").value = ""; $("eingabe-planet").value = "";
@@ -242,12 +254,15 @@
     kartenBilderPruefen();
     aktualisiereMaster();
     route();
+    TU().spielstart(); // 0.35.0: Tutorial-Kapitel „Aufbau“ automatisch, solange nicht abgeschlossen
     aktualisiereLive();
     stoppeSchleifen();
     tickTimer = setInterval(function () {
       var vorher = schlangenSignatur();
       var r = P.tick(zustand, jetzt());
       var neu = meldeFertig(r.fertig); if (meldeFunde(r.funde)) neu = true;
+      if (meldeMissionen(r.missionen)) neu = true; // 0.35.0
+      TU().pruefeAuto(); // 0.35.0: „Flotte & Universum“, sobald das erste Schiff da ist
       if (schlangenSignatur() !== vorher) neu = true; // 0.22.0: Warteschlange hat einen Auftrag gestartet
       if (neu) { speichern(true, true); baueMenue(); if (seite && seite.id === "flotte" && sendeFormularBenutzt()) { baueFlottenLeiste(); aktualisiereLive(); } else route(true); } else aktualisiereLive();
     }, B.TICK_MS);
@@ -280,11 +295,36 @@
   function baueMenue() {
     $("menue-liste").innerHTML = D.menue.map(function (m) {
       return "<li><a href=\"#" + m.id + "\" data-seite=\"" + m.id + "\" title=\"" + m.name + "\"><span class=\"hl-symbol\"><img class=\"hl-bild\" src=\"assets/menue/" + m.id + ".webp?v=" + SS.VERSION + "\" alt=\"\" width=\"30\" height=\"30\" onerror=\"this.parentNode.classList.add('ohne-bild')\">" + SS.ui.symbole.menue(m.id) +
-        (m.id === "nachrichten" ? "<span class=\"menue-badge\" id=\"nachrichten-badge\" hidden></span>" : "") + "</span><span class=\"hl-text\">" + m.name + "</span></a></li>";
+        (m.id === "nachrichten" ? "<span class=\"menue-badge\" id=\"nachrichten-badge\" hidden></span>" : "") +
+        (m.id === "missionen" ? "<span class=\"menue-badge mission-badge\" id=\"missionen-badge\" hidden>!</span>" : "") + "</span><span class=\"hl-text\">" + m.name + "</span></a></li>";
     }).join("");
     nachrichtenBadge();
     bauePlanetenListe();
+    TU().anwenden(); // 0.35.0: ausgegraute / hervorgehobene Menüpunkte
   }
+  /** 0.35.0: Badge „!“ am Menüpunkt Missionen, wenn eine Belohnung bereitliegt. */
+  function missionenBadge() {
+    var b = $("missionen-badge"); if (!b || !zustand) return;
+    var bereit = SS.kern.missionen.bereit(zustand);
+    b.hidden = !bereit; b.title = bereit ? "Belohnung bereit" : "";
+  }
+  function meldeMissionen(l) {
+    if (!l || !l.length) return false;
+    meldung(l[l.length - 1].text, "gut"); missionenBadge(); return true;
+  }
+  /** 0.35.0: Routen-Schlüssel für das Tutorial (z. B. "gebaeude/anlagen", "gebaeude/raumflughafen", "flotte/senden"). */
+  function seitenSchluessel() {
+    if (!seite) return "";
+    if (seite.id === "gebaeude") return seite.teile[1] === "raumflughafen" ? "gebaeude/raumflughafen" : "gebaeude/" + gebaeudeTab();
+    if (seite.id === "flotte" && seite.teile[0] === "senden") return "flotte/senden";
+    return seite.id;
+  }
+  var tutorialUi = null;
+  function TU() {
+    return tutorialUi || (tutorialUi = SS.ui.tutorial({ zustand: function () { return zustand; }, speichern: function () { speichern(true); }, meldung: meldung, seitenSchluessel: seitenSchluessel }));
+  }
+  var missionenUi = null;
+  function MI() { return missionenUi || (missionenUi = SS.ui.missionen({ esc: esc, box: box, kostenHtml: kostenHtml, zustand: function () { return zustand; } })); }
   /** 0.23.0: Ungelesen-Badge am Menüpunkt Nachrichten. */
   function nachrichtenBadge() {
     var b = $("nachrichten-badge"); if (!b || !zustand) return;
@@ -334,7 +374,7 @@
     var id = teile[0] && D.menuePunkt(teile[0]) ? teile[0] : "uebersicht";
     seite = { id: id, teile: teile.slice(1) };
     if (id === "nachrichten" && seite.teile[1] && SS.kern.nachrichten.finde(zustand, seite.teile[1]) && !SS.kern.nachrichten.finde(zustand, seite.teile[1]).gelesen) { SS.kern.nachrichten.lesen(zustand, seite.teile[1]); speichern(true); }
-    nachrichtenBadge();
+    nachrichtenBadge(); missionenBadge();
     bauePlanetenListe(); // 0.18.0: neue Kolonien sofort sichtbar
     Array.prototype.forEach.call(document.querySelectorAll("#menue-liste a"), function (a) {
       var aktiv = a.getAttribute("data-seite") === id;
@@ -344,7 +384,7 @@
     var m = D.menuePunkt(id);
     var html = id === "uebersicht" ? seiteUebersicht() :
       id === "gebaeude" ? (seite.teile[1] === "raumflughafen" ? seiteRaumflughafen() : seiteGebaeude()) :
-      id === "forschung" ? seiteForschung() : id === "werft" ? WU().seite() : id === "verteidigung" ? VU().seite() : id === "flotte" ? FU().seite() : id === "weltraum" ? WRU().seite() : id === "rangliste" ? RLU().seite() : id === "nachrichten" ? NU().seite() : seitePlatzhalter(m);
+      id === "forschung" ? seiteForschung() : id === "werft" ? WU().seite() : id === "verteidigung" ? VU().seite() : id === "flotte" ? FU().seite() : id === "weltraum" ? WRU().seite() : id === "rangliste" ? RLU().seite() : id === "nachrichten" ? NU().seite() : id === "missionen" ? MI().seite() : seitePlatzhalter(m);
     var y = window.scrollY, zu = {}, alteHuelle = document.querySelector("#inhalt .kp-huelle");
     if (alteHuelle) uiZustand.karteScroll[alteHuelle.getAttribute("data-tab")] = alteHuelle.scrollLeft;
     Array.prototype.forEach.call(document.querySelectorAll("#inhalt details[id]"), function (d) { zu[d.id] = !d.open; });
@@ -363,6 +403,7 @@
     aktualisiereLive();
     window.scrollTo(0, scrollBehalten ? y : 0);
     if (id === "flotte" && seite.teile[0] === "senden" && !scrollBehalten && $("senden") && $("senden").scrollIntoView) $("senden").scrollIntoView();
+    TU().besucht(seitenSchluessel()); // 0.35.0: Tutorial weiter / Kapitel beim ersten Besuch
   }
 
   // Werft-Seite (js/ui/seite-werft.js) – bekommt die gemeinsamen Helfer
@@ -1386,6 +1427,41 @@
     meldung("Test-Fund: +" + F.zahl(r.fund.menge) + " Rohöl (Stufe " + r.fund.stufe + ")", "gut");
   }
 
+  /** 0.35.0: Missions-Belohnung abholen + Abschlussmeldung. */
+  function missionAbholen(id) {
+    P.tick(zustand, jetzt());
+    var r = SS.kern.missionen.abholen(zustand, id, jetzt());
+    if (!r.ok) { meldung(r.grund, "schlecht"); return; }
+    speichern(true); baueRessourcenLeiste(); route(true);
+    dialog("Mission abgeschlossen: " + esc(r.mission.titel), "<p class=\"mi-dank\">Belohnung erhalten: <b>" + esc(SS.kern.missionen.belohnungText(r.belohnung)) + "</b></p>" +
+      (r.naechste ? "<p>Nächste Mission: <b>" + esc(r.naechste.titel) + "</b> – " + esc(r.naechste.text) + "</p>" : "<p>Das war die letzte Mission – stark!</p>"), false);
+  }
+  /** 0.35.0 (Sandro t157u): Stift am Planetenbild → eines der 10 Planetenbilder wählen (gilt überall, wo das Bild erscheint). */
+  function planetBildWahl() {
+    var p = hp();
+    var html = "<p class=\"hinweis\">Wähle ein Bild für <b>" + esc(p === zustand.planeten[0] ? zustand.heimat.name : (p.name || "Kolonie")) + "</b>.</p><div class=\"planetbild-wahl\">" +
+      D.planetenbilder.map(function (b) {
+        return "<button type=\"button\" class=\"pb-wahl" + (b.nr === p.bild ? " aktiv" : "") + "\" data-wahl=\"" + b.nr + "\" title=\"" + esc(b.name) + "\"" + (b.nr === p.bild ? " aria-pressed=\"true\"" : "") + ">" +
+          "<img src=\"" + D.planetBildPfad(b.nr, true) + "\" alt=\"\" width=\"96\" height=\"96\"><span>" + esc(b.name) + "</span></button>";
+      }).join("") + "</div>";
+    wahlDialog("Planetenbild ändern", html, [{ id: "abbrechen", text: "Abbrechen" }]).then(function (w) {
+      var nr = Number(w); if (!(nr >= 1 && nr <= D.planetenbilder.length)) return;
+      p.bild = nr; speichern(true); bauePlanetenListe(); route(true); meldung("Planetenbild geändert.", "gut");
+    });
+  }
+  /** 0.35.0 (Sandro t160u): Stift am Porträt → einen der 8 Avatare wählen (beliebig oft, je Spieler im Spielstand → Google-Sicherung). */
+  function avatarWahl() {
+    var html = "<p class=\"hinweis\">Wähle dein Porträt als Kommandant.</p><div class=\"planetbild-wahl avatar-wahl\">" +
+      D.avatare.map(function (a) {
+        var an = a.id === zustand.avatar;
+        return "<button type=\"button\" class=\"pb-wahl av-wahl" + (an ? " aktiv" : "") + "\" data-wahl=\"" + a.id + "\" title=\"" + esc(a.name) + "\"" + (an ? " aria-pressed=\"true\"" : "") + ">" +
+          "<img src=\"" + D.avatarPfad(a.id, true) + "\" srcset=\"" + D.avatarPfad(a.id, true) + " 1x, " + D.avatarPfad(a.id) + " 2x\" alt=\"\" width=\"96\" height=\"96\"><span>" + esc(a.name) + "</span></button>";
+      }).join("") + "</div>";
+    wahlDialog("Avatar ändern", html, [{ id: "abbrechen", text: "Abbrechen" }]).then(function (w) {
+      if (!D.avatarNachId(w)) return;
+      zustand.avatar = w; speichern(true); route(true); meldung("Avatar geändert: " + D.avatarNachId(w).name + ".", "gut");
+    });
+  }
   function meldeFertig(liste) {
     if (!liste || !liste.length) return false;
     var a = liste[liste.length - 1];
@@ -1483,6 +1559,7 @@
   });
   an("knopf-menue-auf", "click", function () { if ($("menue").classList.contains("offen")) schliesseMenue(); else oeffneMenue(); });
   an("menue-schleier", "click", schliesseMenue);
+  $("menue-liste").addEventListener("click", function (e) { TU().klickSperre(e); }, true); // 0.35.0: ausgegraute Menüpunkte sperren
   an("menue-liste", "click", function (e) {
     var a = e.target.closest("a[data-seite]");
     if (a && a.getAttribute("href") === location.hash) route(); // gleiche Seite erneut gewählt → Menü trotzdem schließen
@@ -1525,6 +1602,10 @@
     if (a === "gx-filter") { WRU().filter(b.getAttribute("data-filter"), $("inhalt")); return; }
     if (a === "wr-spionage") { e.preventDefault(); spionageSchnell(b.getAttribute("data-koord")); return; }
     if (/^nachricht/.test(a)) { e.preventDefault(); nachrichtAktion(a, b); return; }
+    if (a === "mission-abholen") { missionAbholen(b.getAttribute("data-id")); return; }
+    if (a === "tutorial-start") { TU().starte(b.getAttribute("data-kapitel") || "start"); return; }
+    if (a === "planetbild") { planetBildWahl(); return; }
+    if (a === "avatar") { avatarWahl(); return; }
     if (a === "speichern") speichern(false);
     else if (a === "wechseln") spielerWechseln();
     else if (a === "neues-spiel-alles") neuesSpielAllesLoeschen();

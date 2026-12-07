@@ -208,3 +208,9 @@ Stufe 1: 0–1 · Stufe 2: 2–3 · Stufe 3: 4–6 · Stufe 4: 7–10 · Stufe 5
 ## 0.20.0 KI – offen
 - Balance KI (Nachwuchsraten, Überfall-Chance, Faktor-Verteilung) nach Spieltest feinjustieren.
 - KI-Angriffe auf den Spieler (aktuell AUS), Rivalen-Verhalten „aktiv“ ausbauen.
+
+## Feedback Sandra (erste Tests, 7.12.2026) – UMGESETZT in 0.35.0 (Freigabe Sandro t157u, ergänzt t158u–t161u)
+- **A. Tutorial → umgesetzt als Kapitel-Tutorial** (t159u): „Aufbau“ (automatisch beim Spielstart), „Forschung“ (ab Forschungseinrichtung 1, beim ersten Besuch), „Werft & Raumflughafen“ (ab Werft + erstem baubaren Schiff, beim ersten Besuch), „Flotte & Universum“ (automatisch ab dem ersten Schiff). Jeder Schritt einzeln überspringbar, am Ende „Beim nächsten Spielstart nochmal anzeigen“ / „… nicht mehr anzeigen“, je Spieler im Spielstand; neu abspielen unter „Missionen“. Bestehende Spieler sehen es einmal (gilt als nicht abgeschlossen, t158u).
+- **B. Missionen → umgesetzt:** 19 Missionen in einer Kette (js/data/missionen.js), mehrere Ziele je Mission, Belohnung bescheiden (t158u; drei Einheiten: Kleine Drohne, Salvenwerfer, Spionagesonde). Bestehende Spieler: schon erfüllte Missionen werden ohne Belohnung abgehakt.
+- **C. Avatare + Planetenbild → umgesetzt:** Stift am Planetenbild (Übersicht), 8 Avatare (t160u) mit eigenem Stift im Kommandant-Panel, Auswahl beim Anlegen (t161u, Vorauswahl M1 / Planet 01). Alte Stände bekommen still M1.
+- Offen/später: weitere Missionsketten (pve-missionen.md B/C), Kriegsbanner/Premium bewusst NICHT umgesetzt.

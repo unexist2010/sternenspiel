@@ -24,7 +24,8 @@
     Object.freeze({ id: "flotte",       name: "Flotte",       platzhalter: false }),
     Object.freeze({ id: "weltraum",     name: "Weltraum",     platzhalter: false }),
     Object.freeze({ id: "rangliste",    name: "Rangliste",    platzhalter: false }), // 0.21.0 (Sandro pt61u)
-    Object.freeze({ id: "nachrichten",  name: "Nachrichten",  platzhalter: false })  // 0.23.0 (Sandro pt67u)
+    Object.freeze({ id: "nachrichten",  name: "Nachrichten",  platzhalter: false }), // 0.23.0 (Sandro pt67u)
+    Object.freeze({ id: "missionen",    name: "Missionen",    platzhalter: false })  // 0.35.0 (Sandro t157u): Missionen als Aufbau-Tutorial
   ]);
 
   /** 0.25.0: alte Menüpunkte → neue Adresse (alte Links/Lesezeichen bleiben gültig). */

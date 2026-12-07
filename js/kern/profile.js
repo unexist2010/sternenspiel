@@ -139,6 +139,10 @@
     var id = neueId(jetzt, opt.zufall), kid = kontoId(opt.konto);
     // 0.34.0: eigener Startplanet je Spieler – Hash aus Google-Konto (sonst Spielername) + Profil-ID
     var z = SS.kern.zustand.neuerSpielstand({ name: name, planetName: opt.planetName, jetzt: jetzt, zufall: opt.zufall, heimSchluessel: (kid || "name:" + name.toLowerCase()) + "|" + id });
+    // 0.35.0 (Sandro t161u): Avatar + Planetenbild aus dem Anlege-Formular (ungültig/fehlend → Standard M1 bzw. zugeteiltes Bild)
+    if (opt.avatar && SS.DATEN.avatarNachId && SS.DATEN.avatarNachId(opt.avatar)) z.avatar = opt.avatar;
+    var bild = Math.floor(Number(opt.bild));
+    if (bild >= 1 && SS.DATEN.planetenbilder && bild <= SS.DATEN.planetenbilder.length) z.planeten[0].bild = bild;
     SS.kern.speicher.speichere(speicher, z, jetzt, spielstandSchluessel(id));
     var m = meta(id, z, jetzt, kid ? { konto: kid } : null);
     idx.profile.push(m);

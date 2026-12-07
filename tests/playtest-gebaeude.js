@@ -16,6 +16,7 @@ function ladePlaywright() {
   throw new Error("playwright-core nicht gefunden (npm i playwright-core oder PLAYWRIGHT_CORE setzen)");
 }
 const { chromium } = ladePlaywright();
+require("./tutorial-aus")(chromium); // 0.35.0: ohne Tutorial
 const CHROME = process.env.CHROME || ["/usr/bin/google-chrome", "/opt/google/chrome/chrome", "/usr/bin/chromium"].find((p) => fs.existsSync(p));
 const LIVE = process.env.LIVE_URL || "";
 const URL_ = LIVE || pathToFileURL(path.join(__dirname, "..", "index.html")).href;
@@ -60,11 +61,11 @@ async function lauf(browser, g) {
 
   // 0.26.0: Menüsymbole als Bitmap geladen
   await sleep(300);
-  ok(await Z(() => Array.from(document.querySelectorAll("#menue-liste img.hl-bild")).filter((i) => i.complete && i.naturalWidth > 0).length === 9), "Menüsymbole (Bitmap, Konzept-Stil) geladen");
+  ok(await Z(() => Array.from(document.querySelectorAll("#menue-liste img.hl-bild")).filter((i) => i.complete && i.naturalWidth > 0).length === 10), "Menüsymbole (Bitmap, Konzept-Stil) geladen (0.35.0: 10 mit Missionen)");
   // 1. Hauptleiste unten
   const menue = await Z(() => Array.from(document.querySelectorAll("#hauptleiste #menue-liste a")).map((a) => a.getAttribute("data-seite")));
-  ok(JSON.stringify(menue) === JSON.stringify(["uebersicht", "gebaeude", "forschung", "werft", "verteidigung", "flotte", "weltraum", "rangliste", "nachrichten"]), "Hauptleiste unten: 9 Punkte, „Gebäude“ statt Ressourcen/Anlagen");
-  ok(await Z(() => document.querySelectorAll("#menue-liste svg.hl-sym").length === 9), "jeder Menüpunkt mit Symbol");
+  ok(JSON.stringify(menue) === JSON.stringify(["uebersicht", "gebaeude", "forschung", "werft", "verteidigung", "flotte", "weltraum", "rangliste", "nachrichten", "missionen"]), "Hauptleiste unten: 10 Punkte (0.35.0: + Missionen), „Gebäude“ statt Ressourcen/Anlagen");
+  ok(await Z(() => document.querySelectorAll("#menue-liste svg.hl-sym").length === 10), "jeder Menüpunkt mit Symbol");
   const leiste = await Z(() => { const r = document.getElementById("hauptleiste").getBoundingClientRect(); return { unten: Math.round(r.bottom), h: innerHeight }; });
   ok(Math.abs(leiste.unten - leiste.h) <= 1, "Hauptleiste klebt am unteren Rand");
 

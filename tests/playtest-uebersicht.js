@@ -15,6 +15,7 @@ function ladePlaywright() {
   throw new Error("playwright-core nicht gefunden (npm i playwright-core oder PLAYWRIGHT_CORE setzen)");
 }
 const { chromium } = ladePlaywright();
+require("./tutorial-aus")(chromium); // 0.35.0: ohne Tutorial
 const CHROME = process.env.CHROME || ["/usr/bin/google-chrome", "/opt/google/chrome/chrome", "/usr/bin/chromium"].find((p) => fs.existsSync(p));
 const LIVE = process.env.LIVE_URL || "";
 const URL_ = LIVE || pathToFileURL(path.join(__dirname, "..", "index.html")).href;

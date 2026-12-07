@@ -75,7 +75,10 @@
 
     function kommandant(t) {
       var zz = z(), rl = SS.kern.rangliste ? SS.kern.rangliste.liste(zz, "gesamt", t) : [], ich = rl.filter(function (e) { return e.eigen; })[0];
-      return "<section class=\"ue-panel ue-kmd\"><h2>Kommandant <span>" + esc(zz.name || "") + "</span></h2><div class=\"ue-kmd-werte\">" +
+      var av = D.avatarNachId(zz.avatar) || D.avatare[0]; // 0.35.0 (Sandro t160u): Porträt mit eigenem Stift
+      return "<section class=\"ue-panel ue-kmd\"><div class=\"ue-avatar\" id=\"ue-avatar\" data-avatar=\"" + av.id + "\"><img src=\"" + D.avatarPfad(av.id, true) + "\" srcset=\"" + D.avatarPfad(av.id, true) + " 1x, " + D.avatarPfad(av.id) + " 2x\" alt=\"" + esc(av.name) + "\" width=\"64\" height=\"64\">" +
+        "<button type=\"button\" class=\"ue-avatar-stift\" id=\"ue-avatar-stift\" data-aktion=\"avatar\" title=\"Avatar ändern\" aria-label=\"Avatar ändern\">✎</button></div>" +
+        "<h2>Kommandant <span>" + esc(zz.name || "") + "</span><small class=\"ue-avatar-name\">" + esc(av.name) + "</small></h2><div class=\"ue-kmd-werte\">" +
         "<a href=\"#rangliste\"><small>Spielerpunkte</small><b class=\"ue-gold\" data-live=\"punkte\"></b></a>" +
         "<a href=\"#rangliste\"><small>Rang</small><b id=\"ue-rang\">" + (ich ? ich.platz : "–") + "<small> / " + (rl.length || 1) + "</small></b></a></div></section>";
     }
@@ -129,6 +132,7 @@
       return "<section class=\"ue-szene" + (opt && opt.hd ? " ue-hd" : "") + "\" id=\"ue-szene\" data-bild=\"" + bild.nr + "\" data-hintergrund=\"" + (p.hintergrund || 1) + "\">" +
         "<div class=\"ue-bg\" aria-hidden=\"true\" style=\"background-image:url('" + bg + "')\"></div><div class=\"ue-vign\" aria-hidden=\"true\"></div>" +
         "<div class=\"ue-mitte\"><img class=\"ue-planet\" id=\"ue-planet\" src=\"" + D.planetBildPfad(p.bild) + "\" alt=\"" + esc(bild.name + " " + planetName(p)) + "\" width=\"1024\" height=\"1024\">" +
+        "<button type=\"button\" class=\"ue-stift\" id=\"ue-stift\" data-aktion=\"planetbild\" title=\"Planetenbild ändern\" aria-label=\"Planetenbild ändern\">✎</button>" + // 0.35.0
         "<div class=\"ue-name\"><b id=\"ue-name\">" + esc(planetName(p)) + h.schildSymbol(p) + "</b><span>" + esc(bild.name) + " · " + esc(sek ? sek.name : "Sektor " + k.sektor) + " · System " + k.system + " · Position " + k.planet + "</span>" +
         "<small>" + (heim ? "Heimatplanet" : "Kolonie") + " · Planet " + idx + " von " + n + (n > 1 ? "<span class=\"ue-tasten\"> · Wechseln: Klick, ‹ › oder Q / E</span><span class=\"ue-wisch\"> · Leiste wischen, Planet antippen</span>" : "") + "</small></div></div>" +
         leiste(t) + warnung(t) +

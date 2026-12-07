@@ -79,7 +79,7 @@ test("Weltraum: zufällige Start-Koordinate ist immer gültig, deckt Universum a
 
 test("Menü: genau 8 Punkte in festgelegter Reihenfolge", () => {
   const SS = ladeSpiel();
-  gleich(SS.DATEN.menue.map((m) => m.name), ["Übersicht", "Gebäude", "Forschung", "Werft", "Verteidigung", "Flotte", "Weltraum", "Rangliste", "Nachrichten"]); // 0.25.0: Ressourcen + Anlagen → Gebäude
+  gleich(SS.DATEN.menue.map((m) => m.name), ["Übersicht", "Gebäude", "Forschung", "Werft", "Verteidigung", "Flotte", "Weltraum", "Rangliste", "Nachrichten", "Missionen"]); // 0.25.0: Ressourcen + Anlagen → Gebäude · 0.35.0: + Missionen
   gleich(Object.assign({}, SS.DATEN.menueAlias), { ressourcen: "gebaeude/produktion", anlagen: "gebaeude/anlagen" });
   const platzhalter = SS.DATEN.menue.filter((m) => m.platzhalter);
   gleich(platzhalter.map((m) => m.id), []);

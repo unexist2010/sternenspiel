@@ -1,5 +1,22 @@
 # Changelog – Sternenspiel
 
+## [0.35.0] – 2026-12-07 – Kapitel-Tutorial, Missionen, Avatare, Planetenbild (Sandro t157u–t161u)
+
+- **Kapitel-Tutorial** (js/kern/tutorial.js, js/ui/tutorial.js), freigeschaltet durch Fortschritt (t159u):
+  - „Aufbau“ (7 Schritte): startet automatisch beim Spielstart – Übersicht, Rohstoffe, Gebäude › Produktion, Gebäude › Anlagen, Forschung und Werft nur als ausgegrauter Hinweis, Abschluss Missionen. Noch nicht erklärte Menüpunkte sind ausgegraut und nicht anklickbar; der nächste Punkt leuchtet (Klick = weiter).
+  - „Forschung“ (4): ab Forschungseinrichtung Stufe 1, beim ersten Besuch der Seite.
+  - „Werft & Raumflughafen“ (10): ab Werft + erstem baubaren Schiff, beim ersten Besuch der Werft; erklärt Raumflughafen, Startplätze A–Z, Kapazität, Hangar und Hangar-Schutz mit den echten Werten.
+  - „Flotte & Universum“ (6): öffnet sich automatisch, sobald das erste Raumschiff existiert.
+  - Jeder Schritt einzeln überspringbar, ✕ schließt das Kapitel für diese Sitzung. Am Ende: „Beim nächsten Spielstart nochmal anzeigen“ / „Tutorial beim nächsten Spielstart nicht mehr anzeigen“ (t158u). Zustand je Spieler im Spielstand (`z.tutorial.k`), wandert mit der Google-Sicherung.
+  - Forschung und Werft sind im Menü ausgegraut (mit Hinweis), bis Forschungseinrichtung bzw. Werft steht.
+  - Bestehende Spieler: alle Kapitel gelten als nicht abgeschlossen → sie sehen das Tutorial beim nächsten Start (t158u ersetzt das einmalige Angebot).
+- **Missionen** (neuer Menüpunkt „Missionen“, js/data/missionen.js, js/kern/missionen.js, js/ui/seite-missionen.js): 19 Missionen in einer Kette nach den echten Abhängigkeiten, mehrere Ziele je Mission, Fortschritt je Ziel, Abholen-Knopf, Abschluss-Dialog, Nachricht + Hinweis + Badge „!“, wenn eine Belohnung bereitliegt. Belohnungen bescheiden (≈ 3–25 % der Zielkosten; früh 1–2 kleine Pakete; nur drei Einheiten: Kleine Drohne, Salvenwerfer, Spionagesonde). Das Tutorial lebt ebenfalls unter „Missionen“ (Kapitel einzeln abspielbar).
+  - **Bestehende Spielstände:** Missionen, deren Ziele beim ersten Laden schon erfüllt sind, werden als „Bereits erfüllt“ ohne Belohnung abgehakt (kein Rohstoff-Schwall); die erste offene ist aktiv.
+- **Planetenbild-Stift** in der Übersicht: Auswahl aus den 10 Planetenbildern, gespeichert als `planet.bild` (je Planet, auch Kolonien), überall verwendet.
+- **Avatare** (t160u): 8 Porträts (assets/avatare/, 256 px + 128 px webp) – M1 Kommandant, M2 Pilot, M3 Ingenieur, M4 Admiral, W1 Wissenschaftlerin, W2 Pilotin, W3 Kolonistin, W4 Admiralin. Rundes Porträt im Kommandant-Panel der Übersicht mit eigenem Stift; beliebig oft änderbar (`z.avatar`). Spielstände ohne Avatar bekommen still M1.
+- **Anlege-Formular** (t161u): Begrüßungstext, Avatar-Raster (8, M1 vorgewählt), Feld „Name deines Avatars (Spielername)“, Planeten-Raster (10, Planet 01 vorgewählt), optionaler Planetenname. Ein Tipp auf „Spieler erschaffen“ reicht weiterhin.
+- Tests: tests/release-0350.test.js; Playtest tests/playtest-tutorial-0350.js (Screenshots playtest/*-v0350.png).
+
 ## [0.34.0] – 2026-12-07 – Gemeinsames Universum, eigener Startplanet, Google-Start (Sandro t146u)
 
 - **Gemeinsames Universum:** feste, versionierte Saat `SS.BALANCE.UNIVERSUM = { SAAT, VERSION: 1, ID_PRAEFIX: "u1-" }`.

@@ -28,7 +28,8 @@
     flotte: '<path d="M12 2.5c3 2.8 4.2 6.8 4.2 10.6L12 16.4l-4.2-3.3C7.8 9.3 9 5.3 12 2.5z"/><path d="M7.8 12.5L4.8 15.5v3l3-1.8"/><path d="M16.2 12.5l3 3v3l-3-1.8"/><path d="M10.3 18.8L12 21.5l1.7-2.7"/><circle cx="12" cy="9" r="1.4"/>',
     weltraum: '<circle cx="12" cy="12" r="5.6"/><ellipse cx="12" cy="12" rx="10.6" ry="3.4" transform="rotate(-22 12 12)"/>',
     rangliste: '<path d="M3 21v-6h6v6"/><path d="M9 21V9.5h6V21"/><path d="M15 21v-8.5h6V21"/><path d="M12 2.8l.9 1.9 2 .3-1.5 1.4.4 2L12 7.5l-1.8.9.4-2-1.5-1.4 2-.3z"/>',
-    nachrichten: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>'
+    nachrichten: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>',
+    missionen: '<path d="M5 21V4"/><path d="M5 4h11l-2.5 4L16 12H5"/><path d="M15.5 16.5l1.8 1.8 3.2-3.6"/>' // 0.35.0
   };
   function menue(id) {
     return '<svg class="hl-sym" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (M[id] || '<circle cx="12" cy="12" r="5"/>') + '</svg>';
