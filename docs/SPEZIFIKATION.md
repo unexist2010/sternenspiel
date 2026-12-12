@@ -796,3 +796,17 @@ Siehe CHANGELOG 0.20.0 und `js/kern/ki.js` (Konstanten `SS.kern.ki.K`).
 - Schrumpfen gilt weiter (Verluste im Kampf, Piratenüberfälle auf Siedler, Kappung nach Flottenverlust).
 - Berichte: nach 6 Stunden steht **„(veraltet)“** neben Titel/Zeit (Nachrichten, Liste, Flotte › Letzter Spionagebericht, Weltraum-Urteil). Solange der Bericht gilt, wird **keine** Restzeit angezeigt (Sandro, ausdrücklich).
 - Die Sperre wird mit dem Spielstand gespeichert (`bereinigeKi`).
+
+## Release 0.37.0 – Retro-Ansicht, Stufe 1 (Sandro pt169u, FEST)
+
+**Einstellung „Grafik-Ansicht“ / „Retro-Ansicht“:** Standard = Grafik-Ansicht. Die Wahl wird je Gerät in `localStorage["sternenspiel-ansicht"]` (`"standard"` | `"retro"`) gespeichert – bewusst **nicht** im Spielstand, damit die Google-Sicherung unverändert bleibt (und z. B. Handy Retro, PC Grafik möglich ist). Code: `SS.ui.ansicht` in `js/ui/retro.js`.
+
+**Umschalter in der Übersicht (beide Layouts):** Grafik-Übersicht: unten rechts über „Details & Spielstand“ (Desktop), eigene Zeile ganz oben (Handy ≤ 820 px). Retro-Übersicht: unter der Tabelle. Zusätzlich im Retro-Menü „Ansicht: Retro · zur Grafik-Ansicht“ und unter Einstellungen.
+
+**Retro-Rahmen** (`body.retro-an`): Kopf mit Version, Planetenbild, Planetenwahl (Auswahlliste, ★ = Heimat) und Rohstoffleiste (live; Metall, Silizium, Rohöl, Strom verfügbar/Bedarf, Kunststoff T1–T3/Antimaterie sobald sichtbar; „MASTER an“, wenn der Testmodus läuft). Links Textmenü in drei Blöcken: Übersicht…Weltraum · Rangliste, Nachrichten (ungelesen), Missionen (grün = Belohnung bereit) · Einstellungen, Speichern, Spieler wechseln. Dunkelblauer Raumhintergrund (raum-1), blau-graue Tabellen mit dünnen Linien, Arial 11 px, grüne Aktions-Links. Eigenes Logo, keine fremden Namen/Grafiken. Handy: Kopf + Rohstoff-Raster, Menüblöcke als Zeilen.
+
+**Retro-Übersicht:** Planet „Name“ (Spieler) · Serverzeit (live) · Ereignisse (Angriffe rot, Flottenbewegungen grün mit Live-Countdown) · Kolonien (aktiver Planet groß, andere Planeten anklickbar = wechseln, „Kolonie gründen“ bei freiem Platz) · Planetentyp · Rohölvorkommen/Förderung · Laufende Aufträge (live) · Nachrichten · Punkte (Platz) · Angriffsschild (Aktivieren). **Einstellungen** (`#uebersicht/einstellungen`): Ansicht, Avatar ändern, Planetenbild ändern, Master-Modus, Spielstand (Speichern, Laden, Spieler wechseln, Zurücksetzen, Neues Spiel), Google-Sicherung.
+
+**Noch nicht umgestellte Seiten** (Stufe 1: alle außer Übersicht) zeigen in der Retro-Ansicht die normale Grafik-Seite **statt** des Retro-Rahmens (die Vollbild-Szenen von Gebäude/Weltraum passen nicht in den Rahmen). Zurück zur Retro-Übersicht über „Übersicht“ in der Symbolleiste. Reihenfolge der weiteren Stufen: Gebäude, Forschung, Werft, Verteidigung, Flotte, Weltraum/Galaxie, Nachrichten (inkl. „(veraltet)“), Missionen, Rangliste.
+
+**Tutorial in Retro:** läuft weiter; Ziele werden im Retro-Menü (`#retro-menue a[data-seite]`) bzw. in der Retro-Rohstoffleiste (`#retro-res`) markiert, ausgegraute Menüpunkte sind auch im Retro-Menü gesperrt. Auf Grafik-Seiten gilt das bisherige Tutorial.

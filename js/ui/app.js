@@ -382,7 +382,12 @@
       if (aktiv) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     var m = D.menuePunkt(id);
-    var html = id === "uebersicht" ? seiteUebersicht() :
+    var retro = retroAktiv(id); // 0.37.0: Seiten mit Retro-Fassung im Retro-Rahmen, alle anderen als Grafik-Seite
+    document.body.classList.toggle("retro-an", retro);
+    var rk = $("retro-kopf"), rm = $("retro-menue");
+    if (rk && rm) { rk.innerHTML = retro ? RU().kopf() : ""; rm.innerHTML = retro ? RU().menue(id, seite.teile[0]) : ""; }
+    var html = retro ? (id === "uebersicht" && seite.teile[0] === "einstellungen" ? RU().einstellungen() : RU().uebersicht()) :
+      id === "uebersicht" ? seiteUebersicht() :
       id === "gebaeude" ? (seite.teile[1] === "raumflughafen" ? seiteRaumflughafen() : seiteGebaeude()) :
       id === "forschung" ? seiteForschung() : id === "werft" ? WU().seite() : id === "verteidigung" ? VU().seite() : id === "flotte" ? FU().seite() : id === "weltraum" ? WRU().seite() : id === "rangliste" ? RLU().seite() : id === "nachrichten" ? NU().seite() : id === "missionen" ? MI().seite() : seitePlatzhalter(m);
     var y = window.scrollY, zu = {}, alteHuelle = document.querySelector("#inhalt .kp-huelle");
@@ -391,11 +396,11 @@
     schliesseInfo();
     $("inhalt").innerHTML = "<h1 class=\"seiten-titel\">" + m.name + "</h1>" + html;
     $("inhalt").setAttribute("data-seite", id);
-    document.body.classList.toggle("vollbild-karte", (id === "gebaeude" && seite.teile[1] !== "raumflughafen") || id === "uebersicht" || (id === "weltraum" && weltraumBreit())); // 0.27.0: Karte als Vollbild-Szene · 0.29.0: Übersicht (Konzept A2)
-    if (id === "uebersicht" || id === "weltraum") UE().nachRender($("inhalt")); // 0.31.0: Planetenleiste auch in der Galaxieansicht
+    document.body.classList.toggle("vollbild-karte", !retro && ((id === "gebaeude" && seite.teile[1] !== "raumflughafen") || id === "uebersicht" || (id === "weltraum" && weltraumBreit()))); // 0.27.0: Karte als Vollbild-Szene · 0.29.0: Übersicht (Konzept A2)
+    if (!retro && (id === "uebersicht" || id === "weltraum")) UE().nachRender($("inhalt")); // 0.31.0: Planetenleiste auch in der Galaxieansicht
     $("inhalt").setAttribute("data-unterseite", id === "gebaeude" ? (seite.teile[1] || gebaeudeTab()) : (seite.teile[0] || ""));
     karteScrollSetzen();
-    document.title = m.name + " – Sternenspiel";
+    document.title = (retro && seite.teile[0] === "einstellungen" ? "Einstellungen" : m.name) + " – Sternenspiel";
     if (!scrollBehalten) schliesseMenue();
     baueFlottenLeiste();
     Object.keys(zu).forEach(function (k) { var d = $(k); if (d && zu[k]) d.open = false; });
@@ -416,6 +421,20 @@
   function UE() {
     return uebersichtUi || (uebersichtUi = SS.ui.uebersicht({ esc: esc, zustand: function () { return zustand; }, hp: hp, planetKoord: planetKoord, schildSymbol: schildSymbol,
       planetName: function (p) { return p === zustand.planeten[0] ? zustand.heimat.name : (p.name || "Kolonie"); } }));
+  }
+  // 0.37.0 (Sandro pt169u): Retro-Ansicht
+  var retroUi = null;
+  function RU() {
+    return retroUi || (retroUi = SS.ui.retro({ esc: esc, zustand: function () { return zustand; }, hp: hp, planetKoord: planetKoord, schildSymbol: schildSymbol, ue: UE,
+      planetName: function (p) { return p === zustand.planeten[0] ? zustand.heimat.name : (p.name || "Kolonie"); },
+      sync: SS.ui.sync ? function () { return SY().panelHtml(false); } : null }));
+  }
+  function retroAktiv(id) { return SS.ui.ansicht.lesen() === "retro" && SS.ui.ansicht.hatRetro(id); }
+  function ansichtSetzen(w) {
+    w = SS.ui.ansicht.setzen(null, w);
+    if (w === "retro" && seite && !SS.ui.ansicht.hatRetro(seite.id)) { location.hash = "#uebersicht"; }
+    route(false);
+    meldung(w === "retro" ? "Retro-Ansicht aktiv." : "Grafik-Ansicht aktiv.", "gut");
   }
   var flotteUi = null;
   function FU() {
@@ -1166,6 +1185,8 @@
         case "gs": text = id === "solarsatellit" ? vz(u.satelliten.strom) : (gi && gi.strom ? vz(gi.strom) : "–"); break;
         case "gf": text = gi ? Math.round(gi.faktor * 100) + " %" : "–"; break;
         case "punkte": text = F.zahl(zustand.punkte); break;
+        case "retro-bestand": text = wert >= 1e9 ? F.kurz(wert) : F.zahl(wert); break; // 0.37.0
+        case "retro-uhr": text = SS.ui.ansicht.serverzeit(t); break;
         case "kapazitaet": text = F.zahl(Bau.kapazitaet(p)); break;
         case "vorkommen": text = F.zahl(p.rohoelVorkommen); el.classList.toggle("negativ", p.rohoelVorkommen <= 0); break;
         case "foerderung": text = (u.foerderung > 0 ? "+" + zahlFein(u.foerderung) : "0") + " Rohöl/h" + (p.gebaeude.bohrstation > 0 ? "" : " (keine Bohrstation)") + (p.rohoelVorkommen <= 0 && p.gebaeude.bohrstation > 0 ? " – Vorkommen leer" : ""); break;
@@ -1557,6 +1578,17 @@
     else if (b.getAttribute("data-aktion") === "loeschen") loescheSpieler(id);
     else if (b.getAttribute("data-aktion") === "entsperren") SY().aktion("sync-wechseln");
   });
+  // 0.37.0: Retro-Rahmen – Planetenwahl, Menü (Speichern, Spieler wechseln, Ansicht), Tutorial-Sperren
+  an("retro-kopf", "change", function (e) { if (e.target && e.target.id === "retro-planet") wechslePlanet(e.target.value); });
+  if ($("retro-menue")) $("retro-menue").addEventListener("click", function (e) { TU().klickSperre(e); }, true);
+  an("retro-menue", "click", function (e) {
+    var b = e.target.closest("[data-aktion]"), l = e.target.closest("a[data-seite], a[data-retro]");
+    if (l && l.getAttribute("href") === location.hash) { e.preventDefault(); route(); return; }
+    if (!b) return;
+    e.preventDefault();
+    var a = b.getAttribute("data-aktion");
+    if (a === "speichern") speichern(false); else if (a === "wechseln") spielerWechseln(); else if (a === "ansicht") ansichtSetzen(b.getAttribute("data-wert"));
+  });
   an("knopf-menue-auf", "click", function () { if ($("menue").classList.contains("offen")) schliesseMenue(); else oeffneMenue(); });
   an("menue-schleier", "click", schliesseMenue);
   $("menue-liste").addEventListener("click", function (e) { TU().klickSperre(e); }, true); // 0.35.0: ausgegraute Menüpunkte sperren
@@ -1581,7 +1613,7 @@
   an("inhalt", "click", function (e) {
     var b = e.target.closest("[data-aktion]");
     var plot = !b && e.target.closest("[data-plot]");
-    var kpPlanet = e.target.closest(".kp-heimat a[data-planet], .ue-szene a[data-planet]");
+    var kpPlanet = e.target.closest(".kp-heimat a[data-planet], .ue-szene a[data-planet], .retro-seite a[data-planet]");
     var gxPos = e.target.closest("#gx-szene [data-gx-pos]"); // 0.31.0: Auswahl Liste ↔ Orbit (Links/Knöpfe in der Zeile funktionieren weiter)
     if (gxPos && !e.target.closest("a, button, select, input")) WRU().waehle(Number(gxPos.getAttribute("data-gx-pos")), $("inhalt"));
     if (kpPlanet) { e.preventDefault(); wechslePlanet(kpPlanet.getAttribute("data-planet")); return; }
@@ -1589,6 +1621,9 @@
     if (!b && uiZustand.karteAuswahl && e.target.closest(".kp-buehne")) { uiZustand.karteAuswahl = null; route(true); return; }
     if (!b) return;
     var a = b.getAttribute("data-aktion");
+    if (a === "ansicht") { e.preventDefault(); ansichtSetzen(b.getAttribute("data-wert")); return; } // 0.37.0
+    if (a === "retro-master") { masterUmschalten(!!b.checked); return; }
+    if (b.tagName === "A" && (a === "avatar" || a === "planetbild")) e.preventDefault();
     if (a === "karte-zu") { uiZustand.karteAuswahl = null; route(true); return; }
     if (a === "ue-details") { var dt = $("ue-details"); if (dt && dt.scrollIntoView) dt.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (a === "ue-vorher" || a === "ue-weiter") { var nb = UE().nachbar(a === "ue-vorher" ? -1 : 1); if (nb) wechslePlanet(nb); return; }

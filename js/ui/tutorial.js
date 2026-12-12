@@ -28,10 +28,14 @@
         if (el.hasAttribute("data-tut-href")) { el.setAttribute("href", el.getAttribute("data-tut-href")); el.removeAttribute("data-tut-href"); }
       });
     }
+    // 0.37.0: Retro-Ansicht – Ziele im Retro-Menü bzw. in der Retro-Rohstoffleiste statt in der (dort versteckten) Symbolleiste
+    function retro() { return document.body.classList.contains("retro-an"); }
+    function menueSel() { return retro() ? "#retro-menue" : "#menue-liste"; }
+    function fokusSel(f) { return retro() ? f.replace("#menue-liste", "#retro-menue").replace("#ressourcen-leiste", "#retro-res") : f; }
     function zielElement(s, n) {
       if (!n || n.seite === s.seite) return null;
       if (n.tab && h.seitenSchluessel().indexOf("gebaeude/") === 0) { var tab = document.querySelector(".gebaeude-tabs a[data-tab=\"" + n.tab + "\"]"); if (tab) return tab; }
-      return document.querySelector("#menue-liste a[data-seite=\"" + n.menue + "\"]");
+      return document.querySelector(menueSel() + " a[data-seite=\"" + n.menue + "\"]");
     }
     /** Nach jedem route()/baueMenue(): Markierungen + Pop-up neu setzen. */
     function anwenden() {
@@ -41,7 +45,7 @@
       var s = T().schritt(zz), p = $("tut-popup");
       document.body.classList.toggle("tutorial-an", !!s);
       var sp = testAus() ? {} : T().sperren(zz);
-      Array.prototype.forEach.call(document.querySelectorAll("#menue-liste a[data-seite]"), function (a) {
+      Array.prototype.forEach.call(document.querySelectorAll("#menue-liste a[data-seite], #retro-menue a[data-seite]"), function (a) {
         var g = sp[a.getAttribute("data-seite")];
         if (g) { a.classList.add("tut-aus"); a.setAttribute("aria-disabled", "true"); a.setAttribute("data-tut-grund", g); } else a.removeAttribute("data-tut-grund");
       });
@@ -49,11 +53,11 @@
       var n = T().naechster(zz), ziel = zielElement(s, n);
       if (ziel) {
         ziel.classList.add("tut-ziel"); ziel.classList.remove("tut-aus"); ziel.removeAttribute("aria-disabled");
-        if (ziel.closest("#menue-liste")) { ziel.setAttribute("data-tut-href", ziel.getAttribute("href")); ziel.setAttribute("href", "#" + (n.hash || n.seite)); }
+        if (ziel.closest("#menue-liste, #retro-menue")) { ziel.setAttribute("data-tut-href", ziel.getAttribute("href")); ziel.setAttribute("href", "#" + (n.hash || n.seite)); }
         if (ziel.scrollIntoView) try { ziel.scrollIntoView({ block: "nearest", inline: "center" }); } catch (x) { /* alt */ }
       }
       var imMenue = s.fokus && s.fokus.indexOf("#menue-liste") === 0;
-      var f = s.fokus && (imMenue || h.seitenSchluessel() === s.seite) ? document.querySelector(s.fokus) : null;
+      var f = s.fokus && (imMenue || h.seitenSchluessel() === s.seite) ? document.querySelector(fokusSel(s.fokus)) : null;
       if (f) { f.classList.add("tut-fokus"); if (imMenue && f.scrollIntoView) try { f.scrollIntoView({ block: "nearest", inline: "center" }); } catch (x) { /* alt */ } }
       zeigePopup(zz, s, n);
     }
@@ -70,7 +74,7 @@
         "<div class=\"tut-punkte\" aria-hidden=\"true\">" + l.map(function (x, k) { return "<i class=\"" + (k < i ? "war" : k === i ? "jetzt" : "") + "\"></i>"; }).join("") + "</div>" + knoepfe;
       p.setAttribute("data-kapitel", teil); p.setAttribute("data-schritt", String(i));
       p.hidden = false;
-      var leiste = $("hauptleiste"); p.style.bottom = ((leiste && leiste.offsetHeight) || 64) + 10 + "px";
+      var leiste = $("hauptleiste"); p.style.bottom = retro() ? "12px" : ((leiste && leiste.offsetHeight) || 64) + 10 + "px";
     }
     function geheZu(seite) { if (location.hash !== "#" + seite) location.hash = "#" + seite; else anwenden(); }
     function klickPopup(e) {
@@ -85,7 +89,7 @@
     function starte(k, hier) { var zz = z(); T().starte(zz, k); gesehen[k] = true; h.speichern(); var s = T().schritt(zz); if (hier || h.seitenSchluessel() === s.seite) anwenden(); else geheZu(s.hash || s.seite); }
     /** Menüklick auf ausgegrauten Punkt sperren (capture). */
     function klickSperre(e) {
-      var a = e.target.closest && e.target.closest("#menue-liste a.tut-aus");
+      var a = e.target.closest && e.target.closest("#menue-liste a.tut-aus, #retro-menue a.tut-aus");
       if (a) { e.preventDefault(); e.stopPropagation(); h.meldung(a.getAttribute("data-tut-grund") || "Dieser Bereich wird im Tutorial noch erklärt."); }
     }
     /** route(): Seite besucht → evtl. nächster Schritt, oder Kapitel „Forschung“ / „Werft“ beim ersten Besuch. */

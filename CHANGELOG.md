@@ -1,5 +1,14 @@
 # Changelog – Sternenspiel
 
+## [0.37.0] – 2026-12-12 – Retro-Ansicht, Stufe 1 (Sandro pt169u)
+
+- **Neue Einstellung „Grafik-Ansicht“ / „Retro-Ansicht“** (Standard: Grafik). Gespeichert je Gerät (bleibt nach Neuladen, Google-Sicherung unberührt).
+- **Umschalter in der Übersicht – in beiden Layouts:** Grafik: unten rechts über „Details & Spielstand“ (Handy: eigene Zeile oben); Retro: unter der Tabelle.
+- **Retro-Rahmen:** Kopf mit Planetenbild, Planetenwahl und Rohstoffleiste (live), Textmenü links in drei Blöcken, dunkelblauer Raum, blau-graue Tabellen, kleine Arial, grüne Aktions-Links – Desktop und Handy.
+- **Retro-Übersicht:** Serverzeit, Ereignisse mit Countdown, Kolonien (anklickbar), Planetentyp, Rohöl, laufende Aufträge, Nachrichten, Punkte/Platz, Angriffsschild. **Einstellungen:** Ansicht, Avatar, Planetenbild, Master-Modus, Spielstand, Google-Sicherung.
+- Noch nicht umgestellte Seiten zeigen in der Retro-Ansicht die normale Grafik-Seite. Tutorial markiert seine Ziele auch im Retro-Menü.
+- Tests: tests/release-0370.test.js, Playtest tests/playtest-retro-0370.js, Screenshots playtest/retro-*-v0370.png.
+
 ## [0.36.0] – 2026-12-12 – KI-Stärke nach Startbahn-Kapazität, 6-Stunden-Sperre nach Spionage (Sandro pt167u)
 
 - **KI-Stärke:** Die Flottenkraft, nach der Piraten/Rivalen/Siedler sich richten, zählt nur noch so viele Kampfschiffe, wie gleichzeitig starten können: Ø-Wert je Kampfschiff × min(Anzahl Kampfschiffe, größte Startbahn-Kapazität eines Planeten). Gemischte Flotten = gewichteter Durchschnitt; ist die Kapazität größer als die Flotte, zählt die echte Flotte. Prozentsätze (Pirat 25–40 %, Rivale 75–95 %, Siedler-Verteidigung 15 %) unverändert. 5.000 Schlachtschiffe bei 50 Startplätzen gelten wie 50.

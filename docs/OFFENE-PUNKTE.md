@@ -225,3 +225,7 @@ Stufe 1: 0–1 · Stufe 2: 2–3 · Stufe 3: 4–6 · Stufe 4: 7–10 · Stufe 5
 - ANNAHMEN: Kapazität = größte Startbahn eines einzelnen Planeten (`bau.kapazitaet`); die Sperre zählt in Echtzeit (6 h) und verlängert sich bei erneuter Spionage nicht; nachgeholt werden höchstens 3 Wachstumsschritte.
 - Ohne Startplätze (Kapazität 0) ist die wirksame FK 0 → Piraten/Rivalen haben nur ihre Start-Wache, Siedler gar keine Verteidigung (nur Spieler ohne Raumflughafen, praktisch nur Frühphase).
 - Offen/beobachten: Piraten sind nach der neuen Regel für Spieler mit kleiner Startbahn deutlich schwächer (25–40 % der wirksamen FK). Beim Spieltest prüfen, ob Rivalen (75–95 %) genug Druck machen oder die Prozentsätze angehoben werden sollen.
+
+## 0.37.0 – Retro-Ansicht Stufe 1 (Sandro pt169u)
+- ANNAHMEN: Ansicht je Gerät (localStorage), nicht im Spielstand/Google-Sync. Nicht umgestellte Seiten = normale Grafik-Seite statt Retro-Rahmen. „Einstellungen“ ist eine Retro-Unterseite der Übersicht (Grafik-Ansicht: „Details & Spielstand“ wie bisher). Spielername ist (wie in der Grafik-Ansicht) nicht änderbar.
+- Offen (nächste Stufen): Retro-Fassungen für Gebäude, Forschung, Werft, Verteidigung, Flotte, Weltraum/Galaxie, Nachrichten, Missionen, Rangliste (Konzeptbilder in sternenspiel-konzept/retro/).

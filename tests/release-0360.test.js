@@ -182,10 +182,7 @@ test("Spionagebericht: nach 6 h „(veraltet)“, vorher keine Restzeit-Anzeige 
   assert.ok(!/veraltet/.test(UI.zeile(mk(jetzt - 1 * H), "spionage")));
 });
 
-test("Konstanten, Version 0.36.0", () => {
-  const SS = ladeSpiel(), html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.equal(SS.BALANCE.SPIONAGE.SPERRE_STUNDEN, 6);
-  assert.equal(SS.VERSION, "0.36.0");
-  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version, "0.36.0");
-  assert.match(html, /data-version="0\.36\.0"/); assert.ok(!/\?v=0\.35\.1/.test(html));
+test("Konstanten 0.36.0 (Sperre 6 h)", () => {
+  const SS = ladeSpiel();
+  assert.equal(SS.BALANCE.SPIONAGE.SPERRE_STUNDEN, 6); // Versionsnummer: tests/release-0370.test.js
 });

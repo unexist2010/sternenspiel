@@ -138,6 +138,7 @@
         leiste(t) + warnung(t) +
         "<div class=\"ue-links\">" + kommandant(t) + auftragsPanel() + nachrichtenPanel(t) + "</div>" +
         "<div class=\"ue-rechts\">" + ((opt && opt.rohstoffe) || "") + flottenPanel(t) + "</div>" +
+        (SS.ui.ansicht ? SS.ui.ansicht.schalter("standard", "ue-ansicht") : "") + // 0.37.0: Umschalter Grafik/Retro
         "<button type=\"button\" class=\"ue-mehr\" data-aktion=\"ue-details\">Details &amp; Spielstand ▾</button></section>";
     }
 
