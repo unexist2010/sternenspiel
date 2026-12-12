@@ -386,7 +386,7 @@
     document.body.classList.toggle("retro-an", retro);
     var rk = $("retro-kopf"), rm = $("retro-menue");
     if (rk && rm) { rk.innerHTML = retro ? RU().kopf() : ""; rm.innerHTML = retro ? RU().menue(id, seite.teile[0]) : ""; }
-    var html = retro ? (id === "uebersicht" && seite.teile[0] === "einstellungen" ? RU().einstellungen() : RU().uebersicht()) :
+    var html = retro ? retroSeite(id, m) :
       id === "uebersicht" ? seiteUebersicht() :
       id === "gebaeude" ? (seite.teile[1] === "raumflughafen" ? seiteRaumflughafen() : seiteGebaeude()) :
       id === "forschung" ? seiteForschung() : id === "werft" ? WU().seite() : id === "verteidigung" ? VU().seite() : id === "flotte" ? FU().seite() : id === "weltraum" ? WRU().seite() : id === "rangliste" ? RLU().seite() : id === "nachrichten" ? NU().seite() : id === "missionen" ? MI().seite() : seitePlatzhalter(m);
@@ -509,7 +509,7 @@
   var ranglisteUi; function RLU() { return ranglisteUi || (ranglisteUi = SS.ui.rangliste({ esc: esc, box: box, zustand: function () { return zustand; }, teile: function () { return seite ? seite.teile : []; } })); }
   function WRU() { return weltraumUi || (weltraumUi = SS.ui.weltraum({ esc: esc, box: box, zustand: function () { return zustand; }, hp: hp, teile: function () { return seite ? seite.teile : []; },
     // 0.31.0: Galaxieansicht „Hybrid 1“ ab WELTRAUM_BREIT (PC, aufgeklapptes Fold, Tablet) – schmale Handys behalten die Tabelle
-    breit: weltraumBreit, hd: function () { return !!(KARTE.hdAktiv && KARTE.hdAktiv()); }, leiste: function () { return UE().leiste(Date.now()); }, rohstoffe: karteRohstoffe })); }
+    breit: function () { return !document.body.classList.contains("retro-an") && weltraumBreit(); }, /* 0.37.x: Retro = Systemtabelle */ hd: function () { return !!(KARTE.hdAktiv && KARTE.hdAktiv()); }, leiste: function () { return UE().leiste(Date.now()); }, rohstoffe: karteRohstoffe })); }
   var WELTRAUM_BREIT = "(min-width: 700px)"; // ANNAHME: Galaxy Z Fold 6 aufgeklappt = 707 CSS-px (hochkant), Pixel Fold 791, Tablets ≥ 768; Handys ≤ 430
   function weltraumBreit() { return !!(window.matchMedia && window.matchMedia(WELTRAUM_BREIT).matches); }
   /** #flotte/senden/<mission>/<S:SYS:P>[/hinweis]: Mission + Koordinaten vorausfüllen. */
@@ -1028,6 +1028,33 @@
     var hinweis = ausgeblendet ? "<p class=\"hinweis\" id=\"forschung-ausgeblendet\">" + ausgeblendet + " weitere Forschung" + (ausgeblendet === 1 ? " ist" : "en sind") + " noch ausgeblendet – sie erscheinen, sobald mindestens eine ihrer Voraussetzungen erfüllt ist. <span class=\"annahme-marke\">Annahme</span></p>"
       : (master ? "<p class=\"hinweis\">Master: alle Forschungen sichtbar, Voraussetzungen werden ignoriert.</p>" : "");
     return "<div class=\"zwei-spalten\">" + forschungBox() + einrichtung + "</div>" + hinweis + gruppen;
+  }
+
+  // ---------- 0.37.x Retro-Ansicht: Seiten im Retro-Rahmen ----------
+  /** Übersicht/Einstellungen eigene Retro-Tabellen; alle anderen umgestellten Seiten = dieselben Bausteine (gleiche IDs, Knöpfe,
+   *  data-aktion, Tutorial-Ziele) im Retro-Stil (.retro-skin), Gebäude als Liste statt Planetenkarte, Weltraum als Systemtabelle. */
+  function retroSeite(id, m) {
+    if (id === "uebersicht") return seite.teile[0] === "einstellungen" ? RU().einstellungen() : RU().uebersicht();
+    var titel = m.name, inner;
+    if (id === "gebaeude") { if (seite.teile[1] === "raumflughafen") { titel = "Raumflughafen – Startplätze"; inner = seiteRaumflughafen(); } else inner = seiteGebaeudeRetro(); }
+    else inner = id === "forschung" ? seiteForschung() : id === "werft" ? WU().seite() : id === "verteidigung" ? VU().seite() : id === "flotte" ? FU().seite() :
+      id === "weltraum" ? WRU().seite() : id === "rangliste" ? RLU().seite() : id === "nachrichten" ? NU().seite() : id === "missionen" ? MI().seite() : seitePlatzhalter(m);
+    return "<div class=\"retro-seite retro-skin\" id=\"retro-" + id + "\"><table class=\"rt rt-titel\"><tr><th>" + esc(titel) + "</th></tr></table>" + inner + "</div>";
+  }
+  /** Gebäude in Retro: Reiter Produktion | Anlagen (+ Startplätze), Bauauftrag/Warteschlange, Tabellen, alle Gebäude als Liste. */
+  function seiteGebaeudeRetro() {
+    var tab = gebaeudeTab(), p = hp(), ids = KARTE.ids(tab);
+    var tabs = "<nav class=\"gebaeude-tabs retro-tabs\" aria-label=\"Gebäude-Bereich\">" + ["produktion", "anlagen"].map(function (t) {
+      return "<a href=\"#gebaeude/" + t + "\" data-tab=\"" + t + "\" class=\"" + (t === tab ? "aktiv" : "") + "\"" + (t === tab ? " aria-current=\"page\"" : "") + ">" + (t === "produktion" ? "Produktion" : "Anlagen") + "</a>";
+    }).join("") + "<a href=\"#gebaeude/anlagen/raumflughafen\" data-retro=\"startplaetze\">Startplätze</a></nav>";
+    var liste = "<div class=\"retro-liste\" id=\"gebaeude-liste-" + tab + "\">" + D.gebaeude.filter(function (d) { return ids.indexOf(d.id) >= 0; }).map(anlageKachel).join("") + (tab === "produktion" ? satellitKachel() : "") + "</div>";
+    var oben;
+    if (tab === "produktion") { var r = ressourcenTeile(); oben = bauBox() + r.energie + r.rohstoffe + r.gebaeude; }
+    else oben = bauBox() + box("Planet",
+      "<dl class=\"werte\"><dt>Punkte</dt><dd data-live=\"punkte\"></dd><dt>Strom</dt><dd data-live=\"strom-bilanz\"></dd><dt>Produktionsfaktor</dt><dd data-live=\"strom-faktor\"></dd>" +
+      "<dt>Rohölvorkommen</dt><dd data-live=\"vorkommen\"></dd><dt>Nächster Fund in</dt><dd data-live=\"geo-countdown\"></dd>" +
+      "<dt>Startplätze</dt><dd>" + p.startplaetze.filter(function (s) { return s.stufe > 0; }).length + "/" + B.STARTPLAETZE.MAX_ANZAHL + " · Kapazität <span data-live=\"kapazitaet\"></span></dd></dl>");
+    return tabs + oben + liste;
   }
 
   // Alle übrigen Menüseiten: nur Titel + neutraler Platzhalter (Inhalt kommt in eigenen Kapiteln)

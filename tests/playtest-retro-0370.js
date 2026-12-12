@@ -93,9 +93,16 @@ async function lauf(browser, g) {
     ok(await page.evaluate(() => window.SS.app.zustand.aktiverPlanet) === vorher, "Klick auf Kolonie-Zelle wechselt zurück");
   } else ok(true, "nur ein Planet – Planetenwahl übersprungen");
   // 5) Noch nicht umgestellte Seite → Grafik-Seite, zurück → Retro
-  await page.click('#retro-menue a[data-seite="gebaeude"]'); await page.waitForSelector('#inhalt[data-seite="gebaeude"]'); await sleep(400);
-  ok(await page.evaluate(() => !document.body.classList.contains("retro-an")) && await page.isVisible("#hauptleiste"), "Gebäude (noch nicht umgestellt) → normale Grafik-Seite");
-  await page.click('#menue-liste a[data-seite="uebersicht"]'); await page.waitForSelector('#inhalt[data-seite="uebersicht"]'); await sleep(400);
+  const offen = await page.evaluate(() => ["gebaeude", "forschung", "werft", "verteidigung", "flotte", "weltraum", "nachrichten", "missionen", "rangliste"].find((id) => !window.SS.ui.ansicht.hatRetro(id)) || null);
+  if (offen) {
+    await page.click(`#retro-menue a[data-seite="${offen}"]`); await page.waitForSelector(`#inhalt[data-seite="${offen}"]`); await sleep(400);
+    ok(await page.evaluate(() => !document.body.classList.contains("retro-an")) && await page.isVisible("#hauptleiste"), offen + " (noch nicht umgestellt) → normale Grafik-Seite");
+    await page.click('#menue-liste a[data-seite="uebersicht"]'); await page.waitForSelector('#inhalt[data-seite="uebersicht"]'); await sleep(400);
+  } else {
+    await page.click('#retro-menue a[data-seite="gebaeude"]'); await page.waitForSelector('#inhalt[data-seite="gebaeude"]'); await sleep(400);
+    ok(await page.evaluate(() => document.body.classList.contains("retro-an")), "alle Seiten umgestellt – Gebäude im Retro-Rahmen");
+    await page.click('#retro-menue a[data-seite="uebersicht"]'); await page.waitForSelector('#inhalt[data-seite="uebersicht"]'); await sleep(400);
+  }
   ok(await page.evaluate(() => document.body.classList.contains("retro-an")), "zurück zur Übersicht → wieder Retro");
   // 6) Einstellungen + Speichern
   await page.click('#retro-menue a[data-retro="einstellungen"]'); await sleep(500);

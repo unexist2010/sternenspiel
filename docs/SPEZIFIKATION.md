@@ -810,3 +810,8 @@ Siehe CHANGELOG 0.20.0 und `js/kern/ki.js` (Konstanten `SS.kern.ki.K`).
 **Noch nicht umgestellte Seiten** (Stufe 1: alle außer Übersicht) zeigen in der Retro-Ansicht die normale Grafik-Seite **statt** des Retro-Rahmens (die Vollbild-Szenen von Gebäude/Weltraum passen nicht in den Rahmen). Zurück zur Retro-Übersicht über „Übersicht“ in der Symbolleiste. Reihenfolge der weiteren Stufen: Gebäude, Forschung, Werft, Verteidigung, Flotte, Weltraum/Galaxie, Nachrichten (inkl. „(veraltet)“), Missionen, Rangliste.
 
 **Tutorial in Retro:** läuft weiter; Ziele werden im Retro-Menü (`#retro-menue a[data-seite]`) bzw. in der Retro-Rohstoffleiste (`#retro-res`) markiert, ausgegraute Menüpunkte sind auch im Retro-Menü gesperrt. Auf Grafik-Seiten gilt das bisherige Tutorial.
+
+### Release 0.37.1 – Retro Stufe 2: Gebäude
+- `#gebaeude/produktion` und `#gebaeude/anlagen` in der Retro-Ansicht: Reiter Produktion | Anlagen | Startplätze (Reiter mit `.gebaeude-tabs a[data-tab]` → Tutorial-Ziele unverändert), Bauauftrag mit Abbrechen + Warteschlange (Entfernen), bei Produktion Energiebilanz, Rohstoff-Tabelle, Produktion je Gebäude (Regler) und Solarsatelliten; danach alle Gebäude als Tabellenzeilen (Bild | Name, Stufe, Beschreibung, Kosten, Bauzeit, Wirkung, Bauen/Einreihen). Statt der Planetenkarte (Vollbild-Szene) eine Liste.
+- `#gebaeude/anlagen/raumflughafen` (Startplätze A–Z) im Retro-Rahmen mit denselben Bausteinen.
+- Umsetzung: dieselben Funktionen/HTML-Bausteine wie die Grafik-Seite (gleiche IDs, `data-aktion`, Live-Werte) in `.retro-skin` (Retro-Stil per CSS) – dadurch funktionieren Bauen, Einreihen, Abbrechen, Info-Fenster und Tutorial genau wie in der Grafik-Ansicht.

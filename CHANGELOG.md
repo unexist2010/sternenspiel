@@ -1,5 +1,10 @@
 # Changelog – Sternenspiel
 
+## [0.37.1] – 2026-12-12 – Retro-Ansicht Stufe 2: Gebäude
+
+- Gebäude in der Retro-Ansicht: Reiter Produktion | Anlagen | Startplätze, Bauauftrag mit Abbrechen und Warteschlange, Energie-/Rohstoff-/Produktionstabellen mit Reglern, Solarsatelliten, alle Gebäude als Liste (Bild, Stufe, Kosten, Bauzeit, Bauen/Einreihen). Startplätze A–Z ebenfalls im Retro-Rahmen.
+- Tutorial-Ziele (Reiter, Menü) funktionieren in Retro. Playtest tests/playtest-retro-seiten.js, Screenshots playtest/retro-gebaeude-*-v0371.png.
+
 ## [0.37.0] – 2026-12-12 – Retro-Ansicht, Stufe 1 (Sandro pt169u)
 
 - **Neue Einstellung „Grafik-Ansicht“ / „Retro-Ansicht“** (Standard: Grafik). Gespeichert je Gerät (bleibt nach Neuladen, Google-Sicherung unberührt).

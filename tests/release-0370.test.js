@@ -39,10 +39,9 @@ test("Ansicht ist NICHT im Spielstand (Google-Sicherung unberührt)", () => {
   assert.ok(!SS.ui.ansicht.KEY.startsWith("sternenspiel-profil"), "eigener Schlüssel, kein Profil-Schlüssel");
 });
 
-test("Stufe 1: nur Übersicht hat eine Retro-Fassung (andere Seiten: Grafik-Seite)", () => {
+test("Stufe 1: Übersicht hat eine Retro-Fassung; unbekannte Seiten nicht", () => {
   const SS = ladeSpiel(), A = SS.ui.ansicht;
-  assert.equal(A.hatRetro("uebersicht"), true);
-  for (const id of ["gebaeude", "forschung", "werft", "verteidigung", "flotte", "weltraum", "nachrichten", "missionen", "rangliste"]) assert.equal(A.hatRetro(id), false, id);
+  assert.equal(A.hatRetro("uebersicht"), true); assert.equal(A.hatRetro("gibtsnicht"), false); // weitere Stufen: tests/release-037x.test.js
 });
 
 test("Umschalter: zwei Knöpfe, aktive Ansicht markiert – in der Grafik-Übersicht vorhanden", () => {
@@ -92,11 +91,9 @@ test("Retro-Übersicht: Kolonie anklickbar, Flugbewegungen mit Live-Countdown, S
   assert.equal(SS.ui.ansicht.uhr(3723000), "1:02:03");
 });
 
-test("Version 0.37.0 + Skript js/ui/retro.js geladen, Retro-Container in index.html", () => {
-  const SS = ladeSpiel(), html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.equal(SS.VERSION, "0.37.0");
-  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version, "0.37.0");
-  assert.match(html, /data-version="0\.37\.0"/); assert.ok(!/\?v=0\.36\.0/.test(html));
+test("Skript js/ui/retro.js geladen, Retro-Container in index.html", () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  assert.ok(!/\?v=0\.36\.0/.test(html));
   assert.ok(skriptListe().includes("js/ui/retro.js"));
   assert.match(html, /id="retro-kopf"/); assert.match(html, /id="retro-menue"/);
 });
