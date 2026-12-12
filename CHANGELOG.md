@@ -1,5 +1,9 @@
 # Changelog – Sternenspiel
 
+## [0.37.2] – 2026-12-12 – Retro-Ansicht Stufen 3–5: Forschung, Werft, Verteidigung
+
+- Forschung, Werft und Verteidigung in der Retro-Ansicht (Tabellenzeilen mit Bild, Aufträge mit Abbrechen, Warteschlange, Mengen-Eingabe, Filter). Alle Funktionen wie in der Grafik-Ansicht. Screenshots playtest/retro-{forschung,werft,verteidigung}-*-v0372.png.
+
 ## [0.37.1] – 2026-12-12 – Retro-Ansicht Stufe 2: Gebäude
 
 - Gebäude in der Retro-Ansicht: Reiter Produktion | Anlagen | Startplätze, Bauauftrag mit Abbrechen und Warteschlange, Energie-/Rohstoff-/Produktionstabellen mit Reglern, Solarsatelliten, alle Gebäude als Liste (Bild, Stufe, Kosten, Bauzeit, Bauen/Einreihen). Startplätze A–Z ebenfalls im Retro-Rahmen.

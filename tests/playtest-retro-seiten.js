@@ -64,6 +64,42 @@ PRUEF.gebaeude = async (page, ok, shot, geheZu, handy) => {
   await shot("gebaeude-startplaetze", true);
 };
 
+const masterAus = (page) => page.evaluate(() => { const z = window.SS.app.zustand; z.forschung = z.forschung || {}; window.SS.DATEN.forschung.forEach((f) => { z.forschung[f.id] = Math.max(z.forschung[f.id] || 0, 6); }); z.planeten[0].gebaeude.werft = Math.max(z.planeten[0].gebaeude.werft || 0, 6); z.planeten[0].gebaeude.forschungseinrichtung = Math.max(z.planeten[0].gebaeude.forschungseinrichtung || 0, 6); if (window.SS.kern.bau.istMaster(z)) window.SS.kern.bau.masterSetzen(z, false, Date.now()); window.SS.app.route(true); });
+PRUEF.forschung = async (page, ok, shot, geheZu) => {
+  await geheZu("#forschung", "forschung"); await masterAus(page); await sleep(300);
+  ok(await page.evaluate(() => document.body.classList.contains("retro-an")), "Forschung im Retro-Rahmen " + await page.evaluate(() => document.body.className + " " + location.hash + " " + localStorage.getItem("sternenspiel-ansicht")));
+  ok(await page.isVisible("#forschung-box") && await page.locator("#retro-forschung [data-gruppe]").count() > 0 && await page.locator("#retro-forschung .forschung-kachel").count() > 0, "Forschung: Auftrag-Kasten, Gruppen, Forschungen (Tutorial-Ziele vorhanden)");
+  const k = page.locator('#retro-forschung button[data-aktion="forschen"]:not([disabled])').first();
+  ok(await k.count() === 1, "Forschen-Knopf aktiv");
+  await k.click(); await sleep(400);
+  ok(await page.evaluate(() => !!window.SS.app.zustand.forschungsauftrag), "Forschung gestartet");
+  await shot("forschung", true);
+  await page.click('#retro-forschung [data-aktion="forschung-abbrechen"]'); await sleep(300); if (await page.isVisible("#dialog")) { await page.click("#dialog-ok"); await sleep(300); }
+  ok(await page.evaluate(() => !window.SS.app.zustand.forschungsauftrag), "Forschung abgebrochen");
+};
+PRUEF.werft = async (page, ok, shot, geheZu) => {
+  await geheZu("#werft", "werft"); await masterAus(page); await sleep(300);
+  ok(await page.locator('#retro-werft button[data-aktion="schiff-bauen"]:not([disabled])').count() > 0, "Werft: mindestens ein Bauen-Knopf aktiv " + await page.evaluate(() => [...document.querySelectorAll("#retro-werft .grund")].map((g) => g.textContent).slice(0, 3).join(" / ")));
+  ok(await page.evaluate(() => document.body.classList.contains("retro-an")) && await page.isVisible("#werft-info"), "Werft im Retro-Rahmen (Tutorial-Ziel #werft-info)");
+  const vor = await page.evaluate(() => (window.SS.app.zustand.planeten[0].werftauftraege || []).length);
+  await page.locator('#retro-werft button[data-aktion="schiff-bauen"]:not([disabled])').first().click(); await sleep(400);
+  ok(await page.evaluate((v) => (window.SS.app.zustand.planeten[0].werftauftraege || []).length === v + 1, vor), "Schiff in Auftrag gegeben");
+  await shot("werft", true);
+  await page.locator('#retro-werft [data-aktion="werft-abbrechen"]').last().click(); await sleep(300); if (await page.isVisible("#dialog")) { await page.click("#dialog-ok"); await sleep(300); }
+  ok(await page.evaluate((v) => (window.SS.app.zustand.planeten[0].werftauftraege || []).length === v, vor), "Werft-Auftrag abgebrochen");
+};
+PRUEF.verteidigung = async (page, ok, shot, geheZu) => {
+  await geheZu("#verteidigung", "verteidigung"); await masterAus(page); await sleep(300);
+  ok(await page.locator('#retro-verteidigung button[data-aktion="def-bauen"]:not([disabled])').count() > 0, "Verteidigung: mindestens ein Bauen-Knopf aktiv");
+  ok(await page.evaluate(() => document.body.classList.contains("retro-an")), "Verteidigung im Retro-Rahmen");
+  const vor = await page.evaluate(() => (window.SS.app.zustand.planeten[0].verteidigungsauftraege || []).length);
+  await page.locator('#retro-verteidigung button[data-aktion="def-bauen"]:not([disabled])').first().click(); await sleep(400);
+  ok(await page.evaluate((v) => (window.SS.app.zustand.planeten[0].verteidigungsauftraege || []).length === v + 1, vor), "Verteidigung in Auftrag gegeben");
+  await shot("verteidigung", true);
+  await page.locator('#retro-verteidigung [data-aktion="def-abbrechen"]').last().click(); await sleep(300); if (await page.isVisible("#dialog")) { await page.click("#dialog-ok"); await sleep(300); }
+  ok(await page.evaluate((v) => (window.SS.app.zustand.planeten[0].verteidigungsauftraege || []).length === v, vor), "Verteidigungs-Auftrag abgebrochen");
+};
+
 async function lauf(browser, g) {
   console.log(`\n== ${g.name} ${g.viewport.width}×${g.viewport.height} ==`);
   const handy = g.name === "handy", suf = (handy ? "-handy-" : "-desktop-") + TAG + ".png";

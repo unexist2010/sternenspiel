@@ -16,7 +16,7 @@
   SS.ui = SS.ui || {};
 
   var KEY = "sternenspiel-ansicht";
-  var RETRO_SEITEN = { uebersicht: true, gebaeude: true };
+  var RETRO_SEITEN = { uebersicht: true, gebaeude: true, forschung: true, werft: true, verteidigung: true };
   function lesen(store) {
     try { var s = store || g.localStorage; return s && s.getItem(KEY) === "retro" ? "retro" : "standard"; } catch (e) { return "standard"; }
   }

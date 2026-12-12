@@ -5,8 +5,8 @@ const fs = require("fs");
 const path = require("path");
 const { ladeSpiel } = require("./lade-spiel");
 const ROOT = path.join(__dirname, "..");
-const VERSION = "0.37.1";
-const UMGESTELLT = ["uebersicht", "gebaeude"];
+const VERSION = "0.37.2";
+const UMGESTELLT = ["uebersicht", "gebaeude", "forschung", "werft", "verteidigung"];
 const ALLE = ["uebersicht", "gebaeude", "forschung", "werft", "verteidigung", "flotte", "weltraum", "nachrichten", "missionen", "rangliste"];
 
 test("Version " + VERSION + " überall gleich", () => {
