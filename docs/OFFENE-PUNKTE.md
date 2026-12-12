@@ -229,3 +229,7 @@ Stufe 1: 0–1 · Stufe 2: 2–3 · Stufe 3: 4–6 · Stufe 4: 7–10 · Stufe 5
 ## 0.37.0 – Retro-Ansicht Stufe 1 (Sandro pt169u)
 - ANNAHMEN: Ansicht je Gerät (localStorage), nicht im Spielstand/Google-Sync. Nicht umgestellte Seiten = normale Grafik-Seite statt Retro-Rahmen. „Einstellungen“ ist eine Retro-Unterseite der Übersicht (Grafik-Ansicht: „Details & Spielstand“ wie bisher). Spielername ist (wie in der Grafik-Ansicht) nicht änderbar.
 - Offen (nächste Stufen): Retro-Fassungen für Gebäude, Forschung, Werft, Verteidigung, Flotte, Weltraum/Galaxie, Nachrichten, Missionen, Rangliste (Konzeptbilder in sternenspiel-konzept/retro/).
+
+## 0.37.1–0.37.3 – Retro-Ansicht vollständig
+- ANNAHMEN: Retro-Seiten nutzen dieselben Bausteine wie die Grafik-Seiten im Retro-Stil (gleiche Funktionen, IDs, Tutorial-Ziele); Gebäude als Liste statt Planetenkarte, Weltraum als Systemtabelle statt Galaxie-Szene. Forschung/Werft/Verteidigung kamen gemeinsam als 0.37.2, Flotte/Weltraum/Nachrichten/Missionen/Rangliste gemeinsam als 0.37.3.
+- Offen/Feinschliff: Startplatz-Kacheln, Nachrichten-Reiter und Flotten-Schiffsliste behalten teils ihre Grafik-Optik (funktional, aber nicht ganz im Tabellenstil der Mockups).

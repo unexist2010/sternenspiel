@@ -819,3 +819,7 @@ Siehe CHANGELOG 0.20.0 und `js/kern/ki.js` (Konstanten `SS.kern.ki.K`).
 ### Release 0.37.2 – Retro Stufen 3–5: Forschung, Werft, Verteidigung
 - Forschung (Auftrag + Warteschlange, Forschungseinrichtung, Gruppen, Forschen/Einreihen/Abbrechen), Werft (Aufträge, Werft-Info, Filter, Schiffe mit Menge/max/Bauen, Abbrechen) und Verteidigung (Aufträge, Bauen, Abbrechen, Kampfsimulator) im Retro-Rahmen; Kacheln als Tabellenzeilen (Bild links). Gleiche Bausteine/IDs wie die Grafik-Seiten (Tutorial-Ziele `#forschung-box`, `#einrichtung-box`, `[data-gruppe]`, `.forschung-kachel`, `#werft-info` unverändert).
 - Die drei Seiten kamen als eine Version (gleiche Technik, gemeinsam getestet), um Zeit für die weiteren Stufen zu sparen.
+
+### Release 0.37.3 – Retro Stufen 6–10: Flotte, Weltraum/Galaxie, Nachrichten, Missionen, Rangliste – Retro-Ansicht vollständig
+- Flotte (Testphase, Startplatz/Hangar, Senden-Formular mit Deeplinks, Flotten unterwegs – ersetzt in Retro die rechte Flottenleiste), Weltraum (immer die Systemtabelle mit Sektor/System-Navigation, Spionage/Angriff/Transport/Kolonisieren-Knöpfe; die Galaxie-Vollbildszene bleibt der Grafik-Ansicht vorbehalten), Nachrichten (Reiter, Posteingang, Bericht mit „(veraltet)“ nach 6 h), Missionen, Rangliste im Retro-Rahmen.
+- Damit haben alle Menüseiten eine Retro-Fassung; die Rückfall-Regel „Grafik-Seite statt Retro-Rahmen“ greift nur noch für künftige neue Seiten.

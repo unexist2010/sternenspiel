@@ -100,6 +100,59 @@ PRUEF.verteidigung = async (page, ok, shot, geheZu) => {
   ok(await page.evaluate((v) => (window.SS.app.zustand.planeten[0].verteidigungsauftraege || []).length === v, vor), "Verteidigungs-Auftrag abgebrochen");
 };
 
+PRUEF.weltraum = async (page, ok, shot, geheZu) => {
+  await geheZu("#weltraum", "weltraum"); await masterAus(page); await sleep(300);
+  ok(await page.evaluate(() => document.body.classList.contains("retro-an") && !document.body.classList.contains("vollbild-karte")) && await page.isVisible("#wr-tabelle"), "Weltraum im Retro-Rahmen als Systemtabelle");
+  // System mit KI-Gegner suchen und Spionage schicken
+  const sys = await page.evaluate(() => { const z = window.SS.app.zustand, n = window.SS.kern.ki.npcs(z)[0]; return n && n.koordinaten ? n.koordinaten.system : null; });
+  if (sys) await geheZu("#weltraum/system/" + sys, "weltraum");
+  await shot("weltraum");
+  const vor = await page.evaluate(() => (window.SS.app.zustand.flotten || []).length);
+  const k = page.locator('#retro-weltraum [data-aktion="wr-spionage"]').first();
+  ok(await k.count() === 1, "Spionage-Knopf in der Tabelle (Tutorial-Ziel)");
+  if (await k.count()) { await k.click(); await sleep(500); }
+  ok(await page.evaluate((v) => (window.SS.app.zustand.flotten || []).length === v + 1, vor), "Spionage aus dem Weltraum sendet eine Sonde · " + await page.textContent("#meldung"));
+};
+PRUEF.flotte = async (page, ok, shot, geheZu) => {
+  await geheZu("#flotte", "flotte"); await masterAus(page); await sleep(300);
+  ok(await page.evaluate(() => document.body.classList.contains("retro-an")) && await page.isVisible("#senden"), "Flotte im Retro-Rahmen mit Sendeformular (#senden)");
+  ok(await page.locator("#retro-flotte #box-unterwegs").count() === 1, "Flotten unterwegs sichtbar (Ersatz für die Flottenleiste)");
+  await shot("flotte", true);
+  // Transport zur Kolonie: 1 Schiff, Ziel = 2. Planet
+  const ziel = await page.evaluate(() => { const z = window.SS.app.zustand; return z.planeten[1] ? window.SS.DATEN.weltraum.koordinatenText(window.SS.kern.flotte.herkunftKoord(z, z.planeten[1])) : null; });
+  if (ziel) {
+    await geheZu("#flotte/senden/transportieren/" + ziel, "flotte");
+    const inp = page.locator('#inhalt input[data-send-menge]').first();
+    await inp.fill("1"); await inp.dispatchEvent("input"); await sleep(200);
+    const vor = await page.evaluate(() => (window.SS.app.zustand.flotten || []).length);
+    await page.locator('#inhalt [data-aktion="send-los"]').first().click(); await sleep(500);
+    ok(await page.evaluate((v) => (window.SS.app.zustand.flotten || []).length === v + 1, vor), "Flotte senden (Transport zur Kolonie) funktioniert · " + await page.textContent("#meldung"));
+  } else ok(true, "keine Kolonie – Senden übersprungen");
+};
+PRUEF.nachrichten = async (page, ok, shot, geheZu) => {
+  const nid = await page.evaluate(() => { const z = window.SS.app.zustand, KI = window.SS.kern.ki; KI.tick(z, Date.now()); const n = KI.npcs(z, "pirat")[0] || KI.npcs(z)[0]; window.SS.kern.testphase.spionage(z, n, Date.now(), z.planeten[0]);
+    const m = z.nachrichten.find((x) => x.kat === "spionage"), d = 7 * 3600000; m.zeit -= d; if (m.daten) m.daten.zeit -= d; return m.id; });
+  await geheZu("#nachrichten/spionage", "nachrichten");
+  ok(await page.evaluate(() => document.body.classList.contains("retro-an")), "Nachrichten im Retro-Rahmen");
+  ok(/\(veraltet\)/.test(await page.textContent("#retro-nachrichten")), "Liste: alter Spionagebericht mit „(veraltet)“");
+  await shot("nachrichten");
+  await geheZu("#nachrichten/spionage/" + nid, "nachrichten");
+  ok(/\(veraltet\)/.test(await page.textContent("#nachricht-detail")), "Bericht: „(veraltet)“ im Detail");
+  await shot("nachrichten-bericht", true);
+  await page.click('#nachricht-loeschen'); await sleep(400);
+  ok(await page.evaluate((id) => !window.SS.app.zustand.nachrichten.some((x) => x.id === id), nid), "Nachricht löschen funktioniert");
+};
+PRUEF.missionen = async (page, ok, shot, geheZu) => {
+  await geheZu("#missionen", "missionen");
+  ok(await page.evaluate(() => document.body.classList.contains("retro-an")) && (await page.textContent("#retro-missionen")).length > 100, "Missionen im Retro-Rahmen");
+  await shot("missionen", true);
+};
+PRUEF.rangliste = async (page, ok, shot, geheZu) => {
+  await geheZu("#rangliste", "rangliste");
+  ok(await page.evaluate(() => document.body.classList.contains("retro-an")) && await page.locator("#retro-rangliste table tr").count() > 3, "Rangliste im Retro-Rahmen mit Tabelle");
+  await shot("rangliste", true);
+};
+
 async function lauf(browser, g) {
   console.log(`\n== ${g.name} ${g.viewport.width}×${g.viewport.height} ==`);
   const handy = g.name === "handy", suf = (handy ? "-handy-" : "-desktop-") + TAG + ".png";

@@ -1,5 +1,10 @@
 # Changelog – Sternenspiel
 
+## [0.37.3] – 2026-12-12 – Retro-Ansicht vollständig: Flotte, Weltraum, Nachrichten, Missionen, Rangliste
+
+- Flotte (Senden, Startplatz, Flotten unterwegs), Weltraum als Systemtabelle (Spionage, Angriff, Transport, Kolonisieren), Nachrichten inkl. „(veraltet)“, Missionen und Rangliste in der Retro-Ansicht. Alle Seiten sind jetzt in Retro verfügbar.
+- Screenshots playtest/retro-{flotte,weltraum,nachrichten,nachrichten-bericht,missionen,rangliste}-*-v0373.png.
+
 ## [0.37.2] – 2026-12-12 – Retro-Ansicht Stufen 3–5: Forschung, Werft, Verteidigung
 
 - Forschung, Werft und Verteidigung in der Retro-Ansicht (Tabellenzeilen mit Bild, Aufträge mit Abbrechen, Warteschlange, Mengen-Eingabe, Filter). Alle Funktionen wie in der Grafik-Ansicht. Screenshots playtest/retro-{forschung,werft,verteidigung}-*-v0372.png.

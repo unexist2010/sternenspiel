@@ -5,9 +5,9 @@ const fs = require("fs");
 const path = require("path");
 const { ladeSpiel } = require("./lade-spiel");
 const ROOT = path.join(__dirname, "..");
-const VERSION = "0.37.2";
-const UMGESTELLT = ["uebersicht", "gebaeude", "forschung", "werft", "verteidigung"];
+const VERSION = "0.37.3";
 const ALLE = ["uebersicht", "gebaeude", "forschung", "werft", "verteidigung", "flotte", "weltraum", "nachrichten", "missionen", "rangliste"];
+const UMGESTELLT = ALLE; // 0.37.3: alle Seiten umgestellt
 
 test("Version " + VERSION + " überall gleich", () => {
   const SS = ladeSpiel(), html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
