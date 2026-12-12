@@ -8,6 +8,7 @@ const sum = (o) => Object.values(o || {}).reduce((s, n) => s + n, 0);
 function welt(punkte, schiffe, forschung = {}) {
   const SS = ladeSpiel(), z = SS.kern.zustand.neuerSpielstand({ jetzt: T0, name: "T" });
   z.punkte = punkte; Object.assign(z.forschung, forschung); z.planeten[0].schiffe = { ...schiffe };
+  z.planeten[0].startplaetze.slice(0, 4).forEach((sp) => { sp.stufe = 10; }); // 0.36.0: Startbahn nie der Engpass (A–D auf 10 → 2.350 Plätze)
   return { SS, z, KI: SS.kern.ki, D: SS.DATEN };
 }
 const kost = (d) => Object.values(d.kosten).reduce((a, b) => a + b, 0);
@@ -128,6 +129,6 @@ test("0.31.0 Start-Wache: Piraten/Rivalen haben von Anfang an 1 Salvenwerfer; 2 
   const w = welt(150, {}); w.KI.tick(w.z, T0);
   w.KI.npcs(w.z).filter((n) => n.ki.art !== "siedler").forEach((n) => { n.verteidigung = {}; }); w.z.ki.v = 4;
   const z2 = w.SS.kern.zustand.migriere(JSON.parse(JSON.stringify(w.z))); w.SS.kern.produktion.tick(z2, T0 + 1000);
-  assert.equal(z2.ki.v, 6, "v5 → v6 (0.33.0 Siedler-Lager gekappt)");
+  assert.equal(z2.ki.v, 7, "v5 → v7 (0.33.0 Siedler-Lager gekappt, 0.36.0 Startbahn-FK)");
   assert.ok(w.KI.npcs(z2).filter((n) => n.ki.art !== "siedler").every((n) => n.verteidigung.raketenbatterie >= 1));
 });

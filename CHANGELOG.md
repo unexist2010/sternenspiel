@@ -1,5 +1,13 @@
 # Changelog – Sternenspiel
 
+## [0.36.0] – 2026-12-12 – KI-Stärke nach Startbahn-Kapazität, 6-Stunden-Sperre nach Spionage (Sandro pt167u)
+
+- **KI-Stärke:** Die Flottenkraft, nach der Piraten/Rivalen/Siedler sich richten, zählt nur noch so viele Kampfschiffe, wie gleichzeitig starten können: Ø-Wert je Kampfschiff × min(Anzahl Kampfschiffe, größte Startbahn-Kapazität eines Planeten). Gemischte Flotten = gewichteter Durchschnitt; ist die Kapazität größer als die Flotte, zählt die echte Flotte. Prozentsätze (Pirat 25–40 %, Rivale 75–95 %, Siedler-Verteidigung 15 %) unverändert. 5.000 Schlachtschiffe bei 50 Startplätzen gelten wie 50.
+- **Migration:** KI-Planeten werden einmalig auf das neue Soll gekappt (nie erhöht, `z.ki.v` 7).
+- **Spionage-Sperre:** Ein ausspionierter KI-Planet ist 6 Stunden eingefroren: kein Wachstum (wird danach nachgeholt), Drift und Punkte des Berichts bleiben wie im Spionage-Moment, ein zweiter Bericht in der Sperre zeigt dieselben Zahlen (Sperre wird nicht verlängert). Schrumpfen (Kampfverluste, Kappung nach Flottenverlust) gilt weiter.
+- **„(veraltet)“:** Spionageberichte älter als 6 Stunden werden so gekennzeichnet (Nachrichten, Liste, Flotte, Weltraum-Urteil). Keine Restzeit-Anzeige, solange der Bericht gilt.
+- Tests: tests/release-0360.test.js (+ Balance-Check `node tests/balance-check-0360.js`, Playtest tests/playtest-spionage-0360.js, Screenshots playtest/spionage-*-v0360.png).
+
 ## [0.35.1] – 2026-12-12 – Eigenes Lager je Planet (Fehlerbehebung, Sandro t162u)
 
 - **Fehler:** Die Kolonie zeigte dieselben Rohstoffmengen wie der Hauptplanet. Ursache: Es gab nur ein gemeinsames Spieler-Lager (`z.rohstoffe`), in das alle Planeten produzierten und aus dem alles bezahlt wurde.

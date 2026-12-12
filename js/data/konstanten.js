@@ -16,7 +16,7 @@
   }
 
   // Programmversion: muss mit <html data-version> und den ?v=-Parametern in index.html übereinstimmen (Cache-Schutz).
-  SS.VERSION = "0.35.1";
+  SS.VERSION = "0.36.0";
 
   SS.BALANCE = tiefFrieren({
     // Version des Spielstand-Formats (für Migrationen in späteren Kapiteln)
@@ -109,7 +109,8 @@
     // d ≤ ALLES_BIS (−2): alles genau inkl. Forschung/Ausbau + Bodenbewegungen · d ≤ GENAU_BIS (0): Rohstoffe, Flotte, Verteidigung genau
     // d = +1: dasselbe, aber geschätzt (±Drift) · d = +2 (≤ FLOTTE_BIS): Rohstoffe + Flotte (geschätzt) · d = +3 (≤ ROHSTOFFE_BIS): nur Rohstoffe
     // d ≥ +4: nichts. Zahlen ANNAHME (iterativ mit Sandro).
-    SPIONAGE: { ALLES_BIS: -2, GENAU_BIS: 0, VERTEIDIGUNG_BIS: 1, FLOTTE_BIS: 2, ROHSTOFFE_BIS: 3,
+    SPIONAGE: { SPERRE_STUNDEN: 6, // 0.36.0 (pt167u): nach Spionage ist der KI-Planet 6 h eingefroren; danach gilt der Bericht als „veraltet“
+      ALLES_BIS: -2, GENAU_BIS: 0, VERTEIDIGUNG_BIS: 1, FLOTTE_BIS: 2, ROHSTOFFE_BIS: 3,
       // Angriffs-Einschätzung im Bericht: „lohnt sich“, wenn Sieg und Verluste ≤ LOHNT_VERLUST_QUOTE × erwartete Beute
       LOHNT_VERLUST_QUOTE: 0.5 },
     // 0.30.0 (Sandro pt111u): KI-Stärke richtet sich nach der FLOTTENKRAFT des Spielers (nicht Punkte, nicht Verteidigung).

@@ -220,3 +220,8 @@ Stufe 1: 0–1 · Stufe 2: 2–3 · Stufe 3: 4–6 · Stufe 4: 7–10 · Stufe 5
 - Weiterhin keine Lagergrenzen (keine Speichergebäude, FEST). Offen: Speichergebäude/Plünderschutz je Planet wären der nächste OGame-Schritt – nur auf Auftrag.
 - Migration setzt bestehende Kolonien auf das Start-Lager zurück (ohne Nachproduktion); der Hauptplanet behält das bisherige gemeinsame Lager vollständig.
 - **Getrennt, nicht Teil von 0.35.1:** Sandra sieht den zweiten Testspieler in der Galaxieansicht nicht – es gibt keinen Server, in dem sich Spieler begegnen (gemeinsames Universum = gleiche deterministische NPCs aus derselben Saat, Spielstände liegen je Konto lokal/Drive).
+
+## 0.36.0 – KI nach Startbahn-Kapazität, Spionage-Sperre (Sandro pt167u)
+- ANNAHMEN: Kapazität = größte Startbahn eines einzelnen Planeten (`bau.kapazitaet`); die Sperre zählt in Echtzeit (6 h) und verlängert sich bei erneuter Spionage nicht; nachgeholt werden höchstens 3 Wachstumsschritte.
+- Ohne Startplätze (Kapazität 0) ist die wirksame FK 0 → Piraten/Rivalen haben nur ihre Start-Wache, Siedler gar keine Verteidigung (nur Spieler ohne Raumflughafen, praktisch nur Frühphase).
+- Offen/beobachten: Piraten sind nach der neuen Regel für Spieler mit kleiner Startbahn deutlich schwächer (25–40 % der wirksamen FK). Beim Spieltest prüfen, ob Rivalen (75–95 %) genug Druck machen oder die Prozentsätze angehoben werden sollen.

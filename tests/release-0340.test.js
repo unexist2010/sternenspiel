@@ -67,7 +67,7 @@ test("Spielerplanet verdrängt NPC auf gleicher Koordinate (z. B. Kolonie)", () 
 test("Stärke bleibt individuell: gleiche Identität, Punkte/Soll nach Spielerpunkten + Flottenkraft", () => {
   const SS = ladeSpiel(), KI = SS.kern.ki;
   const a = spieler(SS, "Klein", T0, 500), b = spieler(SS, "Gross", T0, 50000);
-  b.planeten[0].schiffe = { fregatte: 200 }; KI.tick(b, T0);
+  b.planeten[0].schiffe = { fregatte: 200 }; b.planeten[0].startplaetze.slice(0, 3).forEach((sp) => { sp.stufe = 10; }); KI.tick(b, T0);
   const na = KI.npcs(a, "pirat")[0], nb = KI.npcs(b).find((n) => n.id === na.id);
   assert.ok(nb, "gleicher Pirat bei beiden");
   assert.equal(na.ki.faktor, nb.ki.faktor);

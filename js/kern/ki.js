@@ -67,9 +67,9 @@
    * Forschungsfaktor = √(Angriff-Faktor × (Schild+Hülle)-Faktor) – Waffen/Schild/Panzerung/Waffentyp-Forschung zählen mit.
    * Verteidigung und Gebäude zählen NICHT (Sandro: KI richtet sich nach der Flotte).
    */
-  function flottenkraft(z) {
-    if (!z) return 0;
-    var D = SS.DATEN, WF = SS.kern.werft, leer = { forschung: {} }, anzahl = {}, fk = 0;
+  function flottenkraftRoh(z) {
+    if (!z) return { fk: 0, anzahl: 0 };
+    var D = SS.DATEN, WF = SS.kern.werft, leer = { forschung: {} }, anzahl = {}, fk = 0, n = 0;
     var add = function (l) { Object.keys(l || {}).forEach(function (id) { anzahl[id] = (anzahl[id] || 0) + (Number(l[id]) || 0); }); };
     (z.planeten || []).forEach(function (p) { add(p.schiffe); });
     (z.flotten || []).forEach(function (f) { add(f.schiffe); });
@@ -79,9 +79,25 @@
       if (WF && WF.werte) { var w = WF.werte(z, s), g0 = WF.werte(leer, s);
         var fa = g0.angriff > 0 ? w.angriff / g0.angriff : 1, fh = (g0.schild + g0.huelle) > 0 ? (w.schild + w.huelle) / (g0.schild + g0.huelle) : 1;
         tf = Math.sqrt(fa * fh); }
-      fk += anzahl[id] * kosten(s) * tf;
+      fk += anzahl[id] * kosten(s) * tf; n += anzahl[id];
     });
-    return Math.round(fk);
+    return { fk: fk, anzahl: n };
+  }
+  /** Größte Startbahn-Kapazität (Σ Startplätze A–Z) eines einzelnen eigenen Planeten = so viele Schiffe starten gleichzeitig. */
+  function startKapazitaet(z) {
+    var BA = SS.kern.bau, m = 0;
+    (z && z.planeten || []).forEach(function (p) { m = Math.max(m, BA && BA.kapazitaet ? BA.kapazitaet(p) : 0); });
+    return m;
+  }
+  /**
+   * 0.36.0 (Sandro pt167u, FEST): wirksame Flottenkraft = Ø-Wert je Kampfschiff × min(Anzahl Kampfschiffe, Startbahn-Kapazität des Planeten
+   * mit der größten Kapazität). Gemischte Flotten zählen mit dem gewichteten Durchschnitt; ist die Kapazität größer als die Flotte,
+   * zählt die echte Flotte (keine Hochrechnung). 5.000 Schlachtschiffe bei 50 Startplätzen = 50 Schlachtschiffe Gegenwert.
+   */
+  function flottenkraft(z) {
+    var r = flottenkraftRoh(z);
+    if (!(r.anzahl > 0)) return 0;
+    return Math.round(r.fk / r.anzahl * Math.min(r.anzahl, startKapazitaet(z)));
   }
   function kampfForschungIds() {
     var ids = { waffen: 1, schild: 1, panzerung: 1 };
@@ -305,7 +321,7 @@
     var tag = tagVon(jetzt);
     z.ki = { saat: UV().SAAT, uv: UV().VERSION, letzterTag: tag, spieltag: tag, zaehler: 0, start: tag, npc: [] };
     abgleichUniversum(z, tag);
-    z.ki.v = 6; z.ki.fk = flottenkraft(z);
+    z.ki.v = 7; z.ki.fk = flottenkraft(z);
   }
   /** 0.21.1: Systeme im Sektor der Universums-Mitte nah (≤ RIVALEN_NAH_ABSTAND) / fern. */
   function sektorSysteme(z, nah) {
@@ -317,14 +333,46 @@
   function heimSektor(z) { return SS.kern.flotte.herkunftKoord(z, z.planeten[0]).sektor; }
 
   /** Ein Tag Welt-Simulation. */
-  function simuliereTag(z, tag, meld) {
+  /** Ein Wachstumsschritt zum Soll (Nachwuchs-Rate der Art; Rohstoffe 30 % des Defizits). Nie nach unten. */
+  function wachse(z, n, tag, fk) {
+    var soll = sollVon(z, n, tag, fk), rate = K.NACHWUCHS[n.ki.art];
+    n.schiffe = naehere(n.schiffe, soll.schiffe, rate); n.verteidigung = naehere(n.verteidigung, soll.verteidigung, rate);
+    ["metall", "silizium", "rohoel"].forEach(function (id) { var a = n.rohstoffe[id] || 0, b = soll.rohstoffe[id]; n.rohstoffe[id] = a < b ? a + Math.ceil((b - a) * 0.3) : a; });
+  }
+
+  // ---------- 0.36.0 (Sandro pt167u, FEST): 6-Stunden-Sperre nach Spionage ----------
+  /** Dauer der Sperre = Gültigkeit eines Spionageberichts (danach „veraltet“). */
+  function sperreMs() { return (SS.BALANCE.SPIONAGE.SPERRE_STUNDEN || 6) * 3600000; }
+  function gesperrt(n, jetzt) { return !!(n && n.ki && n.ki.sperre && isFinite(jetzt) && jetzt < n.ki.sperre.bis); }
+  /** Abgelaufene Sperren lösen und das übersprungene Wachstum nachholen (je übersprungenem Welt-Tag ein Wachstumsschritt). */
+  function sperreLoesen(z, jetzt) {
+    if (!z.ki) return;
+    var fk = null;
+    npcs(z).forEach(function (n) {
+      var s = n.ki.sperre; if (!s || jetzt < s.bis) return;
+      if (fk === null) fk = flottenkraft(z);
+      var tag = spielTag(z, jetzt), nachholen = n.ki.art === "rivale" && !aktiv(n, tag) ? 0 : Math.max(0, Math.min(3, Math.floor(s.verpasst || 0)));
+      for (var i = 0; i < nachholen; i++) wachse(z, n, tag, fk);
+      delete n.ki.sperre;
+    });
+  }
+  /** Spionage-Moment: KI-Planet für 6 Stunden einfrieren (ein laufender Bann wird NICHT verlängert). Liefert die Sperre. */
+  function sperreSetzen(z, n, jetzt) {
+    if (!z || !z.ki || !n || !n.ki) return null;
+    if (n.ki.sperre && jetzt >= n.ki.sperre.bis) sperreLoesen(z, jetzt);
+    if (!n.ki.sperre) n.ki.sperre = { seit: jetzt, bis: jetzt + sperreMs(), punkte: punkte(z, n, spielTag(z, jetzt)), verpasst: 0 };
+    return n.ki.sperre;
+  }
+  /** Spionagebericht älter als die Sperrzeit → „veraltet“ (nur Anzeige). */
+  function berichtVeraltet(b, jetzt) { return !!(b && isFinite(b.zeit) && isFinite(jetzt) && jetzt - b.zeit >= sperreMs()); }
+
+  function simuliereTag(z, tag, meld, jetzt) {
     var r = zufall(z.ki.saat + tag * 9973), alle = npcs(z), fk = flottenkraft(z);
-    // 1) Wachstum zum Soll
+    // 1) Wachstum zum Soll (gesperrte KI-Planeten – 6 h nach Spionage – wachsen nicht; der Schritt wird nachgeholt)
     alle.forEach(function (n) {
       if (n.ki.art === "rivale" && !aktiv(n, tag)) return;
-      var soll = sollVon(z, n, tag, fk), rate = K.NACHWUCHS[n.ki.art];
-      n.schiffe = naehere(n.schiffe, soll.schiffe, rate); n.verteidigung = naehere(n.verteidigung, soll.verteidigung, rate);
-      ["metall", "silizium", "rohoel"].forEach(function (id) { var a = n.rohstoffe[id] || 0, b = soll.rohstoffe[id]; n.rohstoffe[id] = a < b ? a + Math.ceil((b - a) * 0.3) : a; });
+      if (gesperrt(n, jetzt)) { n.ki.sperre.verpasst = (n.ki.sperre.verpasst || 0) + 1; return; }
+      wachse(z, n, tag, fk);
     });
     // 2) Trümmer-Alter: nach TF_MAX_TAGE weg
     alle.forEach(function (n) {
@@ -395,17 +443,20 @@
     if (!(z.ki.v >= 4)) { kappeAufSoll(z, z.ki.spieltag, true); z.ki.v = 4; migriert = true; } // Migration 0.30.0 (ersetzt 0.29.1/v3): Militär nach Flottenkraft, Lager gedeckelt
     if (!(z.ki.v >= 5)) { startWache(z); z.ki.v = 5; migriert = true; } // Migration 0.31.0: Piraten/Rivalen bekommen sofort ihre Start-Wache
     if (!(z.ki.v >= 6)) { kappeSiedlerLager(z, z.ki.spieltag); z.ki.v = 6; migriert = true; } // Migration 0.33.0: Siedler-Lager auf das neue (1.000 + 150 × P^0,8) Soll kappen, einmalig
+    if (!(z.ki.v >= 7)) { kappeAufSoll(z, z.ki.spieltag); z.ki.v = 7; migriert = true; } // Migration 0.36.0: Flottenkraft nach Startbahn-Kapazität → Militär einmalig auf das neue (niedrigere) Soll kappen, nie erhöhen
+    sperreLoesen(z, jetzt); // 0.36.0: abgelaufene Spionage-Sperren lösen + Wachstum nachholen
     if (!migriert) { var fkJetzt = flottenkraft(z); if (fkJetzt < (z.ki.fk || 0) * 0.9) kappeAufSoll(z, z.ki.spieltag); else if (fkJetzt > (z.ki.fk || 0)) z.ki.fk = fkJetzt; } // Flotte verloren → KI sofort mit runter
     var heute = tagVon(jetzt), meld = [];
     if (heute <= z.ki.letzterTag) return meld;
     z.ki.spieltag += 1;
-    simuliereTag(z, z.ki.spieltag, meld);
+    simuliereTag(z, z.ki.spieltag, meld, jetzt);
     z.ki.letzterTag = heute;
     return meld;
   }
 
   /** Spionage-Drift: täglich leicht ± (deterministisch je Planet+Tag), max. ±DRIFT. */
   function driftFaktor(z, n, jetzt) {
+    if (gesperrt(n, jetzt)) jetzt = n.ki.sperre.seit; // 0.36.0: während der 6-h-Sperre bleibt der Drift wie im Spionage-Moment
     var h = 0, s = String(n.id); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
     var r = zufall(((z.ki && z.ki.saat) || 1) ^ h ^ (tagVon(jetzt) * 2654435761));
     return 1 + (r() * 2 - 1) * K.DRIFT;
@@ -419,11 +470,13 @@
   function bereinigeKi(x) {
     if (!x || typeof x !== "object" || !MIX[x.art]) return undefined;
     return { art: x.art, faktor: Math.max(0.05, Math.min(K.MAX_UEBER_SPIELER, Number(x.faktor) || 0.5)), seit: Math.floor(Number(x.seit) || 0),
+      sperre: x.sperre && typeof x.sperre === "object" && isFinite(x.sperre.bis) ? { seit: Number(x.sperre.seit) || 0, bis: Number(x.sperre.bis), punkte: Number(x.sperre.punkte) || 0, verpasst: Math.max(0, Math.floor(Number(x.sperre.verpasst) || 0)) } : undefined,
       tfSeit: x.tfSeit === null || x.tfSeit === undefined ? null : Math.floor(Number(x.tfSeit) || 0),
       forschung: x.forschung && typeof x.forschung === "object" ? Object.keys(x.forschung).reduce(function (o, k) { var v = Math.floor(Number(x.forschung[k]) || 0); if (v > 0) o[k] = v; return o; }, {}) : undefined };
   }
 
-  SS.kern.ki = { K: K, TAG: TAG, tick: tick, initialisiere: initialisiere, simuliereTag: simuliereTag, punkte: function (z, n, jetzt) { return punkte(z, n, spielTag(z, jetzt)); },
+  SS.kern.ki = { K: K, TAG: TAG, tick: tick, initialisiere: initialisiere, simuliereTag: simuliereTag, punkte: function (z, n, jetzt) { return gesperrt(n, jetzt) ? n.ki.sperre.punkte : punkte(z, n, spielTag(z, jetzt)); },
+    flottenkraftRoh: flottenkraftRoh, startKapazitaet: startKapazitaet, sperreSetzen: sperreSetzen, sperreLoesen: sperreLoesen, gesperrt: gesperrt, sperreMs: sperreMs, berichtVeraltet: berichtVeraltet,
     aktiv: function (n, jetzt, z) { return aktiv(n, spielTag(z, jetzt)); }, spielTag: spielTag, zielBestand: zielBestand, sektorSysteme: sektorSysteme, universum: universum, abgleichUniversum: abgleichUniversum, universumPruefen: universumPruefen, weltTag: weltTag, UV: UV, abstandsFaktor: abstandsFaktor, heimSystem: heimSystem, npcs: npcs,
     driftFaktor: driftFaktor, drift: drift, flottenkraft: flottenkraft, npcForschung: npcForschung, forschungsVersatz: forschungsVersatz, militaerWert: militaerWert, lager: lager, sollVon: sollVon, billigsteVerteidigung: billigsteVerteidigung, startWache: startWache, kappeAufSoll: kappeAufSoll, kappeSiedlerLager: kappeSiedlerLager, MIX: MIX, tfAlterTage: tfAlterTage, bereinigeKi: bereinigeKi, wuerfleFaktor: wuerfleFaktor, zufall: zufall, NAMEN: NAMEN };
 })(typeof globalThis !== "undefined" ? globalThis : this);

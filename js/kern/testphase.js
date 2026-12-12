@@ -78,6 +78,7 @@
   }
   var VERBORGEN = "nicht aufgeklärt – Spionage des Gegners zu hoch";
   function spionage(z, gg, jetzt, herkunft) {
+    if (gg && gg.ki && SS.kern.ki && SS.kern.ki.sperreSetzen) SS.kern.ki.sperreSetzen(z, gg, jetzt); // 0.36.0: KI-Planet 6 h einfrieren (kein Wachstum, Drift bleibt) – Bericht = was der Angreifer trifft
     var st = spionageStufe(z), sb = sichtbarkeit(z, gg);
     var kp = kampfPlanet(gg), vt = SS.kern.kampf.verteilung(kp.p, kp.z), sicht = {};
     Object.keys(vt.startplatz || {}).forEach(function (id) { if (vt.startplatz[id] > 0) sicht[id] = vt.startplatz[id]; });

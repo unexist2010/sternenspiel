@@ -62,6 +62,8 @@
     if (sp.grund === "keine_spionage") return "keine Spionageabwehr – volle Sicht";
     return "Spionage du " + sp.eigen + " / Gegner " + sp.gegner + " (" + (sp.d > 0 ? "+" : sp.d < 0 ? "−" : "±") + Math.abs(sp.d) + ")";
   }
+  /** 0.36.0: „(veraltet)“, sobald der Bericht älter als die 6-h-Sperre ist (keine Restzeit-Anzeige, solange er gilt). */
+  function veraltetMarke(zeit) { return SS.kern.ki && SS.kern.ki.berichtVeraltet({ zeit: zeit }, Date.now()) ? " <span class=\"veraltet-marke\" title=\"Älter als 6 Stunden – der Gegner hat sich seitdem weiterentwickelt\">(veraltet)</span>" : ""; }
   function spionageHtml(s) {
     var t = s.truemmer || { orbit: { metall: 0, silizium: 0 } };
     var fehlt = function () { return "<i>" + VERBORGEN + "</i>"; };
@@ -80,7 +82,7 @@
       einschaetzungHtml(s.einschaetzung) + "</div>";
   }
   function detail(n) {
-    var kopf = "<div class=\"nachricht-kopf\"><span>Von: <b>" + esc(n.von || "System") + "</b></span><span>" + F().uhrzeit(n.zeit) + "</span>" + (n.koord ? "<span>Ort: " + koordLink(n.koord) + "</span>" : "") + "</div>";
+    var kopf = "<div class=\"nachricht-kopf\"><span>Von: <b>" + esc(n.von || "System") + "</b></span><span>" + F().uhrzeit(n.zeit) + (n.kat === "spionage" ? veraltetMarke(n.zeit) : "") + "</span>" + (n.koord ? "<span>Ort: " + koordLink(n.koord) + "</span>" : "") + "</div>";
     var inhalt = n.kat === "kampf" && n.daten && SS.ui.kampfbericht ? "<p class=\"nachricht-text\">" + esc(n.text) + "</p>" + SS.ui.kampfbericht.html(n.daten).replace(/ id="kampf-bericht"/, " id=\"nachricht-kampfbericht\"")
       : n.kat === "spionage" && n.daten ? spionageHtml(n.daten)
       : "<p class=\"nachricht-text\">" + verlinke(esc(n.text)) + "</p>";
@@ -90,7 +92,7 @@
     var K = SS.kern.nachrichten.katNachId(n.kat);
     return "<li class=\"nachricht-zeile" + (n.gelesen ? "" : " ungelesen") + "\" data-id=\"" + esc(n.id) + "\" data-kat=\"" + n.kat + "\">" +
       "<input type=\"checkbox\" class=\"nachricht-wahl\" value=\"" + esc(n.id) + "\" aria-label=\"Auswählen\">" +
-      "<a class=\"nachricht-titel\" href=\"#nachrichten/" + kat + "/" + esc(n.id) + "\"><span class=\"nachricht-symbol\" title=\"" + K.name + "\">" + K.symbol + "</span> " + esc(n.titel) +
+      "<a class=\"nachricht-titel\" href=\"#nachrichten/" + kat + "/" + esc(n.id) + "\"><span class=\"nachricht-symbol\" title=\"" + K.name + "\">" + K.symbol + "</span> " + esc(n.titel) + (n.kat === "spionage" && String(n.titel).indexOf("[veraltet]") !== 0 ? veraltetMarke(n.zeit) : "") +
       (n.text ? " <small>– " + esc(n.text.length > 90 ? n.text.slice(0, 90) + "…" : n.text) + "</small>" : "") + "</a>" +
       (n.koord ? koordLink(n.koord) : "<span></span>") + "<time>" + F().uhrzeit(n.zeit) + "</time>" +
       "<button type=\"button\" class=\"knopf klein\" data-aktion=\"nachricht-loeschen\" data-id=\"" + esc(n.id) + "\" title=\"Löschen\" aria-label=\"Löschen\">✕</button></li>";
@@ -119,7 +121,7 @@
           return ziel ? "<a class=\"knopf klein nachricht-nav\" id=\"" + id + "\" href=\"#nachrichten/" + kat + "/" + esc(ziel.id) + "\" title=\"" + text + ": " + esc(ziel.titel) + "\" aria-label=\"" + text + "\">" + sym + "</a>"
             : "<span class=\"knopf klein nachricht-nav aus\" id=\"" + id + "\" aria-disabled=\"true\" title=\"" + text + " – keine weitere\" aria-label=\"" + text + " (keine weitere)\">" + sym + "</span>";
         };
-        det = h.box(esc(n.titel), detail(n), "<span class=\"nachricht-kopf-knoepfe\">" +
+        det = h.box(esc(n.titel) + (n.kat === "spionage" && String(n.titel).indexOf("[veraltet]") !== 0 ? veraltetMarke(n.zeit) : ""), detail(n), "<span class=\"nachricht-kopf-knoepfe\">" +
           pfeil(vor, "nachricht-vorher", "‹", "Vorherige Nachricht") +
           "<span class=\"nachricht-pos\" title=\"Nachricht im aktuellen Tab\">" + (i + 1) + "/" + l.length + "</span>" +
           pfeil(nach, "nachricht-weiter", "›", "Nächste Nachricht") +
@@ -133,6 +135,7 @@
   SS.ui.nachrichten.koordLink = koordLink;
   SS.ui.nachrichten.verlinke = verlinke;
   SS.ui.nachrichten.detail = detail;
+  SS.ui.nachrichten.zeile = zeile;
   SS.ui.nachrichten.spionageHtml = spionageHtml;
   SS.ui.nachrichten.einschaetzungHtml = einschaetzungHtml;
   SS.ui.spionageRohstoffe = rohstoffe;

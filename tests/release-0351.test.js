@@ -246,12 +246,4 @@ test("Quelltext: Spiellogik und Oberfläche lesen/schreiben nie mehr ein gemeins
   });
 });
 
-test("0.35.1: Version in SS.VERSION, package.json und index.html (inkl. Cache-Schutz); Spielstand v14", () => {
-  const SS = ladeSpiel(), html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.equal(SS.VERSION, "0.35.1");
-  assert.equal(SS.BALANCE.SPIELSTAND_VERSION, 14);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version, "0.35.1");
-  assert.match(html, /data-version="0\.35\.1"/);
-  assert.ok(!/\?v=0\.35\.0/.test(html), "kein alter Cache-Stempel");
-  assert.ok(html.includes("js/kern/zustand.js?v=0.35.1") && html.includes("js/ui/app.js?v=0.35.1"));
-});
+// Versions-Test → tests/release-0360.test.js (0.36.0)

@@ -84,7 +84,7 @@
     function berichteBox() {
       var zz = z(), out = "", s = zz.letzterSpionagebericht, b = zz.letzterKampfbericht;
       var namen = function (o, art) { if (o === null) return "<i>nicht aufgeklärt – Spionage des Gegners zu hoch</i>"; var ids = Object.keys(o || {}); return ids.length ? ids.map(function (id) { var d = art === "s" ? D.schiffNachId(id) : D.verteidigungNachId(id); return esc(d ? d.name : id) + " " + F.zahl(o[id]); }).join(", ") : "keine"; };
-      if (s) out += h.box("Letzter Spionagebericht – " + esc(s.name) + " [" + kt(s.koordinaten) + "]", "<p id=\"spionage-bericht\">Rohstoffe: " + (SS.ui.spionageRohstoffe ? SS.ui.spionageRohstoffe(s.rohstoffe) : "") + "<br>Schiffe (Startplätze): " + namen(s.schiffe, "s") + "<br>Verteidigung: " + namen(s.verteidigung, "v") +
+      if (s) out += h.box("Letzter Spionagebericht – " + esc(s.name) + " [" + kt(s.koordinaten) + "]" + (SS.kern.ki && SS.kern.ki.berichtVeraltet(s, Date.now()) ? " <span class=\"veraltet-marke\">(veraltet)</span>" : ""), "<p id=\"spionage-bericht\">Rohstoffe: " + (SS.ui.spionageRohstoffe ? SS.ui.spionageRohstoffe(s.rohstoffe) : "") + "<br>Schiffe (Startplätze): " + namen(s.schiffe, "s") + "<br>Verteidigung: " + namen(s.verteidigung, "v") +
         "<br>Trümmer Orbit: " + F.zahl(s.truemmer.orbit.metall) + " Metall · " + F.zahl(s.truemmer.orbit.silizium) + " Silizium" +
         (s.hinweis ? "<br><span id=\"spionage-hinweis\" class=\"spionage-hinweis\">» " + esc(s.hinweis) + "</span>" : "") +
         (s.einschaetzung ? "<br>Einschätzung: <b>" + esc(s.einschaetzung.text) + "</b>" : "") + "</p>", "", " id=\"box-spionage\"");

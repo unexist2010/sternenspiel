@@ -93,7 +93,7 @@ test("Migration z.ki.v=6: Siedler-Lager über dem neuen Soll wird einmalig gekap
   const s = KI.npcs(z, "siedler")[0], pi = KI.npcs(z, "pirat")[0] || KI.npcs(z, "rivale")[0];
   s.rohstoffe = { metall: 50000, silizium: 30000, rohoel: 20000 }; const p0 = J(pi.rohstoffe); z.ki.v = 5;
   const z2 = SS.kern.zustand.migriere(J(z)); SS.kern.produktion.tick(z2, T0 + 1000);
-  assert.equal(z2.ki.v, 6);
+  assert.equal(z2.ki.v, 7);
   const s2 = KI.npcs(z2).find((x) => x.id === s.id), soll = KI.sollVon(z2, s2, z2.ki.spieltag);
   for (const id of ["metall", "silizium", "rohoel"]) assert.ok(s2.rohstoffe[id] <= soll.rohstoffe[id], id + " gekappt");
   assert.ok(sum(s2.rohstoffe) < 20000, "Siedler-Lager gekappt: " + sum(s2.rohstoffe));

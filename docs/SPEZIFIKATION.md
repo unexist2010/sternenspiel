@@ -775,3 +775,24 @@ Siehe CHANGELOG 0.20.0 und `js/kern/ki.js` (Konstanten `SS.kern.ki.K`).
 - Oberfläche: Ressourcenleiste, Rohstofftabelle, Kosten-Markierung, Bau-/Werft-/Forschungs-Knöpfe und das Flotten-Ladungsformular zeigen/prüfen das Lager des **gewählten** Planeten.
 
 **Migration (Spielstand v13 → v14):** `z.rohstoffe` entfällt (bleibt nur als nicht gespeicherter Alias auf das Hauptplanet-Lager). Das bisherige gemeinsame Lager wird das Lager des **Hauptplaneten** (unverändert). Jede Kolonie ohne eigenes Lager – oder mit einem Lager, das gleich dem des Hauptplaneten oder dasselbe Objekt ist – bekommt das Start-Lager der Kolonie (konservativ, ohne Nachproduktion) und es erscheint eine Info-Nachricht. Idempotent; Drive-Sync und Profile speichern dasselbe JSON.
+
+## Release 0.36.0 – KI-Stärke nach Startbahn-Kapazität, 6-Stunden-Sperre nach Spionage (Sandro pt167u, alle Punkte FEST)
+
+**Problem (bis 0.35.1):** `flottenkraft(z)` summierte ALLE Kampfschiffe (alle Planeten + unterwegs). 5.000 Schlachtschiffe bei nur 50 Startplätzen machten die Piraten unschlagbar, obwohl man höchstens 50 Schiffe gleichzeitig losschicken kann.
+
+**Startbahn-Kapazität (Definition im Code):** `SS.kern.bau.kapazitaet(planet)` = Σ über die Startplätze A–Z von `Stufe × KAPAZITAET_JE_STUFE[Buchstabe]` (A: 10 je Stufe, B: 20, C: 41 …; A10 = 100). Das ist die Anzahl Schiffe, die von diesem Planeten gleichzeitig starten. Alles darüber steht im Hangar (geschützt, kann nicht angreifen).
+
+**Neue Regel:** wirksame Flottenkraft (`SS.kern.ki.flottenkraft`) = (gesamte Flottenkraft ÷ Anzahl Kampfschiffe) × min(Anzahl Kampfschiffe, größte Startbahn-Kapazität eines einzelnen eigenen Planeten).
+- Gemischte Flotten zählen mit dem gewichteten Durchschnitt je Kampfschiff (4.000 Drohnen + 1.000 Schlachtschiffe bei 50 Plätzen = 50 × Ø-Wert).
+- Ist die Kapazität größer als die Flotte, zählt die echte Flotte (keine Hochrechnung). Ohne Kampfschiffe oder ohne Startplätze = 0.
+- Kapazität = der **eine** Planet mit der größten Kapazität (nicht die Summe über alle Planeten). Gesamtzahl und Durchschnitt zählen alle Planeten + Flüge.
+- Die Prozentsätze bleiben: Piraten 25–40 %, Rivalen 75–95 %, Siedler-Verteidigung höchstens 15 % der wirksamen FK. `z.ki.fk` und die Regel „Flotte verloren → KI sofort runter“ nutzen dieselbe wirksame FK. `flottenkraftRoh(z)` liefert die alte Summe nur zur Diagnose.
+- **Migration** (`z.ki.v` 6 → 7, einmalig beim ersten Tick): `kappeAufSoll` – Flotte/Verteidigung aller KI-Planeten werden auf das neue Soll gekappt, nie erhöht; Lager bleiben.
+- **Balance-Check** (`node tests/balance-check-0360.js`): 5.000 Schlachtschiffe bei 50 Plätzen gegen Piraten f = 0,7: bis 0.35.1 Totalverlust (KI mit 10.815 Schiffen + 6.000 Verteidigung), jetzt Sieg mit 3 von 50 Schiffen Verlust (KI 245 Schiffe + 136 Verteidigung) – exakt wie 50 echte Schlachtschiffe.
+
+**6-Stunden-Sperre nach Spionage:** Wird ein KI-Planet (Siedler/Pirat/Rivale) ausspioniert, ist er `BALANCE.SPIONAGE.SPERRE_STUNDEN` = 6 Stunden (Echtzeit) eingefroren (`n.ki.sperre = { seit, bis, punkte, verpasst }`).
+- Kein Wachstum: der Wachstumsschritt von `simuliereTag` wird übersprungen (`verpasst` zählt mit). Nach Ablauf holt der nächste Tick (oder die nächste Spionage) die verpassten Schritte nach (höchstens 3).
+- Der Spionage-Drift (`driftFaktor`, wechselt sonst täglich) und die berichtete Punktzahl bleiben wie im Spionage-Moment; ein zweiter Bericht innerhalb der Sperre zeigt dieselben Zahlen, die Sperre wird **nicht** verlängert (sonst könnte man den Planeten dauerhaft einfrieren). Der Angriff rechnet mit dem echten, eingefrorenen Bestand; bei genauer Sicht (Spionage ≥ Gegner) entspricht der Bericht exakt dem Gegner, bei Schätzung (±5 %) bleibt die Schätzung stabil.
+- Schrumpfen gilt weiter (Verluste im Kampf, Piratenüberfälle auf Siedler, Kappung nach Flottenverlust).
+- Berichte: nach 6 Stunden steht **„(veraltet)“** neben Titel/Zeit (Nachrichten, Liste, Flotte › Letzter Spionagebericht, Weltraum-Urteil). Solange der Bericht gilt, wird **keine** Restzeit angezeigt (Sandro, ausdrücklich).
+- Die Sperre wird mit dem Spielstand gespeichert (`bereinigeKi`).

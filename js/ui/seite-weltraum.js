@@ -154,7 +154,7 @@
       var urt = "";
       if (r.art === "gegner") {
         var u = b && b.einschaetzung && URTEIL[b.einschaetzung.urteil];
-        urt = sondeHin ? "" : u ? "<span class=\"gx-urteil v-" + u[0] + "\" title=\"" + esc((b.einschaetzung.text || "") + (b.zeit ? " (Bericht " + new Date(b.zeit).toLocaleString("de-AT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + ")" : "")) + "\">" + u[1] + "</span>" : "<span class=\"gx-urteil v-unb\">? nicht erkundet</span>";
+        urt = sondeHin ? "" : u ? "<span class=\"gx-urteil v-" + u[0] + (SS.kern.ki.berichtVeraltet(b, Date.now()) ? " veraltet" : "") + "\" title=\"" + esc((b.einschaetzung.text || "") + (b.zeit ? " (Bericht " + new Date(b.zeit).toLocaleString("de-AT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + (SS.kern.ki.berichtVeraltet(b, Date.now()) ? ", veraltet" : "") + ")" : "")) + "\">" + u[1] + (SS.kern.ki.berichtVeraltet(b, Date.now()) ? " (veraltet)" : "") + "</span>" : "<span class=\"gx-urteil v-unb\">? nicht erkundet</span>";
         urt += sondeHtml(r);
       } else if (r.art === "eigen") urt = sondeHtml(r);
       var rs = r.art === "gegner" ? (b && b.rohstoffe ? kurz(rsSumme(b.rohstoffe)) : "<span class=\"leer\">–</span>") : "";
