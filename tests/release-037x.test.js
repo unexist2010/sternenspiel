@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const { ladeSpiel } = require("./lade-spiel");
 const ROOT = path.join(__dirname, "..");
-const VERSION = "0.37.3";
+const VERSION = "0.38.0";
 const ALLE = ["uebersicht", "gebaeude", "forschung", "werft", "verteidigung", "flotte", "weltraum", "nachrichten", "missionen", "rangliste"];
 const UMGESTELLT = ALLE; // 0.37.3: alle Seiten umgestellt
 
@@ -26,8 +26,8 @@ test("Umgestellte Seiten (Retro-Fassung) – der Rest zeigt noch die Grafik-Seit
 test("Retro-Gebäude nutzt dieselben Bausteine (Bauen, Warteschlange, Abbrechen, Tutorial-Reiter)", () => {
   const app = fs.readFileSync(path.join(ROOT, "js/ui/app.js"), "utf8");
   const f = app.slice(app.indexOf("function seiteGebaeudeRetro"), app.indexOf("// Alle übrigen Menüseiten"));
-  assert.match(f, /anlageKachel/); assert.match(f, /satellitKachel/); assert.match(f, /bauBox\(\)/); assert.match(f, /ressourcenTeile\(\)/);
-  assert.match(f, /class=\\"gebaeude-tabs/, "Tutorial-Ziel .gebaeude-tabs a[data-tab]");
-  assert.match(f, /#gebaeude\/anlagen\/raumflughafen/, "Startplätze erreichbar");
+  assert.match(f, /anlageKachel/); assert.match(f, /satellitKachel/); assert.match(f, /bauBox\(\)/); // 0.38.0: Rohstoff-Tabellen liegen auf der Seite „Rohstoffe“
+  assert.match(f, /retroGebaeudeTabs\(tab\)/); assert.match(app, /class=\\"gebaeude-tabs/, "Tutorial-Ziel .gebaeude-tabs a[data-tab]");
+  assert.match(app, /#gebaeude\/anlagen\/raumflughafen/, "Startplätze erreichbar");
   assert.match(app, /seiteRaumflughafen\(\)/);
 });

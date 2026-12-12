@@ -233,3 +233,8 @@ Stufe 1: 0–1 · Stufe 2: 2–3 · Stufe 3: 4–6 · Stufe 4: 7–10 · Stufe 5
 ## 0.37.1–0.37.3 – Retro-Ansicht vollständig
 - ANNAHMEN: Retro-Seiten nutzen dieselben Bausteine wie die Grafik-Seiten im Retro-Stil (gleiche Funktionen, IDs, Tutorial-Ziele); Gebäude als Liste statt Planetenkarte, Weltraum als Systemtabelle statt Galaxie-Szene. Forschung/Werft/Verteidigung kamen gemeinsam als 0.37.2, Flotte/Weltraum/Nachrichten/Missionen/Rangliste gemeinsam als 0.37.3.
 - Offen/Feinschliff: Startplatz-Kacheln, Nachrichten-Reiter und Flotten-Schiffsliste behalten teils ihre Grafik-Optik (funktional, aber nicht ganz im Tabellenstil der Mockups).
+
+## 0.38.0 – Rohstoffe-Seite, neue Reihenfolge (Sandro pt170u)
+- ANNAHMEN: „Rohstoffe“ steht im Menü direkt nach „Gebäude“; Alias `#ressourcen` zeigt jetzt dorthin. Die Gebäudeliste ist in der Grafik-Ansicht jetzt standardmäßig aufgeklappt (sonst wäre „Liste direkt nach den Reitern“ nicht sichtbar). Der Kasten „Planet“ (Reiter Anlagen) bleibt, steht aber vor dem Bauauftrag. In Retro hat die Seite „Rohstoffe“ den Retro-Skin der übrigen Seiten (Tabellen + Regler), keine neue Sonderoptik. Das Menü-Bild für „Rohstoffe“ ist ein einfaches selbst erzeugtes Platzhalter-Icon (Fässer).
+- Startplätze (Grafik-Ansicht) hat weiterhin Brotkrumen statt Reiter – Sandro meinte nur den Retro-Rahmen.
+- Offen: ggf. eigenes Bild für das Menü „Rohstoffe“; Kästen ganz unten könnten auf dem Handy per Sprunglink erreichbar sein (bei Bedarf).

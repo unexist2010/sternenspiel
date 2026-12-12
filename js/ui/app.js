@@ -389,6 +389,7 @@
     var html = retro ? retroSeite(id, m) :
       id === "uebersicht" ? seiteUebersicht() :
       id === "gebaeude" ? (seite.teile[1] === "raumflughafen" ? seiteRaumflughafen() : seiteGebaeude()) :
+      id === "rohstoffe" ? seiteRohstoffe() :
       id === "forschung" ? seiteForschung() : id === "werft" ? WU().seite() : id === "verteidigung" ? VU().seite() : id === "flotte" ? FU().seite() : id === "weltraum" ? WRU().seite() : id === "rangliste" ? RLU().seite() : id === "nachrichten" ? NU().seite() : id === "missionen" ? MI().seite() : seitePlatzhalter(m);
     var y = window.scrollY, zu = {}, alteHuelle = document.querySelector("#inhalt .kp-huelle");
     if (alteHuelle) uiZustand.karteScroll[alteHuelle.getAttribute("data-tab")] = alteHuelle.scrollLeft;
@@ -632,7 +633,7 @@
     var teile = Object.keys(obj).filter(function (id) { return obj[id] > 1e-9; }).map(function (id) { return vorzeichen + zahlFein(obj[id]) + " " + rName(id); });
     return teile.length ? teile.join(", ") : "–";
   }
-  /** 0.25.0: Bausteine der früheren Seite „Ressourcen“ – jetzt unter Gebäude › Produktion unter der Karte. */
+  /** 0.25.0: Bausteine der früheren Seite „Ressourcen“ – seit 0.38.0 auf der Seite „Rohstoffe“. */
   function ressourcenTeile() {
     var rs = D.sichtbareRohstoffe(zustand).filter(function (r) { return r.id !== "strom"; });
     var zeilen = rs.map(function (r) {
@@ -728,7 +729,7 @@
     var s = D.solarsatellit, p = hp(), e = zahlFein(B.SOLARSATELLIT_ENERGIE * FO.energieFaktor(zustand));
     return "<article class=\"anlage\" data-gebaeude=\"solarsatellit\"><div class=\"anlage-kopf\"><img class=\"anlage-bild\" src=\"" + s.bild + "\" alt=\"\" width=\"72\" height=\"72\"><div><h3>" + s.name + "</h3><span class=\"stufe\">Anzahl <b>" + p.solarsatelliten + "</b></span></div></div>" +
       "<p class=\"beschreibung\">" + esc(s.beschreibung) + "</p>" +
-      "<dl class=\"anlage-werte\"><dt>Energie je Satellit</dt><dd>" + e + " Strom <span class=\"annahme-marke\">Annahme</span></dd><dt>Gesamt</dt><dd data-live=\"gs:solarsatellit\"></dd><dt>Regler</dt><dd>" + p.regler.solarsatellit + " % (Tabelle „Produktion je Gebäude“)</dd></dl>" +
+      "<dl class=\"anlage-werte\"><dt>Energie je Satellit</dt><dd>" + e + " Strom <span class=\"annahme-marke\">Annahme</span></dd><dt>Gesamt</dt><dd data-live=\"gs:solarsatellit\"></dd><dt>Regler</dt><dd>" + p.regler.solarsatellit + " % (Menü „Rohstoffe“, Tabelle „Produktion je Gebäude“)</dd></dl>" +
       "<p class=\"hinweis\">Gebaut wird in der <a href=\"#werft\">Werft</a> (Stufe 1, je Satellit 2.000 Silizium + 500 Rohöl).</p></article>";
   }
   // ---------- 0.25.0 Gebäude: Planetenkarte mit Sub-Tabs Produktion | Anlagen (Sandro pt85u, Konzept STE-1) ----------
@@ -870,8 +871,21 @@
   function gebaeudeListe(tab) {
     var ids = KARTE.ids(tab);
     var kacheln = D.gebaeude.filter(function (d) { return ids.indexOf(d.id) >= 0; }).map(anlageKachel).join("") + (tab === "produktion" ? satellitKachel() : "");
-    return "<details class=\"box gebaeude-liste\" id=\"gebaeude-liste-" + tab + "\"" + (uiZustand.listeOffen[tab] ? " open" : "") + "><summary class=\"box-kopf\"><span>Gebäudeliste " + (tab === "produktion" ? "Produktion" : "Anlagen") +
+    return "<details class=\"box gebaeude-liste\" id=\"gebaeude-liste-" + tab + "\"" + (uiZustand.listeOffen[tab] === false ? "" : " open") + "><summary class=\"box-kopf\"><span>Gebäudeliste " + (tab === "produktion" ? "Produktion" : "Anlagen") +
       " – alle Details" + (tab === "anlagen" ? " &amp; Fund-Log" : " &amp; Solarsatelliten") + "</span></summary><div class=\"box-inhalt\"><div class=\"anlagen-raster\">" + kacheln + "</div></div></details>";
+  }
+  /** Kasten „Planet“ (Reiter Anlagen): Punkte, Strom, Rohölvorkommen, nächster Fund, Startplätze. */
+  function planetBox(p) {
+    return box("Planet",
+      "<dl class=\"werte\"><dt>Punkte</dt><dd data-live=\"punkte\"></dd><dt>Strom</dt><dd data-live=\"strom-bilanz\"></dd><dt>Produktionsfaktor</dt><dd data-live=\"strom-faktor\"></dd>" +
+      "<dt>Rohölvorkommen</dt><dd data-live=\"vorkommen\"></dd><dt>Nächster Fund in</dt><dd data-live=\"geo-countdown\"></dd>" +
+      "<dt>Startplätze</dt><dd>" + p.startplaetze.filter(function (s) { return s.stufe > 0; }).length + "/" + B.STARTPLAETZE.MAX_ANZAHL + " · Kapazität <span data-live=\"kapazitaet\"></span></dd></dl>" +
+      "<p class=\"hinweis\">1 Punkt je 1.000 verbaute Rohstoffe. <span class=\"annahme-marke\">Annahme</span></p>");
+  }
+  /** 0.38.0 (Sandro pt170u): Rohstoff-Verwaltung – Rohstoff-Tabelle des aktiven Planeten, Energiebilanz, „Produktion je Gebäude“ mit Reglern. */
+  function seiteRohstoffe() {
+    var r = ressourcenTeile();
+    return r.rohstoffe + r.energie + r.gebaeude;
   }
   function seiteGebaeude() {
     var tab = gebaeudeTab(), p = hp();
@@ -886,17 +900,9 @@
       "<div class=\"kp-huelle\" data-tab=\"" + tab + "\"><div class=\"kp-buehne\">" + sz.svg + "<div class=\"kp-ebene\">" + sz.plaetze.map(karteSchild).join("") + "</div></div></div>" +
       karteHeimat() + karteRohstoffe() +
       (gewaehlt ? kartePopup(auswahl) : "") + tabs + "</div>";
-    var unten;
-    if (tab === "produktion") {
-      var r = ressourcenTeile();
-      unten = "<div class=\"zwei-spalten\">" + bauBox() + r.energie + "</div>" + r.rohstoffe + r.gebaeude + gebaeudeListe("produktion");
-    } else {
-      unten = "<div class=\"zwei-spalten\">" + bauBox() + box("Planet",
-        "<dl class=\"werte\"><dt>Punkte</dt><dd data-live=\"punkte\"></dd><dt>Strom</dt><dd data-live=\"strom-bilanz\"></dd><dt>Produktionsfaktor</dt><dd data-live=\"strom-faktor\"></dd>" +
-        "<dt>Rohölvorkommen</dt><dd data-live=\"vorkommen\"></dd><dt>Nächster Fund in</dt><dd data-live=\"geo-countdown\"></dd>" +
-        "<dt>Startplätze</dt><dd>" + p.startplaetze.filter(function (s) { return s.stufe > 0; }).length + "/" + B.STARTPLAETZE.MAX_ANZAHL + " · Kapazität <span data-live=\"kapazitaet\"></span></dd></dl>" +
-        "<p class=\"hinweis\">1 Punkt je 1.000 verbaute Rohstoffe. <span class=\"annahme-marke\">Annahme</span></p>") + "</div>" + gebaeudeListe("anlagen");
-    }
+    // 0.38.0 (Sandro pt170u): Karte + Reiter oben, direkt danach die Gebäudeliste, ganz unten Bauauftrag/Warteschlange.
+    // Energiebilanz, Rohstoff-Tabelle und „Produktion je Gebäude“ sind auf die Seite „Rohstoffe“ umgezogen.
+    var unten = gebaeudeListe(tab) + (tab === "produktion" ? "" : planetBox(p)) + bauBox();
     return "<p class=\"hinweis kp-tipp\">Tippe auf ein Gebäude oder einen freien Bauplatz (+) für Details, Ausbau und Warteschlange.</p>" + karte + unten;
   }
   /** Horizontale Kartenposition (Handy) nach dem Neuaufbau wiederherstellen bzw. zum gewählten Gebäude scrollen. */
@@ -964,7 +970,7 @@
       return "<article class=\"startplatz-karte" + (st.frei ? " frei" : " gesperrt") + (sp.stufe > 0 ? " gebaut" : "") + "\" data-buchstabe=\"" + sp.buchstabe + "\">" +
         "<div class=\"startplatz-kopf\"><b class=\"buchstabe\">" + sp.buchstabe + "</b><span>Stufe <b>" + sp.stufe + "</b>/" + K.STUFE_MAX + "</span>" + infoKnopf("startplatz", sp.buchstabe, "Startplatz " + sp.buchstabe) + "</div>" + inhalt + "</article>";
     }).join("");
-    return kopf + "<div class=\"zwei-spalten\">" + info + bauBox() + "</div>" + box("Startplätze A–Z", "<div class=\"startplatz-raster\">" + karten + "</div>", "", " id=\"startplatz-liste\"");
+    return kopf + info + box("Startplätze A–Z", "<div class=\"startplatz-raster\">" + karten + "</div>", "", " id=\"startplatz-liste\"") + bauBox(); // 0.38.0: Bauauftrag ganz unten
   }
 
   // ---------- Forschung (Kapitel 3) ----------
@@ -1027,7 +1033,7 @@
     }).join("");
     var hinweis = ausgeblendet ? "<p class=\"hinweis\" id=\"forschung-ausgeblendet\">" + ausgeblendet + " weitere Forschung" + (ausgeblendet === 1 ? " ist" : "en sind") + " noch ausgeblendet – sie erscheinen, sobald mindestens eine ihrer Voraussetzungen erfüllt ist. <span class=\"annahme-marke\">Annahme</span></p>"
       : (master ? "<p class=\"hinweis\">Master: alle Forschungen sichtbar, Voraussetzungen werden ignoriert.</p>" : "");
-    return "<div class=\"zwei-spalten\">" + forschungBox() + einrichtung + "</div>" + hinweis + gruppen;
+    return hinweis + gruppen + "<div class=\"zwei-spalten\">" + forschungBox() + einrichtung + "</div>"; // 0.38.0: Status-Kästen ganz unten
   }
 
   // ---------- 0.37.x Retro-Ansicht: Seiten im Retro-Rahmen ----------
@@ -1036,25 +1042,24 @@
   function retroSeite(id, m) {
     if (id === "uebersicht") return seite.teile[0] === "einstellungen" ? RU().einstellungen() : RU().uebersicht();
     var titel = m.name, inner;
-    if (id === "gebaeude") { if (seite.teile[1] === "raumflughafen") { titel = "Raumflughafen – Startplätze"; inner = seiteRaumflughafen(); } else inner = seiteGebaeudeRetro(); }
-    else inner = id === "forschung" ? seiteForschung() : id === "werft" ? WU().seite() : id === "verteidigung" ? VU().seite() : id === "flotte" ? FU().seite() :
+    if (id === "gebaeude") { if (seite.teile[1] === "raumflughafen") { titel = "Raumflughafen – Startplätze"; inner = retroGebaeudeTabs("startplaetze") + seiteRaumflughafen(); } else inner = seiteGebaeudeRetro(); }
+    else inner = id === "rohstoffe" ? seiteRohstoffe() : id === "forschung" ? seiteForschung() : id === "werft" ? WU().seite() : id === "verteidigung" ? VU().seite() : id === "flotte" ? FU().seite() :
       id === "weltraum" ? WRU().seite() : id === "rangliste" ? RLU().seite() : id === "nachrichten" ? NU().seite() : id === "missionen" ? MI().seite() : seitePlatzhalter(m);
     return "<div class=\"retro-seite retro-skin\" id=\"retro-" + id + "\"><table class=\"rt rt-titel\"><tr><th>" + esc(titel) + "</th></tr></table>" + inner + "</div>";
+  }
+  /** Reiter-Rahmen der Retro-Gebäudeseite: Produktion | Anlagen | Startplätze – auf allen drei Reitern identisch (aktiv = tab). */
+  function retroGebaeudeTabs(aktiv) {
+    return "<nav class=\"gebaeude-tabs retro-tabs\" aria-label=\"Gebäude-Bereich\">" + ["produktion", "anlagen"].map(function (t) {
+      return "<a href=\"#gebaeude/" + t + "\" data-tab=\"" + t + "\" class=\"" + (t === aktiv ? "aktiv" : "") + "\"" + (t === aktiv ? " aria-current=\"page\"" : "") + ">" + (t === "produktion" ? "Produktion" : "Anlagen") + "</a>";
+    }).join("") + "<a href=\"#gebaeude/anlagen/raumflughafen\" data-retro=\"startplaetze\" class=\"" + (aktiv === "startplaetze" ? "aktiv" : "") + "\"" + (aktiv === "startplaetze" ? " aria-current=\"page\"" : "") + ">Startplätze</a></nav>";
   }
   /** Gebäude in Retro: Reiter Produktion | Anlagen (+ Startplätze), Bauauftrag/Warteschlange, Tabellen, alle Gebäude als Liste. */
   function seiteGebaeudeRetro() {
     var tab = gebaeudeTab(), p = hp(), ids = KARTE.ids(tab);
-    var tabs = "<nav class=\"gebaeude-tabs retro-tabs\" aria-label=\"Gebäude-Bereich\">" + ["produktion", "anlagen"].map(function (t) {
-      return "<a href=\"#gebaeude/" + t + "\" data-tab=\"" + t + "\" class=\"" + (t === tab ? "aktiv" : "") + "\"" + (t === tab ? " aria-current=\"page\"" : "") + ">" + (t === "produktion" ? "Produktion" : "Anlagen") + "</a>";
-    }).join("") + "<a href=\"#gebaeude/anlagen/raumflughafen\" data-retro=\"startplaetze\">Startplätze</a></nav>";
+    var tabs = retroGebaeudeTabs(tab);
     var liste = "<div class=\"retro-liste\" id=\"gebaeude-liste-" + tab + "\">" + D.gebaeude.filter(function (d) { return ids.indexOf(d.id) >= 0; }).map(anlageKachel).join("") + (tab === "produktion" ? satellitKachel() : "") + "</div>";
-    var oben;
-    if (tab === "produktion") { var r = ressourcenTeile(); oben = bauBox() + r.energie + r.rohstoffe + r.gebaeude; }
-    else oben = bauBox() + box("Planet",
-      "<dl class=\"werte\"><dt>Punkte</dt><dd data-live=\"punkte\"></dd><dt>Strom</dt><dd data-live=\"strom-bilanz\"></dd><dt>Produktionsfaktor</dt><dd data-live=\"strom-faktor\"></dd>" +
-      "<dt>Rohölvorkommen</dt><dd data-live=\"vorkommen\"></dd><dt>Nächster Fund in</dt><dd data-live=\"geo-countdown\"></dd>" +
-      "<dt>Startplätze</dt><dd>" + p.startplaetze.filter(function (s) { return s.stufe > 0; }).length + "/" + B.STARTPLAETZE.MAX_ANZAHL + " · Kapazität <span data-live=\"kapazitaet\"></span></dd></dl>");
-    return tabs + oben + liste;
+    // 0.38.0: Reiter → Gebäudeliste → (Planet) → Bauauftrag/Warteschlange ganz unten; Rohstoff-Tabellen siehe Seite „Rohstoffe“
+    return tabs + liste + (tab === "produktion" ? "" : planetBox(p)) + bauBox();
   }
 
   // Alle übrigen Menüseiten: nur Titel + neutraler Platzhalter (Inhalt kommt in eigenen Kapiteln)

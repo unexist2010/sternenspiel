@@ -58,7 +58,7 @@
       }
       var imMenue = s.fokus && s.fokus.indexOf("#menue-liste") === 0;
       var f = s.fokus && (imMenue || h.seitenSchluessel() === s.seite) ? document.querySelector(fokusSel(s.fokus)) : null;
-      if (f) { f.classList.add("tut-fokus"); if (imMenue && f.scrollIntoView) try { f.scrollIntoView({ block: "nearest", inline: "center" }); } catch (x) { /* alt */ } }
+      if (f) { f.classList.add("tut-fokus"); if (f.scrollIntoView) try { f.scrollIntoView({ block: "nearest", inline: "center" }); } catch (x) { /* alt */ } } // 0.38.0: auch Seiten-Ziele (z. B. Kasten ganz unten) ins Bild
       zeigePopup(zz, s, n);
     }
     function zeigePopup(zz, s, n) {

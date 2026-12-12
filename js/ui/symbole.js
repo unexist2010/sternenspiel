@@ -22,6 +22,7 @@
   var M = {
     uebersicht: '<path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2z"/><path d="M3.5 7.2L12 12l8.5-4.8"/><path d="M12 12v9.5"/>',
     gebaeude: '<path d="M2.5 21h19"/><path d="M4 21V11l4.5 2.6V9l4.5 2.6V4.5h3.5V21"/><path d="M16.5 9H20v12"/><path d="M7 17h2M11.5 17h2"/>',
+    rohstoffe: '<ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6"/><path d="M5 12v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-6"/>',
     forschung: '<path d="M9 3h6"/><path d="M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3"/><path d="M7.2 15h9.6"/>',
     werft: '<path d="M6 21V4"/><path d="M3 4h17"/><path d="M6 8.5L10.5 4"/><path d="M17 4v5"/><path d="M15 9h4l-.8 3h-2.4z"/><path d="M2.5 21h8"/>',
     verteidigung: '<path d="M12 2.8l8 3v6c0 5-3.5 8.2-8 9.4-4.5-1.2-8-4.4-8-9.4v-6z"/><path d="M12 7v10"/>',

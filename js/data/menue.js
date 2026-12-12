@@ -18,6 +18,7 @@
   SS.DATEN.menue = Object.freeze([
     Object.freeze({ id: "uebersicht",   name: "Übersicht",    platzhalter: false }),
     Object.freeze({ id: "gebaeude",     name: "Gebäude",      platzhalter: false }), // 0.25.0 (Sandro pt85u): Ressourcen + Anlagen zusammengelegt
+    Object.freeze({ id: "rohstoffe",    name: "Rohstoffe",    platzhalter: false }), // 0.38.0 (Sandro pt170u): Energiebilanz, Rohstoff-Tabelle, Produktion je Gebäude (Regler)
     Object.freeze({ id: "forschung",    name: "Forschung",    platzhalter: false }),
     Object.freeze({ id: "werft",        name: "Werft",        platzhalter: false }),
     Object.freeze({ id: "verteidigung", name: "Verteidigung", platzhalter: false }),
@@ -29,7 +30,7 @@
   ]);
 
   /** 0.25.0: alte Menüpunkte → neue Adresse (alte Links/Lesezeichen bleiben gültig). */
-  SS.DATEN.menueAlias = Object.freeze({ ressourcen: "gebaeude/produktion", anlagen: "gebaeude/anlagen" });
+  SS.DATEN.menueAlias = Object.freeze({ ressourcen: "rohstoffe", anlagen: "gebaeude/anlagen" });
 
   SS.DATEN.menuePunkt = function (id) {
     for (var i = 0; i < SS.DATEN.menue.length; i++) if (SS.DATEN.menue[i].id === id) return SS.DATEN.menue[i];

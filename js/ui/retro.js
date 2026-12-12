@@ -16,7 +16,7 @@
   SS.ui = SS.ui || {};
 
   var KEY = "sternenspiel-ansicht";
-  var RETRO_SEITEN = { uebersicht: true, gebaeude: true, forschung: true, werft: true, verteidigung: true, flotte: true, weltraum: true, nachrichten: true, missionen: true, rangliste: true };
+  var RETRO_SEITEN = { uebersicht: true, gebaeude: true, rohstoffe: true, forschung: true, werft: true, verteidigung: true, flotte: true, weltraum: true, nachrichten: true, missionen: true, rangliste: true };
   function lesen(store) {
     try { var s = store || g.localStorage; return s && s.getItem(KEY) === "retro" ? "retro" : "standard"; } catch (e) { return "standard"; }
   }
@@ -83,7 +83,7 @@
       };
       var name1 = function (id) { return D.menuePunkt(id).name; };
       return "<div class=\"rm-logo\"><a href=\"#uebersicht\"><img src=\"assets/logo.svg\" alt=\"Sternenspiel\" width=\"140\" height=\"28\"></a></div>" +
-        "<div class=\"rm-blk\">" + ["uebersicht", "gebaeude", "forschung", "werft", "verteidigung", "flotte", "weltraum"].map(function (id) { return link(id, name1(id)); }).join("") + "</div>" +
+        "<div class=\"rm-blk\">" + ["uebersicht", "gebaeude", "rohstoffe", "forschung", "werft", "verteidigung", "flotte", "weltraum"].map(function (id) { return link(id, name1(id)); }).join("") + "</div>" +
         "<div class=\"rm-blk\">" + link("rangliste", name1("rangliste")) + link("nachrichten", name1("nachrichten"), u ? " <span class=\"rm-zahl\">(" + u + ")</span>" : "") +
           link("missionen", name1("missionen"), "", bereit ? "gruen" : "") + "</div>" +
         "<div class=\"rm-blk\"><a href=\"#uebersicht/einstellungen\" class=\"" + (seiteId === "uebersicht" && unter === "einstellungen" ? "aktiv" : "") + "\" data-retro=\"einstellungen\">Einstellungen</a>" +

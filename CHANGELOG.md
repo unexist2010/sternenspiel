@@ -1,5 +1,12 @@
 # Changelog – Sternenspiel
 
+## [0.38.0] – 2026-12-12 – Seite „Rohstoffe“, neue Reihenfolge, Retro-Reiterrahmen
+
+- Fix (Retro): Reiterrahmen Produktion | Anlagen | Startplätze bleibt jetzt auch auf Startplätze erhalten.
+- Neue Menüseite „Rohstoffe“ (Grafik + Retro): Rohstoff-Tabelle des aktiven Planeten, Energiebilanz und „Produktion je Gebäude“ mit Reglern – von der Gebäude-Seite entfernt.
+- Gebäude: Karte → Reiter → Gebäudeliste → Bauauftrag/Warteschlange ganz unten. Forschung, Werft, Verteidigung: Status-/Auftragskästen ganz unten.
+- Tutorial-Texte angepasst. Tests: tests/release-0380.test.js, Playtest tests/playtest-0380.js (Screenshots playtest/v0380-*.png).
+
 ## [0.37.3] – 2026-12-12 – Retro-Ansicht vollständig: Flotte, Weltraum, Nachrichten, Missionen, Rangliste
 
 - Flotte (Senden, Startplatz, Flotten unterwegs), Weltraum als Systemtabelle (Spionage, Angriff, Transport, Kolonisieren), Nachrichten inkl. „(veraltet)“, Missionen und Rangliste in der Retro-Ansicht. Alle Seiten sind jetzt in Retro verfügbar.

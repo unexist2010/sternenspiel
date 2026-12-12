@@ -113,7 +113,7 @@
           "<div class=\"box-inhalt\">" + inhalt + "</div></details>";
       }).join("");
       var leiste = "<div class=\"klassen-leiste\" id=\"vert-leiste\"><label class=\"klassen-filter\"><input type=\"checkbox\" data-aktion=\"vert-filter\"" + (nurBaubar ? " checked" : "") + "> Nicht baubare ausblenden</label></div>";
-      return "<div class=\"zwei-spalten\">" + auftragBox(true) + info + "</div>" + leiste + gruppen + waffenTabelle() + simulator();
+      return leiste + gruppen + "<div class=\"zwei-spalten\">" + auftragBox(true) + info + "</div>" + waffenTabelle() + simulator(); // 0.38.0: Aufträge/Status unter der Liste
     }
 
     function info(d) {

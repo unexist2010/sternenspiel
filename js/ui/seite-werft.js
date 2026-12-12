@@ -94,7 +94,7 @@
       }).join("");
       var hinweis = versteckt ? "<p class=\"hinweis\" id=\"werft-ausgeblendet\">" + versteckt + " Schiff ist noch ausgeblendet – erscheint mit der Antimaterie-Freischaltung. <span class=\"annahme-marke\">Annahme</span></p>" : "";
       var leiste = "<div class=\"klassen-leiste\" id=\"werft-leiste\"><label class=\"klassen-filter\"><input type=\"checkbox\" data-aktion=\"werft-filter\"" + (nurBaubar ? " checked" : "") + "> Nicht baubare ausblenden</label></div>";
-      return "<div class=\"zwei-spalten\">" + auftragBox(true) + info + "</div>" + leiste + hinweis + gruppen;
+      return leiste + hinweis + gruppen + "<div class=\"zwei-spalten\">" + auftragBox(true) + info + "</div>"; // 0.38.0: Aufträge/Werft-Status ganz unten
     }
 
     function info(s) {

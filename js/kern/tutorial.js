@@ -50,18 +50,18 @@
     ];
     var forschung = [
       { seite: "forschung", menue: "forschung", fokus: "#forschung-box", titel: "Forschung",
-        text: "Oben siehst du die laufende Forschung und die Warteschlange. Es läuft immer nur eine Forschung gleichzeitig – unabhängig vom Bauauftrag." },
+        text: "Ganz unten auf der Seite siehst du die laufende Forschung und die Warteschlange. Es läuft immer nur eine Forschung gleichzeitig – unabhängig vom Bauauftrag." },
       { seite: "forschung", menue: "forschung", fokus: "#einrichtung-box", titel: "Forschungseinrichtung",
-        text: "Jede Stufe der Forschungseinrichtung verkürzt die Forschungszeit (÷ 1 + Stufe). Während einer Forschung kann sie nicht ausgebaut werden." },
+        text: "Daneben (ganz unten) steht die Forschungseinrichtung: Jede Stufe verkürzt die Forschungszeit (÷ 1 + Stufe). Während einer Forschung kann sie nicht ausgebaut werden." },
       { seite: "forschung", menue: "forschung", fokus: "#inhalt [data-gruppe]", titel: "Kategorien",
-        text: "Darunter sind die Forschungen in Bereiche geteilt: Grundlagen, Waffen & Verteidigung, Antriebe, Flotte & Spionage und Fortgeschritten. Die Zahl rechts zeigt, wie viele davon schon sichtbar sind." },
+        text: "Oben sind die Forschungen in Bereiche geteilt: Grundlagen, Waffen & Verteidigung, Antriebe, Flotte & Spionage und Fortgeschritten. Die Zahl rechts zeigt, wie viele davon schon sichtbar sind." },
       { seite: "forschung", menue: "forschung", fokus: "#inhalt .forschung-kachel", titel: "Eine Forschung",
         text: "Jede Karte zeigt Stufe, Kosten, Dauer und Wirkung. 🔒 heißt: eine Voraussetzung fehlt – sie steht direkt auf der Karte. Weitere Forschungen erscheinen, sobald eine ihrer Voraussetzungen erfüllt ist." }
     ];
     var a1 = SS.kern.bau.startplatzKosten("A", 1);
     var werft = [
       { seite: "werft", menue: "werft", fokus: "#werft-info", titel: "Deine Werft",
-        text: "Hier baust du Schiffe: Anzahl wählen und „Bauen“. Aufträge laufen nacheinander; jede Werftstufe verkürzt die Bauzeit (÷ 1 + Stufe). Was einem Schiff noch fehlt, steht auf seiner Karte." },
+        text: "Oben baust du Schiffe: Anzahl wählen und „Bauen“. Ganz unten zeigt der Kasten „Werft“ deine Stufe: Aufträge laufen nacheinander, jede Werftstufe verkürzt die Bauzeit (÷ 1 + Stufe). Was einem Schiff noch fehlt, steht auf seiner Karte." },
       { seite: "werft", menue: "werft", titel: "Verteidigung",
         text: "Verteidigungsanlagen wie der Salvenwerfer entstehen in der Verteidigungswerft (Gebäude › Anlagen) und bleiben am Boden. Schiffe dagegen brauchen zum Starten einen Platz – den Raumflughafen." },
       { seite: "gebaeude/raumflughafen", hash: "gebaeude/anlagen/raumflughafen", menue: "gebaeude", titel: "Der Raumflughafen",

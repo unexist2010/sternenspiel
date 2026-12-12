@@ -68,10 +68,11 @@ async function lauf(browser, g) {
   ok(km !== hm && /^7[0-9]{2}$/.test(km.replace(/\s/g, "")) && ks !== hs, `Kolonie: Ressourcenleiste zeigt IHR Lager (Metall ${km}, Silizium ${ks}, Rohöl ${ko})`);
   await shot("leiste-kolonie");
   // Produktion – Rohstofftabelle der Kolonie
-  await geheZu("#gebaeude/produktion", "gebaeude"); await sleep(500);
+  await geheZu("#rohstoffe", "rohstoffe"); await sleep(500);
   const tabK = await Z(() => document.querySelector('#rohstoff-tabelle tr[data-rohstoff="metall"] [data-live="bestand:metall"]').textContent);
   ok(tabK === km || tabK.replace(/\D/g, "").startsWith("77"), "Rohstofftabelle der Kolonie zeigt das Kolonie-Lager (" + tabK + ")");
-  await shot("produktion-kolonie");
+  await shot("rohstoffe-kolonie");
+  await geheZu("#gebaeude/produktion", "gebaeude"); await sleep(500);
   // Bauen auf der Kolonie zahlt NUR aus dem Kolonie-Lager
   const vor = await Z(() => { const z = window.SS.app.zustand; return { h: z.planeten[0].rohstoffe.metall, k: z.planeten[1].rohstoffe.metall }; });
   await Z(() => { document.querySelector('.kp-schild[data-plot="metallmine"]').dispatchEvent(new MouseEvent("click", { bubbles: true })); });

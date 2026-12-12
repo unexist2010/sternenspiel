@@ -61,18 +61,18 @@ async function lauf(browser, g) {
 
   // 0.26.0: Menüsymbole als Bitmap geladen
   await sleep(300);
-  ok(await Z(() => Array.from(document.querySelectorAll("#menue-liste img.hl-bild")).filter((i) => i.complete && i.naturalWidth > 0).length === 10), "Menüsymbole (Bitmap, Konzept-Stil) geladen (0.35.0: 10 mit Missionen)");
+  ok(await Z(() => Array.from(document.querySelectorAll("#menue-liste img.hl-bild")).filter((i) => i.complete && i.naturalWidth > 0).length === 11), "Menüsymbole (Bitmap, Konzept-Stil) geladen (0.38.0: 11 mit Rohstoffe)");
   // 1. Hauptleiste unten
   const menue = await Z(() => Array.from(document.querySelectorAll("#hauptleiste #menue-liste a")).map((a) => a.getAttribute("data-seite")));
-  ok(JSON.stringify(menue) === JSON.stringify(["uebersicht", "gebaeude", "forschung", "werft", "verteidigung", "flotte", "weltraum", "rangliste", "nachrichten", "missionen"]), "Hauptleiste unten: 10 Punkte (0.35.0: + Missionen), „Gebäude“ statt Ressourcen/Anlagen");
-  ok(await Z(() => document.querySelectorAll("#menue-liste svg.hl-sym").length === 10), "jeder Menüpunkt mit Symbol");
+  ok(JSON.stringify(menue) === JSON.stringify(["uebersicht", "gebaeude", "rohstoffe", "forschung", "werft", "verteidigung", "flotte", "weltraum", "rangliste", "nachrichten", "missionen"]), "Hauptleiste unten: 11 Punkte (0.38.0: + Rohstoffe), „Gebäude“ statt Ressourcen/Anlagen");
+  ok(await Z(() => document.querySelectorAll("#menue-liste svg.hl-sym").length === 11), "jeder Menüpunkt mit Symbol");
   const leiste = await Z(() => { const r = document.getElementById("hauptleiste").getBoundingClientRect(); return { unten: Math.round(r.bottom), h: innerHeight }; });
   ok(Math.abs(leiste.unten - leiste.h) <= 1, "Hauptleiste klebt am unteren Rand");
 
   // 2. Alte Adressen
   await geheZu("#ressourcen");
-  ok(await Z(() => document.getElementById("inhalt").getAttribute("data-seite")) === "gebaeude" && await unterseite() === "produktion", "#ressourcen → Gebäude › Produktion");
-  ok(await Z(() => location.hash) === "#gebaeude/produktion", "Adresse umgeschrieben auf #gebaeude/produktion");
+  ok(await Z(() => document.getElementById("inhalt").getAttribute("data-seite")) === "rohstoffe", "#ressourcen → Seite Rohstoffe (0.38.0)");
+  ok(await Z(() => location.hash) === "#rohstoffe", "Adresse umgeschrieben auf #rohstoffe");
   await geheZu("#anlagen");
   ok(await unterseite() === "anlagen" && await Z(() => location.hash) === "#gebaeude/anlagen", "#anlagen → Gebäude › Anlagen");
   await geheZu("#anlagen/raumflughafen");
@@ -83,7 +83,7 @@ async function lauf(browser, g) {
   await geheZu("#gebaeude/produktion");
   const plotsP = await Z(() => Array.from(document.querySelectorAll("#inhalt g.kp-platz[data-plot]")).map((x) => x.getAttribute("data-plot")).sort());
   ok(JSON.stringify(plotsP) === JSON.stringify(["bohrstation", "kunststoffwerk_t1", "kunststoffwerk_t2", "kunststoffwerk_t3", "metallmine", "oelverbrennung", "siliziummine", "solarfarm"]), "Produktion: 8 Bauplätze (" + plotsP.join(", ") + ")");
-  ok(await Z(() => !!document.getElementById("rohstoff-tabelle") && !!document.getElementById("energie-box") && !!document.getElementById("gebaeude-tabelle") && !!document.getElementById("bauauftrag-box")), "Produktion: Rohstofftabelle, Energiebilanz, Produktion je Gebäude, Bauauftrag vorhanden");
+  ok(await Z(() => !document.getElementById("rohstoff-tabelle") && !document.getElementById("energie-box") && !document.getElementById("gebaeude-tabelle") && !!document.getElementById("bauauftrag-box")), "Produktion: nur Bauauftrag (Rohstoff-Bausteine liegen seit 0.38.0 auf #rohstoffe)");
   ok(await Z(() => document.querySelectorAll("#inhalt .kp-schild.leer").length === 8), "Frühphase: alle Plätze leer (+)");
   ok(await Z(() => document.querySelector('.kp-schild[data-plot="metallmine"]').classList.contains("leistbar")), "grüner Pfeil an der Metallmine (leistbar)");
   ok(await Z(() => !document.querySelector('.kp-schild[data-plot="kunststoffwerk_t3"]').classList.contains("leistbar")), "kein Pfeil am gesperrten Kunststoffwerk T3");
@@ -122,7 +122,9 @@ async function lauf(browser, g) {
   await Z(() => { const p = SS.app.zustand.planeten[0]; p.bauauftrag.ende = Date.now() - 1; });
   await sleep(1500);
   ok(await Z(() => SS.app.zustand.planeten[0].gebaeude.metallmine === 1), "Metallmine fertig (Tick), Warteschlange rückt nach");
-  ok(await Z(() => !!document.querySelector('#gebaeude-tabelle select[data-regler="metallmine"]')), "Produktionsregler der Metallmine vorhanden");
+  await geheZu("#rohstoffe"); await sleep(300);
+  ok(await Z(() => !!document.querySelector('#gebaeude-tabelle select[data-regler="metallmine"]')), "Produktionsregler der Metallmine vorhanden (Seite Rohstoffe)");
+  await geheZu("#gebaeude/produktion"); await sleep(300);
 
   // 5. Tab-Wechsel
   await klick('.gebaeude-tabs a[data-tab="anlagen"]');
