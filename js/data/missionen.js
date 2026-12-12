@@ -9,7 +9,7 @@
  *   startplatz {buchstabe, stufe} · spionage (ein Spionagebericht liegt vor) · expedition (eine Expedition gestartet) · planeten {anzahl}.
  * Belohnung (Sandro t158u: bescheiden): früh nur 1–2 kleine Rohstoffpakete (≈ 10–25 % der Zielkosten ab der vorigen Mission,
  * Test release-0350: ≤ 35 %); ab Werft vereinzelt EINE Einheit: m10 Kleine Drohne, m11 Salvenwerfer, m14 Spionagesonde.
- * belohnung: { <rohstoff>: menge, schiffe: { id: n }, verteidigung: { id: n } } – Einheiten landen auf dem Hauptplaneten.
+ * belohnung: { <rohstoff>: menge, schiffe: { id: n }, verteidigung: { id: n } } – Belohnung (Rohstoffe + Einheiten) landet auf dem Planeten, für den sie abgeholt wird (0.35.1: eigenes Lager je Planet; Standard Hauptplanet).
  * KEIN Kriegsbanner / Premium (Sandro t157u).
  */
 (function (g) {

@@ -1,7 +1,7 @@
 // Kapitel 4 – Werft (0.10.0; 0.33.0: 23 Schiffe) nach Sandro, Kosten, Voraussetzungen, Bau inkl. Offline, Solarsatelliten-Strom, Master, Migration v7, Forschungsbonus.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { ladeSpiel, speicherAttrappe } = require("./lade-spiel");
+const { ladeSpiel, speicherAttrappe, altformat } = require("./lade-spiel");
 
 const STD = 3600000;
 const T0 = Date.UTC(2026, 9, 30, 8, 0, 0);
@@ -140,7 +140,7 @@ test("Migration v7 → v8: alte IDs 1:1 umbenannt, übrige verworfen, offene Auf
   const a = PR.erstelle(sp, { name: "Alt7", jetzt: T0 });
   const key = PR.spielstandSchluessel(a.profil.id);
   const v7 = JSON.parse(sp.getItem(key));
-  v7.version = 7; v7.rohstoffe.metall = 0;
+  altformat(v7); v7.version = 7; v7.rohstoffe.metall = 0;
   v7.planeten[0].schiffe = { recycler: 2, kleiner_transporter: 5, kreuzer: 1, interzeptor: 7 };
   v7.planeten[0].werftauftraege = [
     { art: "schiff", id: "orbitalplattform", name: "Orbitalplattform", menge: 1, fertig: 0, stueckMs: 1000, stueckKosten: { metall: 1 }, start: T0, ende: T0 + 1000 },

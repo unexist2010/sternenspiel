@@ -314,11 +314,4 @@ test("Anlegen mit gewähltem Avatar + Planetenbild: landet im Spielstand; ungül
   assert.equal(c.zustand.planeten[0].bild, 1);
 });
 
-test("0.35.0: Version in SS.VERSION, package.json und index.html (inkl. Cache-Schutz, neue Skripte eingebunden)", () => {
-  const SS = ladeSpiel(), html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.equal(SS.VERSION, "0.35.0");
-  assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version, "0.35.0");
-  assert.match(html, /data-version="0\.35\.0"/);
-  assert.ok(!/\?v=0\.34/.test(html), "kein alter Cache-Stempel");
-  ["js/data/avatare.js", "js/data/missionen.js", "js/kern/missionen.js", "js/kern/tutorial.js", "js/ui/seite-missionen.js", "js/ui/tutorial.js"].forEach((f) => assert.ok(html.includes(f + "?v=0.35.0"), f));
-});
+// Versions-Test → tests/release-0351.test.js (0.35.1)

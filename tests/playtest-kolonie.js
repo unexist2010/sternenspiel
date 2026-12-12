@@ -78,7 +78,7 @@ async function lauf(browser, g) {
     const nach = await Z((k) => { const z = window.SS.app.zustand, p = z.planeten.find((x) => x.koordinaten && window.SS.DATEN.weltraum.koordinatenText(x.koordinaten) === k); return { n: z.planeten.length, p: p && { id: p.id, name: p.name, schiffe: p.schiffe }, met: Math.floor(z.rohstoffe.metall), kol: z.planeten[0].schiffe.kolonieschiff, flotten: z.flotten.length }; }, leer);
     ok(nach.n === vor.n + 1 && nach.p, `Runde ${runde}: neuer Planet ${nach.p && nach.p.name} [${leer}]`);
     ok(nach.p && !nach.p.schiffe.kolonieschiff && nach.p.schiffe.kleiner_frachter === 2 && nach.p.schiffe.korvette === 1, `Runde ${runde}: Kolonieschiff verbraucht, 2 Frachter + 1 Korvette stationiert ${JSON.stringify(nach.p && nach.p.schiffe)}`);
-    ok(nach.kol === vor.kol - 1 && Math.abs(nach.met - vor.met) <= 5, `Runde ${runde}: Ladung entladen (Metall ${vor.met}→${nach.met}, gemeinsames Lager)`);
+    ok(nach.kol === vor.kol - 1 && Math.abs((vor.met - nach.met) - 3000) <= 5, `Runde ${runde}: Ladung vom Hauptlager abgezogen (Metall ${vor.met}→${nach.met}), 0.35.1: landet im eigenen Lager der Kolonie`);
     ok((await page.$$("#planeten-liste a[data-planet]")).length === nach.n, `Runde ${runde}: Planetenliste zeigt ${nach.n} Planeten`);
     gruendungen.push({ koord: leer, ...nach.p });
   }

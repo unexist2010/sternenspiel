@@ -165,7 +165,7 @@ async function lauf(browser, g) {
   // 5. Migration: alter Spielstand v12 ohne Bilder → bekommt Bilder beim Laden
   const r5 = await Z(() => {
     const z = JSON.parse(JSON.stringify(SS.app.zustand)); z.version = 12; z.planeten.forEach((p) => { delete p.bild; delete p.hintergrund; });
-    const m = SS.kern.zustand.migriere(z); return m.version === 13 && m.planeten.every((p) => p.bild >= 1 && p.hintergrund >= 1);
+    const m = SS.kern.zustand.migriere(z); return m.version === SS.BALANCE.SPIELSTAND_VERSION && m.planeten.every((p) => p.bild >= 1 && p.hintergrund >= 1);
   });
   ok(r5, "Migration v12 → v13 im Browser: alle Planeten mit Bild/Hintergrund");
   ok(fehler.length === 0, "keine Konsolenfehler" + (fehler.length ? ": " + fehler.join(" | ") : ""));

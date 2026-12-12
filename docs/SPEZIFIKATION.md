@@ -286,7 +286,7 @@ Höchststufe: **keine** (FEST 0.8.0), außer Raumflughafen (1) und Startplätze 
 |------|---------|
 | Grundproduktion Hauptplanet | Metall 30, Silizium 15 pro Std. (ohne Strom) |
 | Startbestand | Metall 500, Silizium 300, Rohöl 100, sonst 0 |
-| Lager | unbegrenzt (keine Speichergebäude) |
+| Lager | unbegrenzt (keine Speichergebäude); **seit 0.35.1 je Planet** (`planet.rohstoffe`) |
 | Strom | nicht lagerbar, reine Bilanz (alte gespeicherte Strommenge wird bei der Migration 0) |
 | Punkte-Gewichte | Metall/Silizium/Rohöl 1, Kunststoff T1 2, T2 4, T3 8, Antimaterie 10 – 1 Punkt je 1.000 gewichtete Rohstoffe |
 | Bauplatz | 1 Auftrag je Planet; Abbrechen erstattet **100 %** |
@@ -543,7 +543,7 @@ Netzwerk: die Stufen der n besten Forschungseinrichtungen weiterer Planeten zäh
 - **Senden:** höchstens „freie Startplätze“ Schiffe; Ziel = eigener Planet, Favorit oder Koordinaten g:s:p; Missionen Kolonisieren (Kolonieschiff nötig), Transportieren, Stationieren (nur anderer eigener Planet), Spionieren (Spionagesonde nötig), Angriff, Unterstützen. Nach dem Start wird die Rest-Startbahn nach Preset aufgefüllt.
 - **Formeln (FEST 0.13.1, OGame; Tempo je Schiff unterschiedlich, langsamstes zählt; Universumstempo 1 = ANNAHME):** Entfernung anderes System 2700 + 95·ΔSystem, gleiches System 1000 + 5·ΔPosition, gleiche Koordinate 5 (eine Galaxie); Flugzeit s = 3500·√(10·Entf./Tempo) + 10 (Tempo = langsamstes Schiff); Rohöl = 1 + Σ(Verbrauch·Anzahl)·Entf./35000·4 je Strecke, Hin + Rück beim Start bezahlt. Konstanten `BALANCE.FLOTTE`.
 - Ankunft: ohne Gegner keine Wirkung → Rückflug; Stationieren bleibt am Zielplanet. Meldungen bei Ankunft/Rückkehr.
-- **0.13.1 (Sandro t30u, FEST):** Missionen OGame-artig – **Stationieren nur Hinflug** (Rohöl einfach), **Transport hin und zurück**. Transport-Ladung (Rohstoffe außer Strom, bis Ladekapazität) wird beim Start abgezogen, am Ziel **sofort entladen** (eigenes Ziel: gutgeschrieben – globales Lager, ANNAHME), Flotte kehrt **automatisch** zurück. **Master:** Flugzeit 0, Ankunft und Rückkehr sofort, kein Rohöl.
+- **0.13.1 (Sandro t30u, FEST):** Missionen OGame-artig – **Stationieren nur Hinflug** (Rohöl einfach), **Transport hin und zurück**. Transport-Ladung (Rohstoffe außer Strom, bis Ladekapazität) wird beim Start abgezogen, am Ziel **sofort entladen** (eigenes Ziel: ins Lager des Zielplaneten – seit 0.35.1 hat jeder Planet sein eigenes Lager), Flotte kehrt **automatisch** zurück. **Master:** Flugzeit 0, Ankunft und Rückkehr sofort, kein Rohöl.
 - **Flottenfenster (0.13.1):** Tabs „Startplatz“ und „Hangar“ als große, zuklappbare Dropdowns; das Sendeformular steht direkt im Flottenfenster (`#flotte/senden` springt dorthin). Weitere UI-Details: später (Sandro).
 - **Seitenleiste rechts** (Handy unten): alle Flüge mit Mission, Ziel, Restzeit, Fortschritt; live jede Sekunde.
 - Spielstand v10: `planet.flotte.preset`, `z.flotten[]` {id, herkunft, ziel, mission, schiffe, abflug, ankunft, rueckkehr, phase}, `z.favoriten[]`.
@@ -610,7 +610,7 @@ Netzwerk: die Stufen der n besten Forschungseinrichtungen weiterer Planeten zäh
 
 
 ## Kolonisieren & Expedition (0.18.0)
-- Kolonisieren: Ziel Position 1–12, frei; Limit ⌈Astrophysik/2⌉ Kolonien. Bei Ankunft neuer Planet „Kolonie n“, Kolonieschiff verbraucht, übrige Schiffe stationiert, Ladung ins gemeinsame Lager. Keine Rückkehr.
+- Kolonisieren: Ziel Position 1–12, frei; Limit ⌈Astrophysik/2⌉ Kolonien. Bei Ankunft neuer Planet „Kolonie n“, Kolonieschiff verbraucht, übrige Schiffe stationiert, Ladung ins **eigene Lager der Kolonie** (0.35.1; vorher gemeinsames Lager). Keine Rückkehr.
 - Planetenliste links (aktiver Planet), Schnellwahl eigener Planeten im Sendefenster.
 - Expedition :13 im eigenen System: feste Distanz 1315 (≈60 min, Kleiner Frachter, ohne Antriebsforschung). Cap = Punkte×25 (mind. 10 000). Fundgröße ×(1+0,05·h) max ×2; Fundchance +2 %/h max 75 %; Piraten 35–90 % der Flottenstärke, Gewicht 4.
 - Bomber: Kunststoff T2 3000. Startbestand Rohöl 600.
@@ -760,3 +760,18 @@ Siehe CHANGELOG 0.20.0 und `js/kern/ki.js` (Konstanten `SS.kern.ki.K`).
 | m19 | Neue Heimat | Werft Stufe 4 · Kolonieschiff bauen · Eine Kolonie gründen (2 Planeten) | 3.000 Metall, 3.000 Silizium |
 
 - **Avatar:** `z.avatar` ∈ m1…m4, w1…w4 (Standard m1, still nachgerüstet). **Planetenbild:** `planet.bild` 1–10. Beide im Anlege-Formular wählbar (`profile.erstelle({ avatar, bild })`) und per Stift in der Übersicht änderbar.
+
+
+## Release 0.35.1 – eigenes Lager je Planet (Sandro t162u, Fehlerbehebung)
+
+**Fehler (0.18.0–0.35.0):** Es gab nur EIN Rohstofflager je Spieler (`z.rohstoffe`, „Lager gemeinsam“). Produktion und Energiebilanz wurden zwar je Planet berechnet, aber alle Planeten buchten in dasselbe Lager, und alle Bau-/Forschungs-/Werftkosten kamen daraus. Eine Kolonie zeigte deshalb immer dieselben Rohstoffmengen wie der Hauptplanet.
+
+**Regel (OGame):** Jeder Planet hat sein eigenes Lager (`planet.rohstoffe`: Metall, Silizium, Rohöl, Strom-Bilanz, Kunststoff T1–T3, Antimaterie), seine eigene Produktion aus den eigenen Gebäuden und seine eigene Energiebilanz.
+- Kosten (Gebäude, Werft, Verteidigung, Forschung, Schild) kommen aus dem Lager des Planeten, auf dem sie gestartet werden; Abbruch/Erstattung geht dorthin zurück. Forschung: Forschungseinrichtung ≥ 1 auf dem Planeten, von dem aus sie gestartet wird; Forschungsstufen bleiben spielerweit.
+- Rohstoffe wechseln den Planeten **nur per Transportflug**: Ladung und Treibstoff werden beim Start vom Startplaneten abgezogen, am eigenen Zielplaneten in dessen Lager entladen; Rückruf/Rückkehr (Bergung) → Lager des Startplaneten.
+- Neue Kolonie: kleiner fester Start-Bestand `BALANCE.STARTBESTAND_KOLONIE` = 500 Metall, 300 Silizium, 100 Rohöl, sonst 0 (**ANNAHME** – die Spezifikation nennt keinen Wert; ein frisches Objekt, nie eine Kopie/Referenz des Hauptlagers) plus die Ladung des Kolonieschiffs. Hauptplanet: `STARTBESTAND` (500/300/600).
+- Missionsbelohnung: Rohstoffe und Einheiten gehen auf den Planeten, für den sie abgeholt werden (Standard Hauptplanet).
+- Lagergrenzen gibt es weiterhin nicht (keine Speichergebäude, FEST).
+- Oberfläche: Ressourcenleiste, Rohstofftabelle, Kosten-Markierung, Bau-/Werft-/Forschungs-Knöpfe und das Flotten-Ladungsformular zeigen/prüfen das Lager des **gewählten** Planeten.
+
+**Migration (Spielstand v13 → v14):** `z.rohstoffe` entfällt (bleibt nur als nicht gespeicherter Alias auf das Hauptplanet-Lager). Das bisherige gemeinsame Lager wird das Lager des **Hauptplaneten** (unverändert). Jede Kolonie ohne eigenes Lager – oder mit einem Lager, das gleich dem des Hauptplaneten oder dasselbe Objekt ist – bekommt das Start-Lager der Kolonie (konservativ, ohne Nachproduktion) und es erscheint eine Info-Nachricht. Idempotent; Drive-Sync und Profile speichern dasselbe JSON.

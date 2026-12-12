@@ -32,4 +32,11 @@ function speicherAttrappe() {
   };
 }
 
-module.exports = { ladeSpiel, speicherAttrappe, skriptListe };
+/** Spielstand ins Altformat (vor 0.35.1) umschreiben: EIN gemeinsames Lager z.rohstoffe, keine Planeten-Lager. */
+function altformat(o) {
+  if (o.planeten && o.planeten[0] && o.planeten[0].rohstoffe) o.rohstoffe = JSON.parse(JSON.stringify(o.planeten[0].rohstoffe));
+  (o.planeten || []).forEach((p) => { delete p.rohstoffe; });
+  return o;
+}
+
+module.exports = { ladeSpiel, speicherAttrappe, skriptListe, altformat };

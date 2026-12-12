@@ -122,9 +122,11 @@
     return { art: "gebaeude", id: d.id, name: d.name, stufe: stufe, kosten: k, bauzeit: istMaster(z) ? 0 : bauzeitMs(k, z), max: max };
   }
 
-  function fehlend(z, kosten) {
-    var f = {};
-    Object.keys(kosten).forEach(function (id) { var d = kosten[id] - (z.rohstoffe[id] || 0); if (d > 1e-9) f[id] = Math.ceil(d); });
+  /** 0.35.1 (Sandro t162u): jeder Planet hat sein EIGENES Lager (planet.rohstoffe). Fehlt p, gilt der Hauptplanet (nur Altaufrufer/Tests). */
+  function lager(z, p) { p = p || (z.planeten && z.planeten[0]); if (!p.rohstoffe) p.rohstoffe = {}; return p.rohstoffe; }
+  function fehlend(z, kosten, p) {
+    var f = {}, st = lager(z, p);
+    Object.keys(kosten).forEach(function (id) { var d = kosten[id] - (st[id] || 0); if (d > 1e-9) f[id] = Math.ceil(d); });
     return f;
   }
 
@@ -148,7 +150,7 @@
     }
     if (p.bauauftrag) return { ok: false, grund: "Es läuft bereits ein Bauauftrag.", ziel: zl };
     if (istMaster(z)) return { ok: true, grund: "", ziel: zl, master: true };
-    var fe = fehlend(z, zl.kosten);
+    var fe = fehlend(z, zl.kosten, p);
     if (Object.keys(fe).length) {
       var namen = Object.keys(fe).map(function (id) { var r = D().rohstoffNachId(id); return (r ? r.name : id) + " " + (SS.format ? SS.format.zahl(fe[id]) : fe[id]); });
       return { ok: false, grund: "Es fehlen: " + namen.join(", ") + ".", ziel: zl, fehlend: fe };
@@ -162,7 +164,7 @@
     var pr = pruefe(z, p, auftrag);
     if (!pr.ok) return pr;
     var zl = pr.ziel, master = istMaster(z);
-    if (!master) Object.keys(zl.kosten).forEach(function (id) { z.rohstoffe[id] -= zl.kosten[id]; });
+    if (!master) Object.keys(zl.kosten).forEach(function (id) { lager(z, p)[id] -= zl.kosten[id]; });
     p.bauauftrag = { art: zl.art, id: zl.id || null, buchstabe: zl.buchstabe || null, name: zl.name, stufe: zl.stufe, kosten: zl.kosten, start: jetzt, ende: jetzt + (master ? 0 : zl.bauzeit) };
     if (master) { p.bauauftrag.master = true; return { ok: true, auftrag: fertigstellen(z, p), sofort: true }; }
     return { ok: true, auftrag: p.bauauftrag };
@@ -186,7 +188,7 @@
   function abbrechen(z, p) {
     var a = p.bauauftrag;
     if (!a) return { ok: false, grund: "Kein Bauauftrag." };
-    if (!a.master) Object.keys(a.kosten).forEach(function (id) { z.rohstoffe[id] = (z.rohstoffe[id] || 0) + a.kosten[id]; });
+    if (!a.master) Object.keys(a.kosten).forEach(function (id) { lager(z, p)[id] = (lager(z, p)[id] || 0) + a.kosten[id]; });
     p.bauauftrag = null;
     return { ok: true, auftrag: a };
   }
@@ -294,7 +296,7 @@
     schlangeMax: schlangeMax, geplanteStufe: geplanteStufe, schlangeAnsicht: schlangeAnsicht, pruefeEinreihen: pruefeEinreihen, beauftragen: beauftragen,
     ausSchlangeEntfernen: ausSchlangeEntfernen, schlangeVoranbringen: schlangeVoranbringen, schlangeWartegrund: schlangeWartegrund,
     gebaeudeKosten: gebaeudeKosten, startplatzKosten: startplatzKosten, bauzeitMs: bauzeitMs, startplatzBauzeitMs: startplatzBauzeitMs,
-    bauzeitFaktorForschung: bauzeitFaktorForschung, freischaltungenPruefen: freischaltungenPruefen, sperrPunkte: sperrPunkte, kostenAus: kostenAus, fehlend: fehlend, punkteFuer: punkteFuer,
+    bauzeitFaktorForschung: bauzeitFaktorForschung, freischaltungenPruefen: freischaltungenPruefen, sperrPunkte: sperrPunkte, kostenAus: kostenAus, fehlend: fehlend, lager: lager, punkteFuer: punkteFuer,
     forschungszeitFaktor: forschungszeitFaktor, startplatzSchwelle: startplatzSchwelle, startplatzFrei: startplatzFrei,
     startplatzStatus: startplatzStatus, startplatzStufe: startplatzStufe, kapazitaetBuchstabe: kapazitaetBuchstabe,
     gebaeudeSperre: gebaeudeSperre, istMaster: istMaster, masterSetzen: masterSetzen,

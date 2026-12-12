@@ -6,7 +6,7 @@
  * Zweitplanet „Testkolonie“ und genau zwei Gegner werden neu gesetzt; Flotten unterwegs werden verworfen.
  * 0.14.2 (t33u): Mission „sammeln“ (Trümmer bergen, nur Orbit) + Auto-Bergung nach gewonnenem Angriff mit Wracksammlern.
  *   ANNAHME: Bergung nimmt das gesamte Orbit-Feld am Ziel (bis zur Kapazität: 100.000 je Wracksammler, Metall zuerst);
- *   Gutschrift in z.rohstoffe bei Rückkehr der Flotte.
+ *   Gutschrift ins Lager des Startplaneten bei Rückkehr der Flotte.
  * Alle Zahlen = ANNAHME (Test-Seed).
  */
 (function (g) {
@@ -243,7 +243,7 @@
     (hp.werftauftraege || []).forEach(function (w) { w.ende = jetzt; });
     (hp.verteidigungsauftraege || []).forEach(function (w) { w.ende = jetzt; });
     if (z.forschungsauftrag) z.forschungsauftrag.ende = jetzt;
-    ["metall", "silizium", "rohoel", "kunststoff_t1", "kunststoff_t2", "kunststoff_t3"].forEach(function (r) { if (r in z.rohstoffe) z.rohstoffe[r] = Math.max(z.rohstoffe[r], 1e8); });
+    ["metall", "silizium", "rohoel", "kunststoff_t1", "kunststoff_t2", "kunststoff_t3"].forEach(function (r) { if (r in hp.rohstoffe) hp.rohstoffe[r] = Math.max(hp.rohstoffe[r], 1e8); });
     var geb = { metallmine: 10, siliziummine: 10, bohrstation: 5, solarfarm: 12, raumflughafen: 1, werft: 2, verteidigungswerft: 2, forschungseinrichtung: 2 };
     Object.keys(geb).forEach(function (id) { if (id in hp.gebaeude) hp.gebaeude[id] = Math.max(hp.gebaeude[id] || 0, geb[id]); });
     // Startplätze: A Stufe 10 + B Stufe 3 = 100 + 60 = 160 Plätze (ANNAHME)

@@ -44,7 +44,7 @@
     var rest = JSON.parse(JSON.stringify(f.schiffe));
     rest.kolonieschiff -= 1; if (rest.kolonieschiff <= 0) delete rest.kolonieschiff;
     p.schiffe = rest;
-    if (f.ladung) Object.keys(f.ladung).forEach(function (rid) { z.rohstoffe[rid] = (z.rohstoffe[rid] || 0) + f.ladung[rid]; });
+    if (f.ladung) Object.keys(f.ladung).forEach(function (rid) { p.rohstoffe[rid] = (p.rohstoffe[rid] || 0) + f.ladung[rid]; }); // 0.35.1: Ladung ins EIGENE Lager der Kolonie (neuerPlanet legt ein frisches Start-Lager an)
     z.planeten.push(p);
     SS.kern.zustand.bildZuteilen(z, p); // 0.29.0: eigenes Planetenbild + Hintergrund (zufällig, unbenutzte zuerst)
     return { planet: p, schiffe: rest, ladung: f.ladung || {} };

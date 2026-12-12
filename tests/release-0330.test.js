@@ -2,7 +2,7 @@
 // Siedler-Lager −⅓ (+ einmaliges Kappen), Balance-Check Piraten-Startwache.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { ladeSpiel } = require("./lade-spiel");
+const { ladeSpiel, altformat } = require("./lade-spiel");
 const T0 = Date.UTC(2026, 11, 4, 8, 0, 0);
 const sum = (o) => Object.values(o || {}).reduce((s, n) => s + n, 0);
 const J = (x) => JSON.parse(JSON.stringify(x));
@@ -46,7 +46,7 @@ test("Werft: Kl. Drohne braucht jetzt Waffen 1; Mittlere Drohne Werft 3 + Verbre
 
 test("Migration Aufklärer → Kl. Drohnen: Planet, Hangar, Flotte im Flug, Werftauftrag (erstattet); idempotent", () => {
   const { SS, z } = neu(), D = SS.DATEN, p = z.planeten[0];
-  const alt = J(z);
+  const alt = altformat(J(z));
   alt.planeten[0].schiffe = { aufklaerer: 10, kleine_drohne: 2, kleiner_frachter: 1 };
   alt.planeten[0].hangar = { schiffe: { aufklaerer: 1 } };
   alt.flotten = [{ id: "f1", schiffe: { aufklaerer: 3, kleiner_frachter: 1 }, anzahl: 4, ziel: { sektor: 1, system: 50, planet: 3 }, mission: "angriff", abflug: T0, ankunft: T0 + 1e6, rueckkehr: null, phase: "hin", herkunft: p.id }];

@@ -42,7 +42,7 @@
    * @returns {{gebaeude:Object, produktion:Object, verbrauch:Object, netto:Object, strom:{erzeugung,bedarf,faktor,bilanz}, foerderung:number}}
    */
   function raten(z, p, dtH) {
-    var G = D().gebaeude, st = z.rohstoffe;
+    var G = D().gebaeude, st = SS.kern.bau.lager(z, p); // 0.35.1: Bestand = Lager DIESES Planeten
     var r = function (id) { var v = p.regler && p.regler[id]; return (v == null ? 100 : v) / 100; };
     var stufe = function (id) { return p.gebaeude[id] || 0; };
     var verfuegbar = function (id) { return dtH ? Math.max(0, st[id] || 0) / dtH : Infinity; };
@@ -137,9 +137,9 @@
     var rt = raten(z, p, dtH);
     D().rohstoffIds.forEach(function (id) {
       if (id === "strom") return;
-      var vorher = z.rohstoffe[id] || 0;
+      var lg = SS.kern.bau.lager(z, p), vorher = lg[id] || 0;
       var neu = Math.max(0, vorher + rt.netto[id] * dtH);
-      z.rohstoffe[id] = neu;
+      lg[id] = neu;
       gewinne[id] = (gewinne[id] || 0) + (neu - vorher);
       if (neu > vorher) z.statistik.produziertGesamt[id] += neu - vorher;
     });

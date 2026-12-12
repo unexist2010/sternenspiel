@@ -1,5 +1,15 @@
 # Changelog – Sternenspiel
 
+## [0.35.1] – 2026-12-12 – Eigenes Lager je Planet (Fehlerbehebung, Sandro t162u)
+
+- **Fehler:** Die Kolonie zeigte dieselben Rohstoffmengen wie der Hauptplanet. Ursache: Es gab nur ein gemeinsames Spieler-Lager (`z.rohstoffe`), in das alle Planeten produzierten und aus dem alles bezahlt wurde.
+- **Jetzt wie in OGame:** jeder Planet hat sein eigenes Lager (`planet.rohstoffe`), seine eigene Produktion aus den eigenen Gebäuden und seine eigene Energiebilanz. Kosten für Gebäude, Werft, Verteidigung und Forschung kommen vom Lager des Planeten, auf dem gebaut/geforscht wird; Rohstoffe wechseln den Planeten nur per Transportflug (Ladung/Treibstoff vom Startplaneten, entladen im Lager des Zielplaneten).
+- **Neue Kolonie** startet mit einem kleinen eigenen Start-Lager (500 Metall, 300 Silizium, 100 Rohöl – ANNAHME, die Spezifikation nennt keinen Wert) plus Ladung des Kolonieschiffs.
+- **Migration (v14):** Das bisherige gemeinsame Lager wird das Lager des Hauptplaneten (unverändert). Kolonien bekommen ein eigenes Start-Lager (keine Nachproduktion, konservativ); identische/geteilte Lager werden getrennt. Info-Nachricht „Jeder Planet hat jetzt sein eigenes Lager“. Idempotent.
+- Ressourcenleiste, Rohstofftabelle, Kostenmarkierung, Bau-/Werft-/Verteidigungs-/Forschungsknöpfe, Flotten-Ladung, Missionsbelohnung (aktiver Planet), Tutorial und Drive-Sync nutzen das Lager des gewählten Planeten.
+- Forschung braucht die Forschungseinrichtung auf dem Planeten, von dem sie gestartet wird; Forschungsstufen bleiben spielerweit.
+- Tests: tests/release-0351.test.js; ältere Migrationstests nutzen `altformat()` (tests/lade-spiel.js).
+
 ## [0.35.0] – 2026-12-07 – Kapitel-Tutorial, Missionen, Avatare, Planetenbild (Sandro t157u–t161u)
 
 - **Kapitel-Tutorial** (js/kern/tutorial.js, js/ui/tutorial.js), freigeschaltet durch Fortschritt (t159u):

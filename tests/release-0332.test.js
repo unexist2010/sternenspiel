@@ -3,7 +3,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { ladeSpiel } = require("./lade-spiel");
+const { ladeSpiel, altformat } = require("./lade-spiel");
 const T0 = Date.UTC(2026, 11, 5, 12, 0, 0);
 const J = (x) => JSON.parse(JSON.stringify(x));
 function neu() {
@@ -29,7 +29,7 @@ test("0.33.2: Maschinen-Nest entfernt, 9 Anlagen, Salvenwerfer behält die id ra
 
 test("Migration Maschinen-Nest → Salvenwerfer: Planet 1:1 dazuaddiert, Auftrag erstattet, idempotent", () => {
   const { SS, z } = neu(), p = z.planeten[0];
-  const alt = J(z);
+  const alt = altformat(J(z));
   alt.planeten[0].verteidigung = { maschinennest: 7, raketenbatterie: 3, laserturm: 2 };
   const jetzt = Date.now();
   alt.planeten[0].verteidigungsauftraege = [
@@ -56,7 +56,7 @@ test("Migration Maschinen-Nest → Salvenwerfer: Planet 1:1 dazuaddiert, Auftrag
 
 test("Migration: nach Zeit fertige, noch nicht gutgeschriebene Nester zählen als Bestand; zweiter Planet und KI", () => {
   const { SS, z } = neu();
-  const alt = J(z);
+  const alt = altformat(J(z));
   const jetzt = Date.now();
   // 2 von 5 Stück sind zeitlich fertig (stueckMs 1000, start vor 2500 ms), fertig-Zähler noch 0
   alt.planeten[0].verteidigung = { maschinennest: 1 };

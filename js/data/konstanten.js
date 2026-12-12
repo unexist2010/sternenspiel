@@ -16,11 +16,11 @@
   }
 
   // Programmversion: muss mit <html data-version> und den ?v=-Parametern in index.html übereinstimmen (Cache-Schutz).
-  SS.VERSION = "0.35.0";
+  SS.VERSION = "0.35.1";
 
   SS.BALANCE = tiefFrieren({
     // Version des Spielstand-Formats (für Migrationen in späteren Kapiteln)
-    SPIELSTAND_VERSION: 13,  // v2: Heimatplanet · v3: automatischer Start · v4: Kapitel 2 – Planeten mit Gebäuden, Bauauftrag, Startplätzen · v5: Rohölvorkommen/Geologie, Startplätze A–Z, Master-Modus · v6: Forschung (Stufen + Forschungsauftrag), T2/T3-Freischaltung über Punkte · v7: Werft – Schiffsbestand je Planet + Werft-Warteschlange · v8: Schiffsliste nach Sandro (24 Schiffe, Umbenennung; 0.11.4: 25), Warteschlange unbegrenzt · v9: Verteidigung (planet.verteidigung + verteidigungsauftraege, Orbitalplattform Schiff→Verteidigung, planet.truemmer) · v10: Flotte (planet.flotte.preset, z.flotten im Flug, z.favoriten) · v11: z.gegner (Testphase), Kampf-/Spionageberichte · v12: Punkte ungewichtet (1 P = 1000 Rohstoffe), einmalig aus Bestand neu berechnet · v13 (0.29.0): planet.bild (1–10) + planet.hintergrund (1–4), zufällig zugeteilt
+    SPIELSTAND_VERSION: 14,  // v2: Heimatplanet · v3: automatischer Start · v4: Kapitel 2 – Planeten mit Gebäuden, Bauauftrag, Startplätzen · v5: Rohölvorkommen/Geologie, Startplätze A–Z, Master-Modus · v6: Forschung (Stufen + Forschungsauftrag), T2/T3-Freischaltung über Punkte · v7: Werft – Schiffsbestand je Planet + Werft-Warteschlange · v8: Schiffsliste nach Sandro (24 Schiffe, Umbenennung; 0.11.4: 25), Warteschlange unbegrenzt · v9: Verteidigung (planet.verteidigung + verteidigungsauftraege, Orbitalplattform Schiff→Verteidigung, planet.truemmer) · v10: Flotte (planet.flotte.preset, z.flotten im Flug, z.favoriten) · v11: z.gegner (Testphase), Kampf-/Spionageberichte · v12: Punkte ungewichtet (1 P = 1000 Rohstoffe), einmalig aus Bestand neu berechnet · v13 (0.29.0): planet.bild (1–10) + planet.hintergrund (1–4), zufällig zugeteilt · v14 (0.35.1): eigenes Lager je Planet (planet.rohstoffe), z.rohstoffe entfällt
     PLANETENBILDER: 10,         // 0.29.0 (Sandro pt106u): höchstens 10 Planetenbilder, zufällig je Planet
     RAUMHINTERGRUENDE: 4,       // 0.29.0: Raumhintergründe der Übersicht
     SPEICHER_SCHLUESSEL: "sternenspiel_spielstand_v1",          // alter Einzel-Spielstand (bis 0.3) – wird als erstes Profil übernommen
@@ -92,6 +92,9 @@
       kunststoff_t3: 0,
       antimaterie: 0
     },
+    // 0.35.1 (Sandro t162u): jeder Planet hat ein EIGENES Lager. Hauptplanet = STARTBESTAND; neue Kolonie = dieser kleine feste Startbestand.
+    // ANNAHME (Spezifikation schweigt): reicht für erste Minen/Solarfarm, kein Ölvorrat außer einer kleinen Treibstoffreserve.
+    STARTBESTAND_KOLONIE: { metall: 500, silizium: 300, rohoel: 100, strom: 0, kunststoff_t1: 0, kunststoff_t2: 0, kunststoff_t3: 0, antimaterie: 0 },
     // Lagergrenzen: KEINE Speichergebäude (FEST) → Lager unbegrenzt (ANNAHME)
 
     // FEST (Sandro t68u, 0.24.0): 1 Punkt je 1000 verbrauchte Rohstoffe, UNGEWICHTET – jede Kosten-Ressource zählt 1:1

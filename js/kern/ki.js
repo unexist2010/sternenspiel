@@ -280,7 +280,7 @@
       var t = f.phase === "hin" ? Math.min(jetzt, f.ankunft) : jetzt, geflogen = f.phase === "hin" ? Math.max(0, t - f.abflug) : Math.max(0, f.ankunft - f.abflug);
       if (f.phase === "halten") f.haltEnde = t;
       f.phase = "rueck"; f.rueckkehr = t + geflogen; f.zurueckgerufen = true;
-      var e = Math.max(0, Math.floor(f.rohoel || 0)); z.rohstoffe.rohoel = (z.rohstoffe.rohoel || 0) + e;
+      var e = Math.max(0, Math.floor(f.rohoel || 0)), hl = SS.kern.bau.lager(z, (z.planeten || []).filter(function (x) { return x.id === f.herkunft; })[0]); hl.rohoel = (hl.rohoel || 0) + e;
       f.bericht = "Ziel „" + wegKoord[kSchl(f.ziel)].name + "“ gibt es im gemeinsamen Universum nicht mehr – zurückgerufen, Rohöl erstattet: " + e;
       zurueck += 1; erstattet += e;
     });

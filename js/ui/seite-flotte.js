@@ -124,7 +124,7 @@
           "<td><input type=\"number\" min=\"0\" max=\"" + n + "\" value=\"0\" inputmode=\"numeric\" data-send-menge=\"" + id + "\" aria-label=\"Anzahl " + esc(s.name) + "\"> " +
           "<button type=\"button\" class=\"knopf klein\" data-aktion=\"send-max\" data-id=\"" + id + "\">max</button></td></tr>";
       }).join("");
-      var ladung = "<details class=\"send-ladung\" id=\"send-ladung\"><summary>Ladung (Transport / Stationieren / Kolonisieren)</summary><div class=\"send-ziel\">" + D.rohstoffe.filter(function (r) { return r.id !== "strom" && (zz.rohstoffe[r.id] || 0) > 0; }).map(function (r) {
+      var ladung = "<details class=\"send-ladung\" id=\"send-ladung\"><summary>Ladung (Transport / Stationieren / Kolonisieren)</summary><div class=\"send-ziel\">" + D.rohstoffe.filter(function (r) { return r.id !== "strom" && (SS.kern.bau.lager(zz, pp)[r.id] || 0) > 0; }).map(function (r) {
         return "<label>" + esc(r.name) + " <input type=\"number\" min=\"0\" value=\"0\" inputmode=\"numeric\" size=\"8\" data-send-ladung=\"" + r.id + "\"></label>"; }).join("") + "</div></details>";
       var opts = "<option value=\"\">Koordinaten eingeben …</option><optgroup label=\"Eigene Planeten\">" + FL.eigenePlaneten(zz).map(function (e) {
         return "<option value=\"" + kt(e) + "\">" + esc(e.name) + " [" + kt(e) + "]</option>"; }).join("") + "</optgroup>" +

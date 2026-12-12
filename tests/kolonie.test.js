@@ -45,7 +45,8 @@ test("Kolonisieren: Planet entsteht, Kolonieschiff verbraucht, Flotte + Ladung d
   assert.deepEqual(JSON.parse(JSON.stringify(k.koordinaten)), ziel);
   assert.equal(k.schiffe.kolonieschiff, undefined);
   assert.equal(k.schiffe.kleiner_frachter, 2); assert.equal(k.schiffe.korvette, 1);
-  assert.equal(z.rohstoffe.metall, vorher); // abgezogen + am Ziel entladen (gemeinsames Lager)
+  assert.equal(z.rohstoffe.metall, vorher - 5000); // 0.35.1: vom Lager des Startplaneten abgezogen …
+  assert.equal(k.rohstoffe.metall, SS.BALANCE.STARTBESTAND_KOLONIE.metall + 5000); // … und ins EIGENE Lager der Kolonie entladen
   assert.equal(z.flotten.length, 0);
   assert.equal(hp.schiffe.kolonieschiff, 1);
   // gleicher Platz nochmal → abgelehnt

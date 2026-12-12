@@ -77,7 +77,7 @@
     var e = erstattung(f, jetzt), geflogen = f.phase === "hin" ? Math.max(0, jetzt - f.abflug) : (f.ankunft - f.abflug);
     if (f.phase === "halten") f.haltEnde = jetzt;
     f.phase = "rueck"; f.rueckkehr = jetzt + geflogen; f.zurueckgerufen = true;
-    z.rohstoffe.rohoel = (z.rohstoffe.rohoel || 0) + e;
+    var hl = SS.kern.bau.lager(z, SS.kern.flotte.planetVonId ? SS.kern.flotte.planetVonId(z, f.herkunft) : null); hl.rohoel = (hl.rohoel || 0) + e; // Erstattung ins Lager des Startplaneten
     f.bericht = "Zurückgerufen – Rohöl erstattet: " + e;
     return { ok: true, flotte: f, erstattung: e, rueckkehr: f.rueckkehr };
   }
@@ -93,13 +93,13 @@
     var st = schildStatus(p, jetzt), master = SS.kern.werft.istMaster(z), k = master ? 0 : S().KOSTEN_ROHOEL;
     if (st.aktiv) return { ok: false, grund: "Schild ist schon aktiv.", kosten: k };
     if (st.abklingen && !master) return { ok: false, grund: "Schild lädt nach (Abklingzeit).", kosten: k };
-    if ((z.rohstoffe.rohoel || 0) < k) return { ok: false, grund: "Nicht genug Rohöl (" + k + " nötig).", kosten: k };
+    if ((SS.kern.bau.lager(z, p).rohoel || 0) < k) return { ok: false, grund: "Nicht genug Rohöl (" + k + " nötig).", kosten: k };
     return { ok: true, kosten: k };
   }
   function schildAktivieren(z, p, jetzt) {
     var r = schildPruefe(z, p, jetzt);
     if (!r.ok) return r;
-    z.rohstoffe.rohoel -= r.kosten;
+    SS.kern.bau.lager(z, p).rohoel -= r.kosten;
     var bis = jetzt + S().DAUER_H * 3600000;
     p.schild = { seit: jetzt, bis: bis, abklingBis: bis + S().ABKLING_H * 3600000 };
     return r;

@@ -23,6 +23,9 @@
   var fz = function (n) { return SS.format ? SS.format.zahl(n) : String(n); };
 
   function hp(z) { return z.planeten[0]; }
+  /** 0.35.1 (Sandro t162u): Forschung wird vom Lager des Planeten bezahlt, auf dem sie gestartet wird (dort muss die Forschungseinrichtung stehen). Standard: Hauptplanet. */
+  function planetVon(z, id) { return (id && z.planeten.filter(function (x) { return x.id === id; })[0]) || hp(z); }
+  function lager(z, p) { return SS.kern.bau.lager(z, p || hp(z)); }
   function istMaster(z) { return !!(z && z.einstellungen && z.einstellungen.master); }
   function stufe(z, id) { return (z.forschung && z.forschung[id]) || 0; }
   function kosten(f, n) {
@@ -70,20 +73,21 @@
   }
 
   /** Prüft, ob geforscht werden kann. → { ok, grund, ziel, fehlend } */
-  function pruefe(z, id) {
+  function pruefe(z, id, pl) {
+    pl = pl || hp(z);
     var f = D().forschungNachId(id), zl = ziel(z, id);
     if (!f) return { ok: false, grund: "Unbekannte Forschung." };
-    if ((hp(z).gebaeude.forschungseinrichtung || 0) < B().FORSCHUNG.EINRICHTUNG_MIN_STUFE) return { ok: false, grund: "Zuerst die Forschungseinrichtung bauen.", ziel: zl, einrichtung: true };
+    if ((pl.gebaeude.forschungseinrichtung || 0) < B().FORSCHUNG.EINRICHTUNG_MIN_STUFE) return { ok: false, grund: "Zuerst die Forschungseinrichtung bauen.", ziel: zl, einrichtung: true };
     var master = istMaster(z);
     if (!master) {
       var fehlt = voraussetzungen(z, f).filter(function (gr) { return !gr.ok; });
       if (fehlt.length) return { ok: false, grund: "Voraussetzung fehlt: " + fehlt.map(vorText).join(", ") + ".", ziel: zl, gesperrt: true };
     }
     if (z.forschungsauftrag) return { ok: false, grund: "Es läuft bereits eine Forschung.", ziel: zl };
-    var ba = hp(z).bauauftrag;
+    var ba = pl.bauauftrag;
     if (ba && ba.art === "gebaeude" && ba.id === "forschungseinrichtung") return { ok: false, grund: "Die Forschungseinrichtung wird gerade ausgebaut.", ziel: zl };
     if (master) return { ok: true, grund: "", ziel: zl, master: true };
-    var fe = SS.kern.bau.fehlend(z, zl.kosten);
+    var fe = SS.kern.bau.fehlend(z, zl.kosten, pl);
     if (Object.keys(fe).length) {
       var namen = Object.keys(fe).map(function (rid) { var r = D().rohstoffNachId(rid); return (r ? r.name : rid) + " " + fz(fe[rid]); });
       return { ok: false, grund: "Es fehlen: " + namen.join(", ") + ".", ziel: zl, fehlend: fe };
@@ -92,19 +96,20 @@
   }
 
   /** Startet eine Forschung (Kosten sofort abgezogen). Master: kostenlos und sofort fertig (→ sofort: true). */
-  function starte(z, id, jetzt) {
-    var pr = pruefe(z, id);
+  function starte(z, id, jetzt, pl) {
+    pl = pl || hp(z);
+    var pr = pruefe(z, id, pl);
     if (!pr.ok) return pr;
     var zl = pr.ziel, master = istMaster(z);
-    if (!master) Object.keys(zl.kosten).forEach(function (rid) { z.rohstoffe[rid] -= zl.kosten[rid]; });
-    z.forschungsauftrag = { art: "forschung", id: id, name: zl.name, stufe: zl.stufe, kosten: zl.kosten, start: jetzt, ende: jetzt + (master ? 0 : zl.dauer), planet: hp(z).id };
+    if (!master) Object.keys(zl.kosten).forEach(function (rid) { lager(z, pl)[rid] -= zl.kosten[rid]; });
+    z.forschungsauftrag = { art: "forschung", id: id, name: zl.name, stufe: zl.stufe, kosten: zl.kosten, start: jetzt, ende: jetzt + (master ? 0 : zl.dauer), planet: pl.id };
     if (master) { z.forschungsauftrag.master = true; return { ok: true, auftrag: fertigstellen(z), sofort: true }; }
     return { ok: true, auftrag: z.forschungsauftrag };
   }
   function abbrechen(z) {
     var a = z.forschungsauftrag;
     if (!a) return { ok: false, grund: "Keine Forschung." };
-    if (!a.master) Object.keys(a.kosten).forEach(function (rid) { z.rohstoffe[rid] = (z.rohstoffe[rid] || 0) + a.kosten[rid]; });
+    if (!a.master) { var lg = lager(z, planetVon(z, a.planet)); Object.keys(a.kosten).forEach(function (rid) { lg[rid] = (lg[rid] || 0) + a.kosten[rid]; }); }
     z.forschungsauftrag = null;
     return { ok: true, auftrag: a };
   }
@@ -154,11 +159,12 @@
       return { id: q.id, name: f ? f.name : q.id, stufe: st, kosten: f ? kosten(f, st) : {}, index: i };
     });
   }
-  function pruefeEinreihen(z, id) {
+  function pruefeEinreihen(z, id, pl) {
+    pl = pl || hp(z);
     var f = D().forschungNachId(id);
     if (!f) return { ok: false, grund: "Unbekannte Forschung." };
-    var ba = hp(z).bauauftrag, einrichtungKommt = (ba && ba.id === "forschungseinrichtung") || (hp(z).bauschlange || []).some(function (q) { return q.id === "forschungseinrichtung"; });
-    if ((hp(z).gebaeude.forschungseinrichtung || 0) < B().FORSCHUNG.EINRICHTUNG_MIN_STUFE && !einrichtungKommt) return { ok: false, grund: "Zuerst die Forschungseinrichtung bauen.", einrichtung: true };
+    var ba = pl.bauauftrag, einrichtungKommt = (ba && ba.id === "forschungseinrichtung") || (pl.bauschlange || []).some(function (q) { return q.id === "forschungseinrichtung"; });
+    if ((pl.gebaeude.forschungseinrichtung || 0) < B().FORSCHUNG.EINRICHTUNG_MIN_STUFE && !einrichtungKommt) return { ok: false, grund: "Zuerst die Forschungseinrichtung bauen.", einrichtung: true };
     if (!istMaster(z)) { // Voraussetzungen inkl. bereits eingereihter Forschungen
       var fehlt = f.vor.filter(function (gr) { return !gr.some(function (x) { return geplanteStufe(z, x.id) - 1 >= x.stufe; }); });
       if (fehlt.length) return { ok: false, grund: "Voraussetzung fehlt: " + voraussetzungen(z, f).filter(function (g2) { return !g2.ok; }).map(vorText).join(", ") + ".", gesperrt: true };
@@ -166,12 +172,13 @@
     if ((z.forschungsschlange || []).length >= schlangeMax()) return { ok: false, grund: "Warteschlange voll (" + schlangeMax() + " Plätze)." };
     return { ok: true, grund: "", stufe: geplanteStufe(z, id) };
   }
-  function beauftragen(z, id, jetzt) {
+  function beauftragen(z, id, jetzt, pl) {
+    pl = pl || hp(z);
     z.forschungsschlange = z.forschungsschlange || [];
-    if (!z.forschungsauftrag && !z.forschungsschlange.length && pruefe(z, id).ok) return starte(z, id, jetzt);
-    var e = pruefeEinreihen(z, id);
+    if (!z.forschungsauftrag && !z.forschungsschlange.length && pruefe(z, id, pl).ok) return starte(z, id, jetzt, pl);
+    var e = pruefeEinreihen(z, id, pl);
     if (!e.ok) return e;
-    z.forschungsschlange.push({ id: id });
+    z.forschungsschlange.push({ id: id, planet: pl.id });
     var gestartet = schlangeVoranbringen(z, jetzt);
     return { ok: true, eingereiht: true, stufe: e.stufe, gestartet: gestartet, platz: z.forschungsschlange.length };
   }
@@ -184,7 +191,7 @@
     while (!z.forschungsauftrag && z.forschungsschlange && z.forschungsschlange.length && sicherung++ < 100) {
       var q = z.forschungsschlange[0];
       if (!D().forschungNachId(q.id)) { z.forschungsschlange.shift(); continue; }
-      var r = starte(z, q.id, jetzt);
+      var r = starte(z, q.id, jetzt, planetVon(z, q.planet));
       if (!r.ok) break;
       z.forschungsschlange.shift();
       erg.push(r.auftrag);
@@ -193,7 +200,7 @@
   }
   function schlangeWartegrund(z) {
     if (!z.forschungsschlange || !z.forschungsschlange.length || z.forschungsauftrag) return "";
-    var pr = pruefe(z, z.forschungsschlange[0].id);
+    var pr = pruefe(z, z.forschungsschlange[0].id, planetVon(z, z.forschungsschlange[0].planet));
     return pr.ok ? "" : (pr.fehlend ? "Wartet auf Rohstoffe – " : "Wartet – ") + pr.grund;
   }
 

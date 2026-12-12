@@ -1,7 +1,7 @@
 // Logik-Tests Kapitel 2 „Anlagen“ (Node): node --test tests/
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { ladeSpiel, speicherAttrappe } = require("./lade-spiel");
+const { ladeSpiel, speicherAttrappe, altformat } = require("./lade-spiel");
 
 const STD = 3600000;
 const T0 = Date.UTC(2026, 9, 19, 8, 0, 0);
@@ -237,7 +237,7 @@ test("Migration: Profil-Spielstand v3 wird beim Laden zu v5, Rohstoffe bleiben",
   const v3 = JSON.parse(sp.getItem(key));
   Object.assign(v3, { version: 3, gebaeude: {}, lagerstaetten: null, startplaetze: [{ buchstabe: "A", stufe: 1, freigeschaltet: true }],
     freigeschaltet: { kunststoff_t1: false, kunststoff_t2: false, kunststoff_t3: false, antimaterie: false } });
-  delete v3.planeten; v3.rohstoffe.metall = 4321; v3.rohstoffe.strom = 777;
+  altformat(v3); delete v3.planeten; v3.rohstoffe.metall = 4321; v3.rohstoffe.strom = 777;
   sp.setItem(key, JSON.stringify(v3));
   const z = PR.ladeProfil(sp, a.profil.id).zustand;
   assert.equal(z.version, SS.BALANCE.SPIELSTAND_VERSION); assert.equal(z.rohstoffe.metall, 4321); assert.equal(z.rohstoffe.strom, 0);

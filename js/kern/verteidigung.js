@@ -54,7 +54,7 @@
     if (master) return { ok: true, grund: "", kosten: kosten, master: true };
     var fehlt = voraussetzungen(z, p, d).filter(function (v) { return !v.ok; });
     if (fehlt.length) return { ok: false, grund: "Voraussetzung fehlt: " + fehlt.map(function (v) { return v.name + " " + v.stufe; }).join(", ") + ".", gesperrt: true };
-    var fe = SS.kern.bau.fehlend(z, kosten);
+    var fe = SS.kern.bau.fehlend(z, kosten, p);
     if (Object.keys(fe).length) {
       return { ok: false, grund: "Es fehlen: " + Object.keys(fe).map(function (r) { var x = D().rohstoffNachId(r); return (x ? x.name : r) + " " + (SS.format ? SS.format.zahl(fe[r]) : fe[r]); }).join(", ") + ".", fehlend: fe };
     }
@@ -62,8 +62,8 @@
   }
 
   function maxBezahlbar(z, p, d) {
-    var n = Math.min(B().VERTEIDIGUNG.MAX_MENGE, frei(p, d));
-    Object.keys(d.kosten).forEach(function (id) { if (d.kosten[id] > 0) n = Math.min(n, Math.floor((z.rohstoffe[id] || 0) / d.kosten[id] + 1e-9)); });
+    var n = Math.min(B().VERTEIDIGUNG.MAX_MENGE, frei(p, d)), st = SS.kern.bau.lager(z, p);
+    Object.keys(d.kosten).forEach(function (id) { if (d.kosten[id] > 0) n = Math.min(n, Math.floor((st[id] || 0) / d.kosten[id] + 1e-9)); });
     return Math.max(0, n);
   }
 
@@ -81,7 +81,7 @@
     var d = D().verteidigungNachId(id), q = auftraege(p);
     menge = Math.floor(Number(menge));
     if (pr.master) { liefere(z, p, d, menge); return { ok: true, sofort: true, auftrag: { art: "verteidigung", id: id, name: d.name, menge: menge } }; }
-    Object.keys(pr.kosten).forEach(function (r) { z.rohstoffe[r] -= pr.kosten[r]; });
+    Object.keys(pr.kosten).forEach(function (r) { SS.kern.bau.lager(z, p)[r] -= pr.kosten[r]; });
     var st = stueckMs(z, p, d), beginn = q.length ? Math.max(jetzt, q[q.length - 1].ende) : jetzt;
     var a = { art: "verteidigung", id: id, name: d.name, menge: menge, fertig: 0, stueckMs: st, stueckKosten: Object.assign({}, d.kosten), start: beginn, ende: beginn + st * menge };
     q.push(a);
@@ -110,7 +110,7 @@
     var a = q[i];
     if (!a) return null;
     var rest = a.menge - a.fertig, freiMs = a.ende - Math.max(jetzt, a.start);
-    Object.keys(a.stueckKosten).forEach(function (r) { z.rohstoffe[r] = (z.rohstoffe[r] || 0) + a.stueckKosten[r] * rest; });
+    Object.keys(a.stueckKosten).forEach(function (r) { var lg = SS.kern.bau.lager(z, p); lg[r] = (lg[r] || 0) + a.stueckKosten[r] * rest; });
     q.splice(i, 1);
     for (var k = i; k < q.length; k++) { q[k].start -= freiMs; q[k].ende -= freiMs; }
     return { name: a.name, erstattet: rest };

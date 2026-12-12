@@ -111,7 +111,7 @@ async function hauptablauf(browser, bname, g, basis) {
   await erschaffe(page, "Gast", "Terra");
   const s2 = await page.evaluate(() => ({ id: window.SS.app.aktivId, z: window.SS.app.zustand }));
   ok(s2.id !== s1.id && s2.z.heimat.name === "Terra", "Spieler 2 „Gast“ mit Planet „Terra“");
-  ok(s2.z.rohstoffe.silizium < 1000, "Spieler 2 startet mit eigenem Startbestand (getrennt)");
+  ok(s2.z.planeten[0].rohstoffe.silizium < 1000, "Spieler 2 startet mit eigenem Startbestand (getrennt)");
   ok(JSON.stringify(s2.z.heimat) !== JSON.stringify(s1.h), "Andere Koordinate als Spieler 1");
   await page.evaluate(() => { window.SS.app.zustand.rohstoffe.rohoel = 7777; });
   await menueKnopf(page, handy, "#knopf-spieler-wechseln");
@@ -176,7 +176,7 @@ async function hauptablauf(browser, bname, g, basis) {
   ok(await page.isVisible("#dialog") && (await page.textContent("#dialog")).includes("Willkommen zurück"), "Altspieler: Offline-Fortschritt seit altem Speicherstand");
   await page.click("#dialog-ok");
   z = await page.evaluate(() => window.SS.app.zustand);
-  ok(z.version === await page.evaluate(() => window.SS.BALANCE.SPIELSTAND_VERSION) && !("startplatz" in z) && !("startplaetze" in z) && z.planeten[0].istHauptplanet === true && z.rohstoffe.metall > 1234, "Altspieler migriert (aktuelle Spielstand-Version, Planet mit istHauptplanet, ohne alte Startplatz-Felder, Metall gewachsen)");
+  ok(z.version === await page.evaluate(() => window.SS.BALANCE.SPIELSTAND_VERSION) && !("startplatz" in z) && !("startplaetze" in z) && z.planeten[0].istHauptplanet === true && z.planeten[0].rohstoffe.metall > 1234, "Altspieler migriert (aktuelle Spielstand-Version, Planet mit istHauptplanet, ohne alte Startplatz-Felder, Metall gewachsen)");
   await menueKnopf(page, handy, "#knopf-spieler-wechseln");
 
   // Kaputter Einzel-Spielstand + kaputter Profil-Spielstand blockieren nicht

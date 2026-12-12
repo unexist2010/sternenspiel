@@ -621,7 +621,7 @@
         "<td class=\"z\" data-live=\"bestand:" + r.id + "\"></td><td class=\"z eng-weg\" data-live=\"prod:" + r.id + "\"></td>" +
         "<td class=\"z eng-weg\" data-live=\"verb:" + r.id + "\"></td><td class=\"z\" data-live=\"netto:" + r.id + "\"></td></tr>";
     }).join("");
-    var rohstoffe = box("Rohstoffe – Produktion auf " + esc(aktivInfo().name) + " (Lager gemeinsam)",
+    var rohstoffe = box("Rohstoffe – Produktion auf " + esc(aktivInfo().name) + " (eigenes Lager)",
       "<div class=\"tabelle-huelle\"><table class=\"tabelle\" id=\"rohstoff-tabelle\"><thead><tr><th>Rohstoff</th><th class=\"z\">Bestand</th><th class=\"z eng-weg\">Produktion/h</th><th class=\"z eng-weg\">Verbrauch/h</th><th class=\"z\">Netto/h</th></tr></thead>" +
       "<tbody>" + zeilen + "</tbody></table></div>" +
       "<p class=\"hinweis\">Lager unbegrenzt (keine Speichergebäude). Grundproduktion Hauptplanet: Metall " + B.GRUNDPRODUKTION_HAUPTPLANET.metall * B.WIRTSCHAFT.PRODUKTION_FAKTOR + ", Silizium " + B.GRUNDPRODUKTION_HAUPTPLANET.silizium * B.WIRTSCHAFT.PRODUKTION_FAKTOR + " pro Std. <span class=\"annahme-marke\">Annahme</span></p>" +
@@ -903,7 +903,7 @@
   function karteLive() {
     var schilder = document.querySelectorAll("#inhalt .kp-schild[data-plot]"); if (!schilder.length) return;
     var p = hp(), Bau = SS.kern.bau, master = Bau.istMaster(zustand);
-    var bezahlbar = function (k) { return master || !Object.keys(Bau.fehlend(zustand, k)).length; };
+    var bezahlbar = function (k) { return master || !Object.keys(Bau.fehlend(zustand, k, p)).length; };
     Array.prototype.forEach.call(schilder, function (el) {
       var id = el.getAttribute("data-plot"), d = D.gebaeudeNachId(id), ok = false; if (!d) return;
       if (!Bau.gebaeudeSperre(zustand, d)) {
@@ -1141,7 +1141,7 @@
     var vz = function (n) { return (n > 1e-9 ? "+" : n < -1e-9 ? "−" : "") + zahlFein(Math.abs(n)); };
     Array.prototype.forEach.call(document.querySelectorAll("#bildschirm-spiel [data-live]"), function (el) {
       var k = el.getAttribute("data-live").split(":"), art = k[0], id = k[1];
-      var wert = id ? zustand.rohstoffe[id] : 0, gi = id && u.gebaeude[id];
+      var wert = id ? SS.kern.bau.lager(zustand, p)[id] : 0, gi = id && u.gebaeude[id];
       var text;
       if (art.indexOf("vert-") === 0) { var vl = VU().live(el, art, id, t); if (vl === null || vl === undefined) return; if (el.textContent !== vl) el.textContent = vl; return; }
       if (art.indexOf("flug-") === 0) { var fl = FU().live(el, art, id, t); if (fl === null || fl === undefined) return; if (el.textContent !== fl) el.textContent = fl; return; }
@@ -1191,7 +1191,7 @@
     // Kosten rot markieren, Bau-Knöpfe mit Grund (de)aktivieren
     Array.prototype.forEach.call(document.querySelectorAll("#inhalt [data-kosten]"), function (el) {
       var k = el.getAttribute("data-kosten").split(":");
-      el.classList.toggle("fehlt", !Bau.istMaster(zustand) && (zustand.rohstoffe[k[0]] || 0) + 1e-9 < Number(k[1]));
+      el.classList.toggle("fehlt", !Bau.istMaster(zustand) && (SS.kern.bau.lager(zustand, hp())[k[0]] || 0) + 1e-9 < Number(k[1]));
     });
     Array.prototype.forEach.call(document.querySelectorAll("#inhalt button[data-aktion=\"bauen\"]"), function (b) {
       var au = auftragAus(b), pr = Bau.pruefe(zustand, p, au), modus = b.getAttribute("data-modus");
@@ -1292,7 +1292,7 @@
   function schiffMax(b) {
     var id = b.getAttribute("data-id"), s = D.schiffNachId(id), inp = document.querySelector("#inhalt input[data-menge=\"" + id + "\"]");
     if (!s || !inp) return;
-    inp.value = SS.kern.werft.istMaster(zustand) ? 1000 : Math.max(1, SS.kern.werft.maxBezahlbar(zustand, s));
+    inp.value = SS.kern.werft.istMaster(zustand) ? 1000 : Math.max(1, SS.kern.werft.maxBezahlbar(zustand, s, hp()));
     werftKnoepfe();
   }
   function werftAbbrechen(b) {
@@ -1337,8 +1337,8 @@
   }
   function forschKnoepfe() {
     Array.prototype.forEach.call(document.querySelectorAll("#inhalt button[data-aktion=\"forschen\"]"), function (b) {
-      var id = b.getAttribute("data-id"), pr = FO.pruefe(zustand, id);
-      if (!pr.ok) { var e = FO.pruefeEinreihen(zustand, id); pr = e.ok ? { ok: true, grund: (zustand.forschungsauftrag || (zustand.forschungsschlange || []).length ? "" : (pr.fehlend ? "Wird eingereiht – startet, sobald die Rohstoffe reichen. " : "Wird eingereiht – startet, sobald möglich. ") + pr.grund) } : e; }
+      var id = b.getAttribute("data-id"), pr = FO.pruefe(zustand, id, hp());
+      if (!pr.ok) { var e = FO.pruefeEinreihen(zustand, id, hp()); pr = e.ok ? { ok: true, grund: (zustand.forschungsauftrag || (zustand.forschungsschlange || []).length ? "" : (pr.fehlend ? "Wird eingereiht – startet, sobald die Rohstoffe reichen. " : "Wird eingereiht – startet, sobald möglich. ") + pr.grund) } : e; }
       if (b.disabled !== !pr.ok) b.disabled = !pr.ok;
       var g = b.parentNode.querySelector(".grund");
       if (g && g.textContent !== pr.grund) g.textContent = pr.grund;
@@ -1373,7 +1373,7 @@
   }
   function forschen(b) {
     meldeFertig(P.tick(zustand, jetzt()).fertig);
-    var r = FO.beauftragen(zustand, b.getAttribute("data-id"), jetzt());
+    var r = FO.beauftragen(zustand, b.getAttribute("data-id"), jetzt(), hp());
     if (!r.ok) { meldung(r.grund, "schlecht"); aktualisiereLive(); return; }
     speichern(true);
     route(true);
@@ -1430,7 +1430,7 @@
   /** 0.35.0: Missions-Belohnung abholen + Abschlussmeldung. */
   function missionAbholen(id) {
     P.tick(zustand, jetzt());
-    var r = SS.kern.missionen.abholen(zustand, id, jetzt());
+    var r = SS.kern.missionen.abholen(zustand, id, jetzt(), hp());
     if (!r.ok) { meldung(r.grund, "schlecht"); return; }
     speichern(true); baueRessourcenLeiste(); route(true);
     dialog("Mission abgeschlossen: " + esc(r.mission.titel), "<p class=\"mi-dank\">Belohnung erhalten: <b>" + esc(SS.kern.missionen.belohnungText(r.belohnung)) + "</b></p>" +

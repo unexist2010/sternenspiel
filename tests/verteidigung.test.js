@@ -1,7 +1,7 @@
 // Kapitel 5 – Verteidigung (0.12.0): Daten, Verteidigungswerft-Bau, Offline, Master, Migration v9, Kampfkern (Orbit → Boden, Zwei-Hüllen, Trümmer/Schrott).
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { ladeSpiel, speicherAttrappe } = require("./lade-spiel");
+const { ladeSpiel, speicherAttrappe, altformat } = require("./lade-spiel");
 
 const STD = 3600000;
 const T0 = Date.UTC(2026, 9, 31, 8, 0, 0);
@@ -95,7 +95,7 @@ test("Migration v8 → v9: Orbitalplattform-Schiffe → Verteidigung, offene Wer
   const a = PR.erstelle(sp, { name: "Alt8", jetzt: T0 });
   const key = PR.spielstandSchluessel(a.profil.id);
   const v8 = JSON.parse(sp.getItem(key));
-  v8.version = 8; v8.rohstoffe.metall = 0;
+  altformat(v8); v8.version = 8; v8.rohstoffe.metall = 0;
   delete v8.planeten[0].verteidigung; delete v8.planeten[0].verteidigungsauftraege; delete v8.planeten[0].truemmer;
   v8.planeten[0].schiffe = { orbitalverteidigungsplattform: 3, kreuzer: 2 };
   v8.planeten[0].werftauftraege = [{ art: "schiff", id: "orbitalverteidigungsplattform", name: "O", menge: 4, fertig: 1, stueckMs: 1000, stueckKosten: { metall: 10 }, start: T0, ende: T0 + 4000 }];

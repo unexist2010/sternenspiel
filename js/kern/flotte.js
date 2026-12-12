@@ -149,12 +149,12 @@
     r.kapazitaet = ladekapazitaet(schiffe);
     var ladung = {}, lsum = 0;
     if (mission.id === "transportieren" || mission.id === "kolonisieren" || mission.id === "stationieren") Object.keys((auftrag && auftrag.ladung) || {}).forEach(function (rid) {
-      var n = Math.floor(Number(auftrag.ladung[rid]) || 0); if (n > 0 && rid !== "strom" && rid in z.rohstoffe) { ladung[rid] = n; lsum += n; } });
+      var n = Math.floor(Number(auftrag.ladung[rid]) || 0); if (n > 0 && rid !== "strom" && rid in SS.kern.bau.lager(z, p)) { ladung[rid] = n; lsum += n; } });
     r.ladung = ladung; r.ladungSumme = lsum;
     if (lsum > r.kapazitaet) { r.grund = "Ladung " + lsum + " > Ladekapazität " + r.kapazitaet + "."; return r; }
-    var knapp = Object.keys(ladung).filter(function (rid) { return ladung[rid] + (rid === "rohoel" ? r.rohoel : 0) > (z.rohstoffe[rid] || 0); })[0];
+    var knapp = Object.keys(ladung).filter(function (rid) { return ladung[rid] + (rid === "rohoel" ? r.rohoel : 0) > (SS.kern.bau.lager(z, p)[rid] || 0); })[0];
     if (knapp) { r.grund = "Nicht genug " + knapp + " für die Ladung."; return r; }
-    if (r.rohoel > (z.rohstoffe.rohoel || 0)) { r.grund = "Nicht genug Rohöl (" + r.rohoel + " nötig)."; return r; }
+    if (r.rohoel > (SS.kern.bau.lager(z, p).rohoel || 0)) { r.grund = "Nicht genug Rohöl (" + r.rohoel + " nötig)."; return r; }
     r.ok = true; r.mission = mission; r.ziel = { sektor: ziel.sektor, system: ziel.system, planet: ziel.planet }; r.zielEigen = zielEigen || null;
     return r;
   }
@@ -173,8 +173,8 @@
     var r = pruefe(z, p, auftrag);
     if (!r.ok) return r;
     Object.keys(r.schiffe).forEach(function (id) { p.schiffe[id] -= r.schiffe[id]; if (p.schiffe[id] <= 0) delete p.schiffe[id]; });
-    z.rohstoffe.rohoel -= r.rohoel;
-    Object.keys(r.ladung).forEach(function (rid) { z.rohstoffe[rid] -= r.ladung[rid]; });
+    SS.kern.bau.lager(z, p).rohoel -= r.rohoel; // 0.35.1: Treibstoff + Ladung vom Lager des STARTPLANETEN
+    Object.keys(r.ladung).forEach(function (rid) { SS.kern.bau.lager(z, p)[rid] -= r.ladung[rid]; });
     z.flottenZaehler = (z.flottenZaehler || 0) + 1;
     var f = { id: "f" + z.flottenZaehler, herkunft: p.id, start: herkunftKoord(z, p), ziel: r.ziel, zielName: auftrag.zielName || (r.zielEigen ? r.zielEigen.name : ""),
       mission: r.mission.id, schiffe: r.schiffe, anzahl: r.anzahl, abflug: jetzt, ankunft: jetzt + r.dauer, rueckkehr: null, phase: "hin",
@@ -218,7 +218,7 @@
         }
         else if (f.mission === "stationieren" && eigen) {
           var zp = planetVonId(z, eigen.id);
-          if (f.ladung) { Object.keys(f.ladung).forEach(function (rid) { z.rohstoffe[rid] = (z.rohstoffe[rid] || 0) + f.ladung[rid]; }); }
+          if (f.ladung) { var zl2 = SS.kern.bau.lager(z, zp); Object.keys(f.ladung).forEach(function (rid) { zl2[rid] = (zl2[rid] || 0) + f.ladung[rid]; }); } // Ladung ins Lager des ZIELPLANETEN
           Object.keys(f.schiffe).forEach(function (id) { zp.schiffe[id] = (zp.schiffe[id] || 0) + f.schiffe[id]; });
           z.flotten.splice(z.flotten.indexOf(f), 1);
           meld.push({ art: "flotte", name: m.name, text: "Flotte stationiert auf " + ziel });
@@ -233,7 +233,7 @@
         if (f.mission !== "expedition" && f.phase === "hin") {
         // ANNAHME: Ohne Gegner/Kolonien (Weltraum-Kapitel) haben Missionen am Ziel noch keine Wirkung → Rückflug.
         // Transport (Sandro t30u, FEST): Ladung sofort entladen, Flotte kehrt sofort und automatisch zurück.
-        // ANNAHME: Rohstoffe sind global (ein Lager je Spieler) → bei eigenem Ziel wieder gutgeschrieben; fremdes Ziel = abgeliefert.
+        // 0.35.1 (t162u): jeder Planet hat sein eigenes Lager → Transport zu einem eigenen Planeten füllt DESSEN Lager; fremdes Ziel = abgeliefert.
         // 0.14.1 Testphase: Spionage/Angriff gegen Test-Gegner (z.gegner) wirken echt.
         var tp = !eigen && SS.kern.testphase ? SS.kern.testphase.ankunft(z, f, f.ankunft) : null;
         if (tp) {
@@ -244,7 +244,7 @@
         }
         var entl = "";
         if (f.mission === "transportieren" && f.ladung) {
-          if (eigen) Object.keys(f.ladung).forEach(function (rid) { z.rohstoffe[rid] = (z.rohstoffe[rid] || 0) + f.ladung[rid]; });
+          if (eigen) { var tl = SS.kern.bau.lager(z, planetVonId(z, eigen.id)); Object.keys(f.ladung).forEach(function (rid) { tl[rid] = (tl[rid] || 0) + f.ladung[rid]; }); } // 0.35.1: Transport → Lager des Zielplaneten
           entl = " – Ladung entladen (" + summe(f.ladung) + ")"; f.entladen = f.ladung; delete f.ladung;
         }
         if (!tp) { f.phase = "rueck"; f.rueckkehr = f.ankunft + (f.ankunft - f.abflug);
@@ -262,7 +262,7 @@
       if (f.phase === "rueck" && jetzt >= f.rueckkehr) {
         var hp = planetVonId(z, f.herkunft) || z.planeten[0];
         Object.keys(f.schiffe).forEach(function (id) { hp.schiffe[id] = (hp.schiffe[id] || 0) + f.schiffe[id]; });
-        if (f.ladung) Object.keys(f.ladung).forEach(function (rid) { z.rohstoffe[rid] = (z.rohstoffe[rid] || 0) + f.ladung[rid]; }); // 0.14.2: geborgene Trümmer
+        if (f.ladung) { var hl = SS.kern.bau.lager(z, hp); Object.keys(f.ladung).forEach(function (rid) { hl[rid] = (hl[rid] || 0) + f.ladung[rid]; }); } // 0.14.2: geborgene Trümmer → Lager des Startplaneten
         z.flotten.splice(z.flotten.indexOf(f), 1);
         meld.push({ art: "flotte", kat: "rueckkehr", name: m.name, text: "Flotte zurück von " + ziel + " (" + m.name + ")" }); // 0.29.1: eigener Tab
       }
@@ -290,6 +290,6 @@
     PRESETS: PRESETS, MISSIONEN: MISSIONEN, presetNachId: presetNachId, missionNachId: missionNachId,
     fliegt: fliegt, preset: preset, setzePreset: setzePreset, belegt: belegt, frei: frei, verteile: verteile, startbahnen: startbahnen,
     entfernung: entfernung, tempo: tempo, flugzeitMs: flugzeitMs, verbrauch: verbrauch, herkunftKoord: herkunftKoord, eigenePlaneten: eigenePlaneten,
-    pruefe: pruefe, slots: slots, ladekapazitaet: ladekapazitaet, hinUndZurueck: hinUndZurueck, senden: senden, status: status, faellige: faellige, favoritHinzu: favoritHinzu, favoritWeg: favoritWeg, summe: summe
+    planetVonId: planetVonId, pruefe: pruefe, slots: slots, ladekapazitaet: ladekapazitaet, hinUndZurueck: hinUndZurueck, senden: senden, status: status, faellige: faellige, favoritHinzu: favoritHinzu, favoritWeg: favoritWeg, summe: summe
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

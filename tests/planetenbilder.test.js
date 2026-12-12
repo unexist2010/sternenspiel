@@ -62,7 +62,7 @@ test("Migration v12 → v13: alte Planeten bekommen Bild/Hintergrund, Werte blei
   const k = Z.neuerPlanet(false); k.id = "kol"; k.koordinaten = { sektor: 1, system: 2, planet: 3 }; k.name = "Alt"; z.planeten.push(k);
   const alt = JSON.parse(JSON.stringify(z)); alt.version = 12; alt.planeten.forEach((p) => { delete p.bild; delete p.hintergrund; }); delete alt.eingehendeAngriffe;
   const m = Z.migriere(alt);
-  assert.equal(m.version, 13);
+  assert.equal(m.version, SS.BALANCE.SPIELSTAND_VERSION);
   assert.ok(m.planeten.every((p) => p.bild >= 1 && p.bild <= 10 && p.hintergrund >= 1 && p.hintergrund <= 4));
   assert.notEqual(m.planeten[0].bild, m.planeten[1].bild);
   assert.equal(m.eingehendeAngriffe.length, 0);

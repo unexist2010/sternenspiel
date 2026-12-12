@@ -33,9 +33,9 @@ test("Flottenflug + Transport zur Testkolonie (Master sofort)", () => {
   const kol = z.planeten[1].koordinaten, vor = p.schiffe.korvette;
   let r = FL.senden(z, p, { schiffe: { korvette: 2 }, ziel: z.gegner[0], mission: "unterstuetzen" }, T0);
   assert.ok(r.ok, r.grund); assert.equal(z.flotten.length, 0); assert.equal(p.schiffe.korvette, vor);
-  const met = z.rohstoffe.metall;
+  const met = z.rohstoffe.metall, kmet = z.planeten[1].rohstoffe.metall;
   r = FL.senden(z, p, { schiffe: { kleiner_frachter: 2 }, ziel: kol, mission: "transportieren", ladung: { metall: 1000 } }, T0);
-  assert.ok(r.ok, r.grund); assert.equal(z.rohstoffe.metall, met); assert.equal(z.flotten.length, 0);
+  assert.ok(r.ok, r.grund); assert.equal(z.rohstoffe.metall, met - 1000); assert.equal(z.planeten[1].rohstoffe.metall, kmet + 1000); assert.equal(z.flotten.length, 0); // 0.35.1: eigenes Lager je Planet
   assert.ok(r.meldungen.some((m) => /zurück/.test(m.text)));
   r = FL.senden(z, p, { schiffe: { kleiner_frachter: 1 }, ziel: kol, mission: "stationieren" }, T0);
   assert.ok(r.ok, r.grund); assert.equal(z.planeten[1].schiffe.kleiner_frachter, 2);

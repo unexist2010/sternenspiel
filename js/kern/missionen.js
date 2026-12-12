@@ -66,14 +66,15 @@
       return { nr: i + 1, mission: m, zustand: zustand, ziele: zs, erfuellt: ok };
     });
   }
-  function abholen(z, id, jetzt) {
+  /** 0.35.1: Belohnung (Rohstoffe + Einheiten) geht auf den Planeten p (Standard: Hauptplanet) – dessen eigenes Lager. */
+  function abholen(z, id, jetzt, planet) {
     var m = D().missionNachId(id), akt = aktuelle(z);
     if (!m) return { ok: false, grund: "Mission unbekannt." };
     if (sicher(z).status[id]) return { ok: false, grund: "Belohnung schon abgeholt." };
     if (!akt || akt.id !== id) return { ok: false, grund: "Erst die vorherigen Missionen abschließen." };
     if (!erfuellt(z, m)) return { ok: false, grund: "Noch nicht alle Ziele erfüllt." };
-    var b = m.belohnung, hp = z.planeten[0];
-    RS.forEach(function (r) { if (b[r]) z.rohstoffe[r] = (z.rohstoffe[r] || 0) + b[r]; });
+    var b = m.belohnung, hp = planet || z.planeten[0], lg = SS.kern.bau.lager(z, hp);
+    RS.forEach(function (r) { if (b[r]) lg[r] = (lg[r] || 0) + b[r]; });
     if (b.schiffe) { hp.schiffe = hp.schiffe || {}; Object.keys(b.schiffe).forEach(function (id) { hp.schiffe[id] = (hp.schiffe[id] || 0) + b.schiffe[id]; }); }
     if (b.verteidigung) { hp.verteidigung = hp.verteidigung || {}; Object.keys(b.verteidigung).forEach(function (id) { hp.verteidigung[id] = (hp.verteidigung[id] || 0) + b.verteidigung[id]; }); }
     z.missionen.status[id] = "abgeholt";

@@ -84,6 +84,7 @@
       verteidigung: {},           // Kapitel 5: Bestand je Verteidigungsanlage (inkl. Orbitalverteidigungsplattform)
       verteidigungsauftraege: [], // Kapitel 5: Warteschlange der Verteidigungswerft
       truemmer: { orbit: { metall: 0, silizium: 0 }, boden: { metall: 0, silizium: 0 } }, // Kapitel 5: Trümmerfeld (Wracksammler) / Schrott (Bodensammler)
+      rohstoffe: rohstoffMap(istHauptplanet ? SS.BALANCE.STARTBESTAND : SS.BALANCE.STARTBESTAND_KOLONIE), // 0.35.1 (t162u): EIGENES Lager je Planet – immer ein frisches Objekt
       bauauftrag: null,           // ein Auftrag gleichzeitig (OGame)
       bauschlange: [],            // 0.22.0: Warteschlange (max. 10), Start erst mit Rohstoffen
       startplaetze: SS.DATEN.startplaetzeAnfang()
@@ -125,6 +126,7 @@
     var neu = neuerPlanet(istHaupt);
     if (!p || typeof p !== "object") return neu;
     neu.id = typeof p.id === "string" ? p.id : neu.id;
+    neu.rohstoffe = p.rohstoffe && typeof p.rohstoffe === "object" ? rohstoffMap(p.rohstoffe) : null; // null = Altformat → lagerMigration()
     if (Math.floor(p.bild) === p.bild && p.bild >= 1 && p.bild <= (SS.BALANCE.PLANETENBILDER || 10)) neu.bild = p.bild; // v13
     if (Math.floor(p.hintergrund) === p.hintergrund && p.hintergrund >= 1 && p.hintergrund <= (SS.BALANCE.RAUMHINTERGRUENDE || 4)) neu.hintergrund = p.hintergrund;
     if (isFinite(Number(p.rohoelVorkommen)) && p.rohoelVorkommen != null) neu.rohoelVorkommen = Math.max(0, Number(p.rohoelVorkommen));
@@ -207,7 +209,6 @@
       // Kapitel 2: Kunststoff T1–T3 sichtbar (wird produziert); Antimaterie bleibt ausgeblendet (FEST)
       // 0.7.0: Kunststoffwerk T2/T3 gesperrt – Freischaltbedingung folgt später (offene Frage); Master ignoriert die Sperre
       freigeschaltet: { kunststoff_t1: true, kunststoff_t2: true, kunststoff_t3: true, antimaterie: false, kunststoffwerk_t2: false, kunststoffwerk_t3: false },
-      rohstoffe: rohstoffMap(SS.BALANCE.STARTBESTAND),
       zeit: { letzterTick: jetzt, zuletztGespeichert: null },
       statistik: { produziertGesamt: rohstoffMap(null), offlineMsGesamt: 0, schiffeGebaut: 0, verteidigungGebaut: 0 },
 
@@ -234,16 +235,58 @@
       avatar: SS.DATEN.AVATAR_STANDARD || "m1", // 0.35.0 (Sandro t160u): Porträt in der Übersicht, Standard M1 Kommandant
       einstellungen: { schildAutoaktivierung: true, master: false, werftNurBaubar: false, vertNurBaubar: false, werftGruppenZu: {}, vertGruppenZu: {} } // Schild: Solo-Regel · master: Testmodus · 0.33.1: Werft/Verteidigung einklappbar + Filter
     };
+    lagerAlias(neu);
     bildZuteilen(neu, neu.planeten[0], opt.zufall); // 0.29.0: auch der Heimatplanet bekommt ein zufälliges Bild (Sandro pt107u)
     if (SS.kern.nachrichten) SS.kern.nachrichten.willkommen(neu); // 0.23.0
     return neu;
+  }
+
+  /**
+   * 0.35.1: z.rohstoffe bleibt NUR als nicht aufzählbarer Alias auf das Lager des Hauptplaneten (Altaufrufer/Tests, nie gespeichert).
+   * Das Spiel selbst liest/schreibt immer planet.rohstoffe (SS.kern.bau.lager).
+   */
+  function lagerAlias(z) {
+    delete z.rohstoffe;
+    Object.defineProperty(z, "rohstoffe", { configurable: true, enumerable: false,
+      get: function () { return z.planeten && z.planeten[0] ? z.planeten[0].rohstoffe : undefined; },
+      set: function (v) { if (z.planeten && z.planeten[0]) z.planeten[0].rohstoffe = rohstoffMap(v); } });
+  }
+  function lagerGleich(a, b) {
+    var s = 0, gl = true;
+    SS.DATEN.rohstoffIds.forEach(function (id) { s += Math.abs(Number(a[id]) || 0); if ((Number(a[id]) || 0) !== (Number(b[id]) || 0)) gl = false; });
+    return gl && s > 0;
+  }
+  /**
+   * 0.35.1 (Sandro t162u): Altspielstände hatten EIN gemeinsames Lager (z.rohstoffe) → es wird das Lager des Hauptplaneten (unverändert).
+   * Jede Kolonie ohne eigenes Lager – oder mit einem Lager, das identisch zum Hauptplanet-Lager ist bzw. dasselbe Objekt –
+   * bekommt ein eigenes, frisches Start-Lager (BALANCE.STARTBESTAND_KOLONIE); keine Nachproduktion (konservativ). Idempotent.
+   * Hinweis an den Spieler (Nachricht), wenn eine Kolonie neu bestückt wurde.
+   */
+  function lagerMigration(z, vorher, altLager) {
+    var alt = Object.getOwnPropertyDescriptor(z, "rohstoffe"), legacy = alt && "value" in alt ? alt.value : null, hp = z.planeten[0];
+    if (altLager || !hp.rohstoffe) hp.rohstoffe = rohstoffMap(legacy || SS.BALANCE.STARTBESTAND); // Altformat: das gemeinsame Lager wird das Lager des Hauptplaneten
+    var neubestueckt = [];
+    z.planeten.forEach(function (p, i) {
+      if (i === 0) return;
+      if (!p.rohstoffe || p.rohstoffe === hp.rohstoffe || lagerGleich(p.rohstoffe, hp.rohstoffe)) {
+        p.rohstoffe = rohstoffMap(SS.BALANCE.STARTBESTAND_KOLONIE);
+        neubestueckt.push(p.name || p.id);
+      }
+    });
+    lagerAlias(z);
+    if (neubestueckt.length && vorher < SS.BALANCE.SPIELSTAND_VERSION && SS.kern.nachrichten && SS.kern.nachrichten.neu) {
+      SS.kern.nachrichten.neu(z, { kat: "spieler", zeit: z.zeit.letzterTick, titel: "Jeder Planet hat jetzt sein eigenes Lager",
+        text: "Bisher teilten sich alle Planeten ein Lager. Ab Version 0.35.1 hat jeder Planet seine eigenen Rohstoffe, Produktion und Energie. Dein Hauptplanet behält alle bisherigen Rohstoffe. " +
+          neubestueckt.join(", ") + (neubestueckt.length > 1 ? " starten" : " startet") + " mit einem kleinen eigenen Startlager. Rohstoffe zwischen Planeten bringst du mit Transportflügen." });
+    }
   }
 
   /** Prüft grob, ob ein Objekt ein ladbarer Spielstand ist (auch ältere Versionen). */
   function istGueltig(z) {
     if (!z || typeof z !== "object") return false;
     if (typeof z.version !== "number") return false;
-    if (!z.rohstoffe || typeof z.rohstoffe !== "object") return false;
+    var hl = z.planeten && z.planeten[0] && z.planeten[0].rohstoffe;
+    if (!(z.rohstoffe && typeof z.rohstoffe === "object") && !(hl && typeof hl === "object")) return false; // 0.35.1: Altformat (gemeinsames Lager) oder Lager je Planet
     if (!z.zeit || !isFinite(z.zeit.letzterTick)) return false;
     return true;
   }
@@ -259,7 +302,8 @@
     }
     var W = SS.DATEN.weltraum;
     delete z.startplatz; // alte Startplatz-Wahl A–Z (v1/v2) – gibt es nicht mehr
-    z.rohstoffe = rohstoffMap(z.rohstoffe);
+    var rd = Object.getOwnPropertyDescriptor(z, "rohstoffe"), altLager = !!(rd && "value" in rd && rd.value && typeof rd.value === "object");
+    if (!(rd && rd.get)) z.rohstoffe = rohstoffMap(z.rohstoffe); // Altformat: gemeinsames Lager (wird unten auf die Planeten verteilt)
     z.name = String(z.name || "Kommandant").slice(0, 24);
     var hk = z.heimat && W.leseKoordinaten(z.heimat.sektor + ":" + z.heimat.system + ":" + z.heimat.planet);
     if (!hk) z.heimat = hauptplanet(z.heimat && z.heimat.name, zufallFn);
@@ -363,6 +407,7 @@
     z.planeten = (Array.isArray(z.planeten) && z.planeten.length ? z.planeten : [null]).map(function (p, i) { return planetBereinigen(p, i === 0); });
     z.eingehendeAngriffe = (Array.isArray(z.eingehendeAngriffe) ? z.eingehendeAngriffe : []).filter(function (a) { return a && typeof a.planet === "string" && isFinite(a.ankunft); })
       .map(function (a, i) { return { id: String(a.id || "a" + (i + 1)), planet: a.planet, von: String(a.von || "Unbekannt"), anzahl: Math.max(0, Math.floor(Number(a.anzahl) || 0)), ankunft: Number(a.ankunft) }; });
+    lagerMigration(z, vorher, altLager); // 0.35.1 (t162u): eigenes Lager je Planet
     z.planeten.forEach(function (p) { bildZuteilen(z, p, zufallFn); }); // v13 (0.29.0): fehlende Planetenbilder/Hintergründe zufällig zuteilen
     // v4 → v5: Rohölfelder entfallen (Hauptplanet bekommt 1.000.000 Vorkommen über planetBereinigen); vorhandene
     // Geologiestation startet ihren 24-h-Takt ab dem letzten Tick; Startplätze über Stufe 10 werden auf 10 gekappt.

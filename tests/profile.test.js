@@ -1,7 +1,7 @@
 // Tests Spielerprofile (Node): node --test tests/
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { ladeSpiel, speicherAttrappe } = require("./lade-spiel");
+const { ladeSpiel, speicherAttrappe, altformat } = require("./lade-spiel");
 
 const STD = 3600000;
 const T0 = Date.UTC(2026, 9, 19, 8, 0, 0);
@@ -108,7 +108,7 @@ test("Migration: alter Einzel-Spielstand (v1, v2, v3) wird erstes Profil", () =>
     if (variante === "v1") alt = { version: 1, name: "AltV1", startplatz: { buchstabe: "D", stufe: 13, schwerpunkt: "strom" }, rohstoffe: { metall: 777 }, zeit: { letzterTick: T0, zuletztGespeichert: T0 } };
     if (variante === "v2") alt = { version: 2, name: "AltV2", startplatz: { buchstabe: "L", stufe: 15 }, heimat: { sektor: 3, system: 133, planet: 5, name: "Rigo V" }, rohstoffe: { metall: 777 }, zeit: { letzterTick: T0, zuletztGespeichert: T0 } };
     if (variante === "v3") alt = JSON.parse(JSON.stringify(SS.kern.zustand.neuerSpielstand({ name: "AltV3", jetzt: T0 })));
-    if (variante === "v3") alt.rohstoffe.metall = 777;
+    if (variante === "v3") { altformat(alt); alt.rohstoffe.metall = 777; }
     sp.setItem(key, JSON.stringify(alt));
     const m = PR.migriereEinzelstand(sp, T0 + STD);
     assert.equal(m.fehler, null, variante);
