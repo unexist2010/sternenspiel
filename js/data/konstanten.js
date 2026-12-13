@@ -16,7 +16,7 @@
   }
 
   // Programmversion: muss mit <html data-version> und den ?v=-Parametern in index.html übereinstimmen (Cache-Schutz).
-  SS.VERSION = "0.38.0";
+  SS.VERSION = "0.39.0";
 
   SS.BALANCE = tiefFrieren({
     // Version des Spielstand-Formats (für Migrationen in späteren Kapiteln)
@@ -120,17 +120,18 @@
     //          (Rampe bis RAMPE_PUNKTE). Piraten: Militär = PIRAT_FK × FK (je nach Stärke-Faktor), Rivalen: RIVALE_FK × FK.
     // Piraten/Rivalen höchstens MAX_PUNKTE_ANTEIL ihrer Punkte als Militär.
     KI_STAERKE: { START_PUNKTE: 30, RAMPE_PUNKTE: 300, SIEDLER_DEF_ANTEIL: 0.05, SIEDLER_DEF_FK: 0.15, SIEDLER_ZIVIL_ANTEIL: 0.01,
-      PIRAT_FK: [0.25, 0.4], RIVALE_FK: [0.75, 0.95], MAX_PUNKTE_ANTEIL: 0.8,
+      // 0.39.0 (Sandro pt172u, „Spiel zu leicht“): Piraten 0,25–0,4 → 0,4–0,6 · Rivalen 0,75–0,95 → 1,0–1,2 · NEU Söldner 0,8–1,2 (≥ 2× Pirat bei gleichem Stärke-Faktor).
+      PIRAT_FK: [0.4, 0.6], RIVALE_FK: [1.0, 1.2], SOELDNER_FK: [0.8, 1.2], MAX_PUNKTE_ANTEIL: 0.8, SOELDNER_MAX_PUNKTE_ANTEIL: 1.3,
       // 0.31.0 (Sandro pt112u): Start-Wache – Piraten/Rivalen haben von Anfang an mind. so viele der billigsten Verteidigungsanlage
       // ihrer Liste (Salvenwerfer, id raketenbatterie). 2 Kl. Frachter allein verlieren, ab 1 Kl. Drohne gewinnt man → kein frühes Piraten-Farmen.
-      START_WACHE: { pirat: 1, rivale: 1 },
+      START_WACHE: { pirat: 1, rivale: 1, soeldner: 2 },
       // Forschung der KI relativ zur Spieler-Stufe (Kampf-Forschung + Spionage), nach Stärke-Faktor f:
       // f ≥ 1,0 → +1 · f ≥ 0,9 → ±0 · f ≥ 0,6 → −1 · sonst −2. Siedler zusätzlich −1 und Spionage immer 0;
       // Rivalen: f ≥ 1,0 → +1, sonst ±0 (gleich stark). Nie unter 0.
       FORSCHUNG_STUFEN: [[1.0, 1], [0.9, 0], [0.6, -1], [0, -2]], SIEDLER_FORSCHUNG: -1 },
     // 0.30.0 (Sandro pt111u): KI-Lager (= Beute-Basis, plünderbar sind 50 %) = MIN + JE_PUNKT × KI-Punkte^EXPONENT (wächst langsamer als die Punkte).
     // 0.33.0: Siedler 1.000 + 150 × P^0,8 (≈ 4.200 Lager / 2.100 Beute bei 46 P); Piraten ≈ 3×, Rivalen ≈ 5,5× der Siedler bei gleichen Punkten. ANNAHME (iterativ).
-    KI_LAGER: { JE_PUNKT: { siedler: 150, pirat: 450, rivale: 800 }, MIN: { siedler: 1000, pirat: 3000, rivale: 6000 }, EXPONENT: 0.8 }, // 0.33.0 (pt123u): Siedler −⅓ (vorher 1500 + 220 × P^0,8)
+    KI_LAGER: { JE_PUNKT: { siedler: 150, pirat: 450, rivale: 800, soeldner: 1200 }, MIN: { siedler: 1000, pirat: 3000, rivale: 6000, soeldner: 6000 }, EXPONENT: 0.8 }, // 0.39.0: Söldner: 2,7× (Punkte) der Piraten-Beute, Sockel wie Rivalen (kein Früh-Jackpot) // 0.33.0 (pt123u): Siedler −⅓ (vorher 1500 + 220 × P^0,8)
     // 0.30.0 (Sandro pt111u): gleichzeitige Flotten = BASIS + Stufe Computer-Technologie (OGame). Sonden + Expeditionen zählen mit.
     FLOTTEN_SLOTS: { BASIS: 1 },
 

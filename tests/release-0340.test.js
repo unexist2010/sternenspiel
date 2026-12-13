@@ -107,7 +107,7 @@ test("Migration alter Stand (zufällige KI): Heimat bleibt, NPCs ersetzt, Flug z
   const n = g.nachrichten.find((x) => x.kat === "spionage"); assert.ok(n.daten.veraltet); assert.match(n.titel, /^\[veraltet\]/);
   assert.ok(g.nachrichten.some((x) => x.titel === "Gemeinsames Universum"));
   // Welt-Tag bleibt (20 Tage gespielt) → Universum bis Tag 20
-  assert.ok(KI.npcs(g).length >= KI.universum(20).length - g.planeten.length && KI.npcs(g).length <= KI.universum(20).length);
+  assert.ok(KI.npcs(g).length >= KI.universum(20).length + KI.soeldner(20).length - g.planeten.length && KI.npcs(g).length <= KI.universum(20).length + KI.soeldner(20).length);
   // idempotent: zweiter Lauf + Speichern/Laden ändert nichts
   const vorher = JSON.stringify({ npc: g.ki.npc, flotten: g.flotten, n: g.nachrichten, oel: g.rohstoffe.rohoel });
   assert.equal(KI.universumPruefen(g, T0 + 2000), null);

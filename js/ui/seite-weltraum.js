@@ -70,8 +70,8 @@
     var VB_W = 700, VB_H = 470, CX = 350, CY = 235, ORB = [[129, 84], [192, 116], [255, 147], [318, 178]];
     var A_POS = { 1: [0, 200], 2: [0, 300], 3: [0, 60], 4: [1, 150], 5: [1, 330], 6: [1, 100], 7: [2, 215], 8: [2, 260], 9: [2, 20], 10: [3, 150], 11: [3, 280], 12: [3, 50] };
     var EX_PT = [662, 34]; // Expeditionsraum: kleine Galaxie „in weiter Ferne“ (oben rechts im Orbit-Hintergrund)
-    var RC = { eigen: "#3fe0e0", siedler: "#8fe08f", pirat: "#ff7a5a", rivale: "#c9a6ff", gegner: "#ff7a5a", leer: "rgba(150,165,185,.5)" };
-    var ART_NAME = { eigen: "Du", siedler: "Siedler", pirat: "Pirat", rivale: "Rivale", gegner: "Gegner", leer: "Frei" };
+    var RC = { eigen: "#3fe0e0", siedler: "#8fe08f", pirat: "#ff7a5a", rivale: "#c9a6ff", soeldner: "#ffd24a", gegner: "#ff7a5a", leer: "rgba(150,165,185,.5)" };
+    var ART_NAME = { eigen: "Du", siedler: "Siedler", pirat: "Pirat", rivale: "Rivale", soeldner: "Söldner", gegner: "Gegner", leer: "Frei" };
     var BILD_TYP = { lava: [5], wueste: [1, 7], gestein: [10, 9], ozean: [3, 4], gas: [6, 8], eis: [2] };
     var URTEIL = { lohnt: ["lohnt", "✔ Lohnt sich"], riskant: ["riskant", "⚠ Riskant"], zu_stark: ["stark", "✖ Zu stark"], keine_flotte: ["unb", "Keine Kampfflotte"], unsicher: ["unb", "? Unsicher"] };
     var FARBE = { sonde: "#37c8ee", angriff: "#ff5a4f", rueck: "#7bf0a8", flug: "#cfd8e3" };
@@ -193,7 +193,7 @@
       var buehne = "<div class=\"gx-buehne\">" + orbit +
         "<a class=\"gx-pfeil l\" href=\"#weltraum/system/" + vor + "\" id=\"wr-zurueck\" aria-label=\"Vorheriges Sonnensystem\">‹</a>" +
         "<a class=\"gx-pfeil r\" href=\"#weltraum/system/" + nach + "\" id=\"wr-vor\" aria-label=\"Nächstes Sonnensystem\">›</a></div>";
-      var legende = "<div class=\"gx-fuss\"><div class=\"gx-legende\">" + ["eigen", "siedler", "pirat", "rivale", "leer"].map(function (a) { return "<span><i style=\"border-color:" + RC[a] + "\"></i>" + ART_NAME[a] + "</span>"; }).join("") + "</div>" +
+      var legende = "<div class=\"gx-fuss\"><div class=\"gx-legende\">" + ["eigen", "siedler", "pirat", "rivale", "soeldner", "leer"].map(function (a) { return "<span><i style=\"border-color:" + RC[a] + "\"></i>" + ART_NAME[a] + "</span>"; }).join("") + "</div>" +
         "<div class=\"gx-flugleg\"><span class=\"gx-sonde\"><i></i>Sonde</span><span class=\"gx-angriff\"><i></i>Angriff</span><span class=\"gx-rueck\"><i></i>Rückkehr</span></div></div>";
       var filter = [["alle", "Alle"], ["eigen", "Eigene"], ["npc", "NPC"], ["frei", "Frei"], ["tf", "♻ Trümmer"]].map(function (f) {
         return "<button type=\"button\" class=\"gx-f" + (filterArt === f[0] ? " an" : "") + "\" data-aktion=\"gx-filter\" data-filter=\"" + f[0] + "\">" + f[1] + "</button>"; }).join("");
@@ -247,7 +247,7 @@
           "<td>" + (r.art === "leer" ? "<span class=\"hinweis\">– frei –</span>" : "<b>" + esc(r.name) + "</b>" + (r.schild ? " <img class=\"schild-symbol\" src=\"assets/icons/schild.svg\" alt=\"Schild aktiv\" title=\"Angriffsschild aktiv\" width=\"16\" height=\"16\">" : "") + (r.vernichtet ? " <i>vernichtet</i>" : "")) + sondeHtml(r) + "</td>" +
           "<td class=\"wr-truemmer\">" + (r.truemmerOrbit > 0 ? "<a class=\"wr-tf\" href=\"" + link("sammeln", r.koord) + "\" data-mission=\"sammeln\" title=\"Trümmerfeld (Orbit): " + r.truemmerOrbit + (r.tfAlter !== null && r.tfAlter !== undefined ? " · Tag " + (r.tfAlter + 1) + "/" + SS.kern.ki.K.TF_MAX_TAGE : "") + " – Wracksammler senden\"><img src=\"assets/icons/wracksammlung.svg\" alt=\"Trümmerfeld\" width=\"20\" height=\"20\"></a>" : "") +
             (r.schrottBoden > 0 ? "<a class=\"wr-bs\" href=\"" + link("bodensammlung", r.koord) + "\" data-mission=\"bodensammlung\" title=\"Boden-Schrott: " + r.schrottBoden + " – Bodensammler senden\"><img src=\"assets/icons/bodensammlung.svg\" alt=\"Boden-Schrott\" width=\"20\" height=\"20\"></a>" : "") + "</td>" +
-          "<td>[" + r.koord + "]</td><td>" + (r.art === "eigen" ? "<span class=\"gut\">" + esc(r.spieler) + " (du)</span>" : r.art === "gegner" ? "<span class=\"schlecht\">⚔ " + esc(r.spieler) + "</span>" + (r.kiArt ? " <span class=\"wr-ki wr-ki-" + r.kiArt + "\">" + ({ siedler: "Siedler", pirat: "Pirat", rivale: "Rivale" })[r.kiArt] + (r.kiArt === "rivale" && !r.kiAktiv ? " (inaktiv)" : "") + " · " + (SS.format ? SS.format.zahl(r.punkte) : r.punkte) + " P</span>" : "") : "") + "</td>" +
+          "<td>[" + r.koord + "]</td><td>" + (r.art === "eigen" ? "<span class=\"gut\">" + esc(r.spieler) + " (du)</span>" : r.art === "gegner" ? "<span class=\"schlecht\">⚔ " + esc(r.spieler) + "</span>" + (r.kiArt ? " <span class=\"wr-ki wr-ki-" + r.kiArt + "\">" + ({ siedler: "Siedler", pirat: "Pirat", rivale: "Rivale", soeldner: "Söldner" })[r.kiArt] + (r.kiArt === "rivale" && !r.kiAktiv ? " (inaktiv)" : "") + " · " + (SS.format ? SS.format.zahl(r.punkte) : r.punkte) + " P</span>" : "") : "") + "</td>" +
           "<td class=\"wr-aktionen\">" + aktion + "</td></tr>";
       }).join("");
       var exKoord = s.sektor + ":" + sys + ":" + SS.BALANCE.EXPEDITION.POSITION;

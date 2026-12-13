@@ -1,5 +1,12 @@
 # Changelog – Sternenspiel
 
+## [0.39.0] – 2026-12-13 – Stärkere Gegner + Söldner
+
+- Piraten stärker (0,4–0,6 × Flottenkraft statt 0,25–0,4), Rivalen stärker (1,0–1,2 statt 0,75–0,95). Formel, 6-h-Spionage-Sperre, 5 Rivalen/14 Tage unverändert.
+- Neue NPC-Gruppe **Söldner** (0,8–1,2 × FK, ≥ 2× Pirat): 3 am Start, danach alle 12 Welt-Tage einer (max. 8), starke Verteidigung + Flotte, mehr Beute. Eigene Farbe/Beschriftung in Weltraum (Grafik + Retro), Spionagebericht, Rangliste, Tutorial. Greifen den Spieler nicht an.
+- Migration z.ki.v 8: bestehende Piraten/Rivalen werden angehoben, Söldner kommen in alte Spielstände.
+- Tests: tests/release-0390.test.js, tests/balance-check-0390.js, tests/playtest-0390.js (Screenshots playtest/soeldner-*-v0390.png).
+
 ## [0.38.0] – 2026-12-12 – Seite „Rohstoffe“, neue Reihenfolge, Retro-Reiterrahmen
 
 - Fix (Retro): Reiterrahmen Produktion | Anlagen | Startplätze bleibt jetzt auch auf Startplätze erhalten.

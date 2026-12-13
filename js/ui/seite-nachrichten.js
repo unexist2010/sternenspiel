@@ -68,7 +68,7 @@
     var t = s.truemmer || { orbit: { metall: 0, silizium: 0 } };
     var fehlt = function () { return "<i>" + VERBORGEN + "</i>"; };
     var fo = s.forschung ? Object.keys(s.forschung).filter(function (id) { return s.forschung[id] > 0; }) : null;
-    return "<div class=\"spionage-detail\" id=\"nachricht-spionage\"><p><b>" + esc(s.name || "") + "</b> " + koordLink(s.koordinaten) + (s.art ? " · " + esc(s.art) : "") + (s.punkte != null ? " · " + F().zahl(s.punkte) + " Punkte" : "") +
+    return "<div class=\"spionage-detail\" id=\"nachricht-spionage\"><p><b>" + esc(s.name || "") + "</b> " + koordLink(s.koordinaten) + (s.art ? " · <span class=\"wr-ki wr-ki-" + esc(s.art) + "\" id=\"spionage-art\">" + esc(({ siedler: "Siedler", pirat: "Pirat", rivale: "Rivale", soeldner: "Söldner" })[s.art] || s.art) + "</span>" : "") + (s.punkte != null ? " · " + F().zahl(s.punkte) + " Punkte" : "") +
       (s.sichtbar ? " · <span class=\"hinweis\" id=\"spionage-vergleich\">" + esc(spioText(s)) + "</span>" : "") + "</p>" +
       "<dl class=\"info-liste\"><dt>Rohstoffe</dt><dd id=\"spionage-rohstoffe\">" + rohstoffe(s.rohstoffe) + "</dd>" +
       "<dt>Schiffe (Startplätze)</dt><dd>" + (s.schiffe === null ? fehlt() : namen(s.schiffe, "s")) + "</dd><dt>Verteidigung</dt><dd>" + (s.verteidigung === null ? fehlt() : namen(s.verteidigung, "v")) + "</dd>" +

@@ -78,7 +78,7 @@ test("Migration Testgegner: Aufklärer des Gegners werden Kl. Drohnen", () => {
 
 test("Siedler-Lager: 1.000 + 150 × P^0,8; ≈ 2.000 Beute bei ~46 P; Piraten/Rivalen unverändert", () => {
   const { SS } = neu(), KI = SS.kern.ki, L = SS.BALANCE.KI_LAGER;
-  assert.deepEqual(J(L.MIN), { siedler: 1000, pirat: 3000, rivale: 6000 }); assert.deepEqual(J(L.JE_PUNKT), { siedler: 150, pirat: 450, rivale: 800 });
+  assert.deepEqual(J(L.MIN), { siedler: 1000, pirat: 3000, rivale: 6000, soeldner: 6000 }); assert.deepEqual(J(L.JE_PUNKT), { siedler: 150, pirat: 450, rivale: 800, soeldner: 1200 });
   const lag = (art, p) => KI.lager({ ki: { art } }, p);
   assert.equal(lag("siedler", 46), Math.floor(1000 + 150 * Math.pow(46, 0.8)));
   const beute = Math.floor(lag("siedler", 46) * 0.5);
@@ -93,7 +93,7 @@ test("Migration z.ki.v=6: Siedler-Lager über dem neuen Soll wird einmalig gekap
   const s = KI.npcs(z, "siedler")[0], pi = KI.npcs(z, "pirat")[0] || KI.npcs(z, "rivale")[0];
   s.rohstoffe = { metall: 50000, silizium: 30000, rohoel: 20000 }; const p0 = J(pi.rohstoffe); z.ki.v = 5;
   const z2 = SS.kern.zustand.migriere(J(z)); SS.kern.produktion.tick(z2, T0 + 1000);
-  assert.equal(z2.ki.v, 7);
+  assert.equal(z2.ki.v, 8);
   const s2 = KI.npcs(z2).find((x) => x.id === s.id), soll = KI.sollVon(z2, s2, z2.ki.spieltag);
   for (const id of ["metall", "silizium", "rohoel"]) assert.ok(s2.rohstoffe[id] <= soll.rohstoffe[id], id + " gekappt");
   assert.ok(sum(s2.rohstoffe) < 20000, "Siedler-Lager gekappt: " + sum(s2.rohstoffe));

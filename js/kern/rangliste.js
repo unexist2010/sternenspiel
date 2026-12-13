@@ -48,7 +48,7 @@
     Object.keys(r).forEach(function (k) { r[k] = Math.floor(r[k]); });
     r.gesamt = r.gebaeude + r.forschung + r.flotte + r.verteidigung; return r;
   }
-  var ART = { siedler: "Siedler", pirat: "Pirat", rivale: "Rivale" };
+  var ART = { siedler: "Siedler", pirat: "Pirat", rivale: "Rivale", soeldner: "Söldner" };
   /** Alle Einträge {id, name, art, eigen, koord:{sektor,system,planet}, punkte:{…}}; sortiert nach kategorie, mit platz. */
   function liste(z, kategorie, jetzt) {
     kategorie = KATEGORIEN.some(function (k) { return k.id === kategorie; }) ? kategorie : "gesamt";

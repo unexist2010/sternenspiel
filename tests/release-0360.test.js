@@ -67,11 +67,11 @@ test("Migration z.ki.v=6 → 7: zu starke NPCs werden einmalig auf das neue Soll
   const z2 = J(z); // wie beim Laden
   const pre = J(KI.npcs(z2).map((n) => [n.schiffe, n.verteidigung]));
   KI.tick(z2, T0 + 1000);
-  assert.equal(z2.ki.v, 7);
+  assert.equal(z2.ki.v, 8);
   const n2 = KI.npcs(z2).find((n) => n.id === pir.id), soll = KI.sollVon(z2, n2, z2.ki.spieltag);
   assert.ok(sum(n2.schiffe) < 6000 && sum(n2.schiffe) <= sum(soll.schiffe), "Piraten-Flotte gekappt: " + sum(n2.schiffe));
   assert.ok((n2.verteidigung.raketenbatterie || 0) <= (soll.verteidigung.raketenbatterie || 0));
-  KI.npcs(z2).forEach((n, i) => Object.keys(n.schiffe).forEach((id) => assert.ok(n.schiffe[id] <= (pre[i][0][id] || 0) + 0, "nie erhöht: " + id)));
+  KI.npcs(z2).forEach((n, i) => Object.keys(n.schiffe).forEach((id) => assert.ok(n.schiffe[id] <= Math.max(pre[i] ? pre[i][0][id] || 0 : 0, KI.sollVon(z2, n, z2.ki.spieltag).schiffe[id] || 0), "nie über Vorstand/Soll (0.39.0: v8 hebt auf das neue Soll an): " + id)));
   const nach = J(KI.npcs(z2).map((n) => [n.schiffe, n.verteidigung]));
   KI.tick(z2, T0 + 2000); assert.deepEqual(J(KI.npcs(z2).map((n) => [n.schiffe, n.verteidigung])), nach, "idempotent");
   assert.equal(z2.ki.fk, KI.flottenkraft(z2), "z.ki.fk = neue wirksame FK");

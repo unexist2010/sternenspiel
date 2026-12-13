@@ -32,14 +32,21 @@
     PIRATEN_ANTEIL: 0.1, PIRAT_UEBERFALL_CHANCE: 0.35, TF_MAX_TAGE: 7, NPC_MAX: 400,
     MAX_UEBER_SPIELER: 1.10, DRIFT: 0.05, MIN_PUNKTE: 20,
     STREU_START: 2, STREU_JE_NPC: 1 / 6, NAH_ABSTAND: 5, FERN_ABZUG_JE_SYSTEM: 0.02, FERN_MIN: 0.45, FERN_MIX: 0.3, RIVALEN_STREU: 12, RIVALEN_NAH_MAX: 2, RIVALEN_NAH_ABSTAND: 6, START_SIEDLER: 4, START_PIRATEN: 2,
-    NACHWUCHS: { siedler: 0.15, pirat: 0.35, rivale: 0.25 } // Anteil des Defizits, der pro Tag nachwächst
+    // 0.39.0 (Sandro pt172u): Söldner – 3 am Welt-Tag 0, danach alle SOELDNER_ALLE_TAGE Welt-Tage einer, höchstens SOELDNER_MAX; 4–14 Systeme von der Mitte
+    SOELDNER_START: 3, SOELDNER_ALLE_TAGE: 12, SOELDNER_MAX: 8, SOELDNER_ABSTAND: [4, 14],
+    NACHWUCHS: { siedler: 0.15, pirat: 0.35, rivale: 0.25, soeldner: 0.2 } // Anteil des Defizits, der pro Tag nachwächst
   };
   var MIX = { // Aufteilung des Militärwerts (Rohstoff-Äquivalent); Siedler: Verteidigung + nur zivile Schiffe (0.30.0)
     siedler: { def: 1, schiffe: 0, zivil: 1, defListe: ["raketenbatterie", "laserturm", "pulslaser", "schildkuppel"], kampf: [], ziv: ["kleiner_frachter", "mittlerer_frachter", "grosser_frachter"] },
     pirat: { def: 0.15, schiffe: 0.85, zivil: 0.1, defListe: ["raketenbatterie", "laserturm"], kampf: ["kleine_drohne", "mittlere_drohne", "korvette", "fregatte"], ziv: ["kleiner_frachter"] },
-    rivale: { def: 0.45, schiffe: 0.55, zivil: 0.3, defListe: ["raketenbatterie", "laserturm", "pulslaser", "ionengeschuetz"], kampf: ["kleine_drohne", "korvette", "fregatte", "zerstoerer"], ziv: ["kleiner_frachter", "mittlerer_frachter"] }
+    rivale: { def: 0.45, schiffe: 0.55, zivil: 0.3, defListe: ["raketenbatterie", "laserturm", "pulslaser", "ionengeschuetz"], kampf: ["kleine_drohne", "korvette", "fregatte", "zerstoerer"], ziv: ["kleiner_frachter", "mittlerer_frachter"] },
+    // 0.39.0: Söldner – starke Verteidigung (50 %) + schwere Kampfschiffe, kaum Zivilschiffe
+    soeldner: { def: 0.5, schiffe: 0.5, zivil: 0.05, defListe: ["raketenbatterie", "laserturm", "pulslaser", "ionengeschuetz", "schildkuppel"], kampf: ["korvette", "fregatte", "zerstoerer", "kreuzer"], ziv: ["mittlerer_frachter", "grosser_frachter"] }
   };
-  var NAMEN = { siedler: "Siedlung", pirat: "Piratennest", rivale: "Rivale" };
+  var NAMEN = { siedler: "Siedlung", pirat: "Piratennest", rivale: "Rivale", soeldner: "Söldnerlager" };
+  /** 0.39.0: Anzeigename + Farbe je KI-Art (Weltraum, Spionagebericht, Rangliste). */
+  var ART_NAME = { siedler: "Siedler", pirat: "Pirat", rivale: "Rivale", soeldner: "Söldner" };
+  var ART_FARBE = { siedler: "#8fe08f", pirat: "#ff7a5a", rivale: "#c9a6ff", soeldner: "#ffd24a" };
 
   function zufall(saat) { var a = saat >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   var tagVon = function (ms) { return Math.floor(ms / TAG); };
@@ -107,6 +114,7 @@
   /** 0.30.0: Forschungs-Versatz einer KI zur Spieler-Stufe (siehe BALANCE.KI_STAERKE). */
   function forschungsVersatz(n) {
     var S = SS.BALANCE.KI_STAERKE, f = n.ki.faktor, v = -2;
+    if (n.ki.art === "soeldner") return 1; // 0.39.0: Elite – immer eine Stufe über dir
     if (n.ki.art === "rivale") return f >= 1.0 ? 1 : 0;
     for (var i = 0; i < S.FORSCHUNG_STUFEN.length; i++) if (f >= S.FORSCHUNG_STUFEN[i][0]) { v = S.FORSCHUNG_STUFEN[i][1]; break; }
     return v + (n.ki.art === "siedler" ? S.SIEDLER_FORSCHUNG : 0);
@@ -127,8 +135,8 @@
     var S = SS.BALANCE.KI_STAERKE, J = SS.BALANCE.PUNKTE.JE_ROHSTOFFE, f = n.ki.faktor, fk0 = Math.max(0, fk || 0);
     var rampe = Math.max(0, Math.min(1, (pkt - S.START_PUNKTE) / Math.max(1, S.RAMPE_PUNKTE - S.START_PUNKTE)));
     if (n.ki.art === "siedler") return { def: Math.min(S.SIEDLER_DEF_ANTEIL * pkt * J * rampe, S.SIEDLER_DEF_FK * fk0), zivil: S.SIEDLER_ZIVIL_ANTEIL * pkt * J * rampe, kampf: 0 };
-    var q = n.ki.art === "rivale" ? lerp(S.RIVALE_FK, (f - 0.9) / 0.2) : lerp(S.PIRAT_FK, (f - 0.35) / 0.55);
-    var cap = S.MAX_PUNKTE_ANTEIL * pkt * J, wert = Math.min(q * fk0, cap), m = MIX[n.ki.art];
+    var q = n.ki.art === "soeldner" ? lerp(S.SOELDNER_FK, (f - 0.9) / 0.2) : n.ki.art === "rivale" ? lerp(S.RIVALE_FK, (f - 0.9) / 0.2) : lerp(S.PIRAT_FK, (f - 0.35) / 0.55);
+    var cap = (n.ki.art === "soeldner" ? S.SOELDNER_MAX_PUNKTE_ANTEIL : S.MAX_PUNKTE_ANTEIL) * pkt * J, wert = Math.min(q * fk0, cap), m = MIX[n.ki.art];
     if (n.ki.art === "rivale" && inaktiv) wert *= K.RIVALE_INAKTIV_FAKTOR;
     return { def: wert * m.def, zivil: wert * m.schiffe * m.zivil, kampf: wert * m.schiffe * (1 - m.zivil) };
   }
@@ -245,6 +253,32 @@
     while (uCache.tage < bisTag) { uCache.tage += 1; uTag(uCache, uCache.tage); }
     return uCache.liste.filter(function (u) { return u.tag <= bisTag; });
   }
+  /**
+   * 0.39.0 (Sandro pt172u): Söldner-Lager im gemeinsamen Universum. Eigene Zufallsfolge + eigene IDs (u1-s1 …) → die bisherigen NPC-IDs/Orte
+   * bleiben unverändert (UV.VERSION bleibt 1). Positionen: SOELDNER_ABSTAND Systeme von der Mitte, nie auf/neben einem Planeten des fertigen
+   * Universums (bis Welt-Tag MAX) und nie zwei im selben System. Welt-Tag 0: SOELDNER_START, danach alle SOELDNER_ALLE_TAGE Tage einer (max. SOELDNER_MAX).
+   * Stärke-Faktor 0,9–1,1 (wie Rivalen) → Söldner liegen in ihrer Spanne SOELDNER_FK.
+   */
+  var sCache = null;
+  function soeldnerAlle() {
+    var U = UV();
+    if (sCache && sCache.saat === U.SAAT && sCache.version === U.VERSION) return sCache.liste;
+    var fest = universum(MAX_WELT_TAGE), B = SS.BALANCE.WELTRAUM, r = zufall((U.SAAT ^ 0x534f4c44) >>> 0), mitte = uMitte(), liste = [], A = K.SOELDNER_ABSTAND;
+    var tage = []; for (var i = 0; i < K.SOELDNER_MAX; i++) tage.push(i < K.SOELDNER_START ? 0 : (i - K.SOELDNER_START + 1) * K.SOELDNER_ALLE_TAGE);
+    tage.forEach(function (tag, idx) {
+      for (var v = 0; v < 400; v++) {
+        var d = A[0] + Math.floor(r() * (A[1] - A[0] + 1) + v / 20), sys = mitte + (r() < 0.5 ? -d : d), pos = 1 + Math.floor(r() * B.PLANETEN_PRO_SYSTEM);
+        if (sys < 1 || sys > B.SYSTEME_GESAMT) continue;
+        var belegt = fest.concat(liste).some(function (u) { return u.system === sys && (Math.abs(u.planet - pos) <= 1 || u.art === "soeldner"); });
+        if (belegt) continue;
+        var u = { id: U.ID_PRAEFIX + "s" + (idx + 1), name: NAMEN.soeldner + " " + (idx + 1), art: "soeldner", sektor: W().sektorVonSystem(sys), system: sys, planet: pos, tag: tag, faktor: 0.9 + r() * 0.2 };
+        liste.push(Object.freeze(u)); return;
+      }
+    });
+    sCache = { saat: U.SAAT, version: U.VERSION, liste: liste };
+    return liste;
+  }
+  function soeldner(bisTag) { return soeldnerAlle().filter(function (u) { return u.tag <= bisTag; }); }
   function weltTag(z, tag) { var st = z && z.ki && isFinite(z.ki.start) ? z.ki.start : tag; return Math.max(0, Math.floor(tag - st)); }
   /** Koordinaten, die NPCs für diesen Spieler verdrängen: eigene Planeten (Heimat + Kolonien) und Testgegner. */
   function verdraengt(z) {
@@ -262,7 +296,7 @@
   }
   /** Spieler-NPC-Liste an das Universum (bis Spieltag tag) angleichen: Zustand je ID bleibt, neue IDs kommen dazu, Fremdes fällt weg. Idempotent. */
   function abgleichUniversum(z, tag, fk) {
-    var start = isFinite(z.ki.start) ? z.ki.start : tag, ids = universum(weltTag(z, tag)), sperre = verdraengt(z), alt = {}, neu = [];
+    var start = isFinite(z.ki.start) ? z.ki.start : tag, wt = weltTag(z, tag), ids = universum(wt).concat(soeldner(wt)), sperre = verdraengt(z), alt = {}, neu = [];
     npcs(z).forEach(function (n) { alt[n.id] = n; });
     if (fk === undefined) fk = flottenkraft(z);
     ids.forEach(function (u) {
@@ -321,7 +355,7 @@
     var tag = tagVon(jetzt);
     z.ki = { saat: UV().SAAT, uv: UV().VERSION, letzterTag: tag, spieltag: tag, zaehler: 0, start: tag, npc: [] };
     abgleichUniversum(z, tag);
-    z.ki.v = 7; z.ki.fk = flottenkraft(z);
+    z.ki.v = 8; z.ki.fk = flottenkraft(z);
   }
   /** 0.21.1: Systeme im Sektor der Universums-Mitte nah (≤ RIVALEN_NAH_ABSTAND) / fern. */
   function sektorSysteme(z, nah) {
@@ -420,6 +454,17 @@
     if (z.ki) z.ki.fk = fk;
   }
 
+  /** 0.39.0 (Sandro pt172u): Söldner ins Universum aufnehmen und Militär von Piraten/Rivalen/Söldnern auf das neue, höhere Soll ANHEBEN (nie senken, Lager unverändert). */
+  function hebeAufSoll(z, tag) {
+    var fk = flottenkraft(z); abgleichUniversum(z, tag, fk);
+    npcs(z).forEach(function (n) {
+      if (n.ki.art === "siedler") return;
+      var soll = sollVon(z, n, tag, fk);
+      ["schiffe", "verteidigung"].forEach(function (t) { Object.keys(soll[t]).forEach(function (id) { if ((n[t][id] || 0) < soll[t][id]) n[t][id] = soll[t][id]; }); });
+    });
+    z.ki.fk = fk;
+  }
+
   /** 0.33.0 (Sandro pt123u): Siedler-Lager einmalig auf das neue Soll kappen (nie erhöhen). Piraten/Rivalen und Militär bleiben unverändert. */
   function kappeSiedlerLager(z, tag) {
     var fk = flottenkraft(z);
@@ -444,6 +489,7 @@
     if (!(z.ki.v >= 5)) { startWache(z); z.ki.v = 5; migriert = true; } // Migration 0.31.0: Piraten/Rivalen bekommen sofort ihre Start-Wache
     if (!(z.ki.v >= 6)) { kappeSiedlerLager(z, z.ki.spieltag); z.ki.v = 6; migriert = true; } // Migration 0.33.0: Siedler-Lager auf das neue (1.000 + 150 × P^0,8) Soll kappen, einmalig
     if (!(z.ki.v >= 7)) { kappeAufSoll(z, z.ki.spieltag); z.ki.v = 7; migriert = true; } // Migration 0.36.0: Flottenkraft nach Startbahn-Kapazität → Militär einmalig auf das neue (niedrigere) Soll kappen, nie erhöhen
+    if (!(z.ki.v >= 8)) { hebeAufSoll(z, z.ki.spieltag); z.ki.v = 8; migriert = true; } // Migration 0.39.0: Söldner ergänzen, Piraten/Rivalen/Söldner einmalig auf das neue (höhere) Soll anheben, nie senken
     sperreLoesen(z, jetzt); // 0.36.0: abgelaufene Spionage-Sperren lösen + Wachstum nachholen
     if (!migriert) { var fkJetzt = flottenkraft(z); if (fkJetzt < (z.ki.fk || 0) * 0.9) kappeAufSoll(z, z.ki.spieltag); else if (fkJetzt > (z.ki.fk || 0)) z.ki.fk = fkJetzt; } // Flotte verloren → KI sofort mit runter
     var heute = tagVon(jetzt), meld = [];
@@ -477,6 +523,6 @@
 
   SS.kern.ki = { K: K, TAG: TAG, tick: tick, initialisiere: initialisiere, simuliereTag: simuliereTag, punkte: function (z, n, jetzt) { return gesperrt(n, jetzt) ? n.ki.sperre.punkte : punkte(z, n, spielTag(z, jetzt)); },
     flottenkraftRoh: flottenkraftRoh, startKapazitaet: startKapazitaet, sperreSetzen: sperreSetzen, sperreLoesen: sperreLoesen, gesperrt: gesperrt, sperreMs: sperreMs, berichtVeraltet: berichtVeraltet,
-    aktiv: function (n, jetzt, z) { return aktiv(n, spielTag(z, jetzt)); }, spielTag: spielTag, zielBestand: zielBestand, sektorSysteme: sektorSysteme, universum: universum, abgleichUniversum: abgleichUniversum, universumPruefen: universumPruefen, weltTag: weltTag, UV: UV, abstandsFaktor: abstandsFaktor, heimSystem: heimSystem, npcs: npcs,
+    aktiv: function (n, jetzt, z) { return aktiv(n, spielTag(z, jetzt)); }, spielTag: spielTag, zielBestand: zielBestand, sektorSysteme: sektorSysteme, universum: universum, soeldner: soeldner, soeldnerAlle: soeldnerAlle, hebeAufSoll: hebeAufSoll, ART_NAME: ART_NAME, ART_FARBE: ART_FARBE, abgleichUniversum: abgleichUniversum, universumPruefen: universumPruefen, weltTag: weltTag, UV: UV, abstandsFaktor: abstandsFaktor, heimSystem: heimSystem, npcs: npcs,
     driftFaktor: driftFaktor, drift: drift, flottenkraft: flottenkraft, npcForschung: npcForschung, forschungsVersatz: forschungsVersatz, militaerWert: militaerWert, lager: lager, sollVon: sollVon, billigsteVerteidigung: billigsteVerteidigung, startWache: startWache, kappeAufSoll: kappeAufSoll, kappeSiedlerLager: kappeSiedlerLager, MIX: MIX, tfAlterTage: tfAlterTage, bereinigeKi: bereinigeKi, wuerfleFaktor: wuerfleFaktor, zufall: zufall, NAMEN: NAMEN };
 })(typeof globalThis !== "undefined" ? globalThis : this);

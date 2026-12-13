@@ -483,7 +483,7 @@ details.klassen-gruppe:not([open]) > summary { border-bottom: none; }
 .schild-liste li small { display: block; opacity: .75; }
 .schild-liste li.aktiv { background: rgba(58,134,217,.12); }
 .schild-liste .planet-bild, .schild-liste img:first-child { width: 28px; height: 28px; }
-.wr-ki{font-size:.8em;opacity:.85;margin-left:.3em}.wr-ki-siedler{color:#9fd59f}.wr-ki-pirat{color:#ff8a6b}.wr-ki-rivale{color:#c9a6ff}
+.wr-ki{font-size:.8em;opacity:.85;margin-left:.3em}.wr-ki-siedler{color:#9fd59f}.wr-ki-pirat{color:#ff8a6b}.wr-ki-rivale{color:#c9a6ff}.wr-ki-soeldner{color:#ffd24a;font-weight:600}
 
 /* 0.21.2 (Sandro pt63u): dezente Missions-Symbole + Tooltip */
 .sym { display: block; }
@@ -1089,7 +1089,7 @@ a.gx-chip:hover { border-color: var(--gx-eigen); }
 .gx-tabelle td.tfz a { display: inline-flex; align-items: center; gap: 3px; color: #bfeaff; text-decoration: none; margin-right: 4px; }
 .gx-art { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid; }
 .gx-art.a-siedler { color: #8fe08f; border-color: rgba(143,224,143,.5); } .gx-art.a-pirat, .gx-art.a-gegner { color: #ff7a5a; border-color: rgba(255,122,90,.55); }
-.gx-art.a-rivale { color: #c9a6ff; border-color: rgba(201,166,255,.55); } .gx-art.a-eigen { color: #3fe0e0; border-color: rgba(63,224,224,.55); }
+.gx-art.a-rivale { color: #c9a6ff; border-color: rgba(201,166,255,.55); } .gx-art.a-soeldner { color: #ffd24a; border-color: rgba(255,210,74,.6); } .gx-art.a-eigen { color: #3fe0e0; border-color: rgba(63,224,224,.55); }
 .gx-urteil { display: inline-block; font-size: 10.5px; padding: 1px 8px; border-radius: 6px; border: 1px solid; }
 .gx-urteil.v-lohnt { color: #7bf0a8; border-color: #3f7a4a; background: rgba(60,140,80,.16); }
 .gx-urteil.v-riskant { color: var(--gx-gold); border-color: #8a7a2a; background: rgba(160,130,30,.16); }

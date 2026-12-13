@@ -33,9 +33,9 @@ test("Gleiche Punkte, verschiedene Flotte: Flotten-Spieler trifft stärkere Pira
   assert.ok(wert(A.SS, pa) > 5 * wert(B.SS, pb), wert(A.SS, pa) + " vs " + wert(B.SS, pb));
   // Piraten schwächer als die Spielerflotte, Rivalen ungefähr gleich
   const fk = A.KI.flottenkraft(A.z);
-  for (const f of [0.35, 0.6, 0.9]) assert.ok(wert(A.SS, A.KI.zielBestand(npc("pirat", f), 2000, fk)) <= fk * 0.4 + 5000, "Pirat ≤ 40 % FK (f=" + f + ")");
+  for (const f of [0.35, 0.6, 0.9]) assert.ok(wert(A.SS, A.KI.zielBestand(npc("pirat", f), 2000, fk)) <= fk * 0.6 + 5000, "Pirat ≤ 60 % FK (f=" + f + ")");
   const rv = wert(A.SS, A.KI.zielBestand(npc("rivale", 1.0), 2000, fk));
-  assert.ok(rv >= fk * 0.7 && rv <= fk * 1.0, "Rivale ≈ FK: " + rv + " / " + fk);
+  assert.ok(rv >= fk * 1.0 && rv <= fk * 1.2 + 5000, "Rivale 100–120 % FK (0.39.0): " + rv + " / " + fk);
   assert.ok(wert(A.SS, A.KI.zielBestand(npc("rivale", 1.0), 2000, fk, true)) < rv * 0.6, "inaktiver Rivale halb so stark");
 });
 
@@ -129,6 +129,6 @@ test("0.31.0 Start-Wache: Piraten/Rivalen haben von Anfang an 1 Salvenwerfer; 2 
   const w = welt(150, {}); w.KI.tick(w.z, T0);
   w.KI.npcs(w.z).filter((n) => n.ki.art !== "siedler").forEach((n) => { n.verteidigung = {}; }); w.z.ki.v = 4;
   const z2 = w.SS.kern.zustand.migriere(JSON.parse(JSON.stringify(w.z))); w.SS.kern.produktion.tick(z2, T0 + 1000);
-  assert.equal(z2.ki.v, 7, "v5 → v7 (0.33.0 Siedler-Lager gekappt, 0.36.0 Startbahn-FK)");
+  assert.equal(z2.ki.v, 8, "v5 → v8 (0.33.0 Siedler-Lager gekappt, 0.36.0 Startbahn-FK, 0.39.0 Söldner/anheben)");
   assert.ok(w.KI.npcs(z2).filter((n) => n.ki.art !== "siedler").every((n) => n.verteidigung.raketenbatterie >= 1));
 });

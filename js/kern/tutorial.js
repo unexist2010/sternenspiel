@@ -85,7 +85,7 @@
       { seite: "flotte", menue: "flotte", titel: "Deine erste Flotte",
         text: "Glückwunsch zum ersten Schiff! Unter „Flotte“ siehst du, welche Schiffe auf den Startplätzen und welche im Hangar stehen, und schickst sie los." },
       { seite: "weltraum", menue: "weltraum", titel: "Weltraum",
-        text: "Die Galaxie: Systeme mit Siedlern, Piraten und anderen Spielern – alle teilen dasselbe Universum. Tippe einen Planeten an, um Details zu sehen." },
+        text: "Die Galaxie: Systeme mit Siedlern, Piraten, Rivalen, Söldnern (gold, stark) und anderen Spielern – alle teilen dasselbe Universum. Tippe einen Planeten an, um Details zu sehen." },
       { seite: "weltraum", menue: "weltraum", fokus: "#inhalt [data-aktion=\"wr-spionage\"]", titel: "Spionage",
         text: "Mit dem Auge 👁 schickst du eine Spionagesonde zu einem Planeten. Der Bericht zeigt Rohstoffe, Schiffe auf den Startplätzen und Verteidigung – und ob sich ein Angriff lohnt." },
       { seite: "flotte/senden", hash: "flotte/senden", menue: "flotte", fokus: "#senden", titel: "Flotte senden",
