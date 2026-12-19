@@ -65,11 +65,18 @@
 
   /** Kampfschiff/Verteidigung? Zivilschiffe (gruppe !== "kampf") kämpfen nie (t33u). */
   function istKampf(x) { if (x.art !== "schiff") return true; var d = D().schiffNachId(x.id); return !!d && d.gruppe === "kampf"; }
-  function waffenProfil(waffen) {
-    return Object.keys(waffen).map(function (w) { var wt = D().waffentypNachId(w); return { id: w, anteil: waffen[w], e: wt.profil.energie, m: wt.profil.metall, durch: !!wt.ignoriertEnergie }; });
+  function waffenProfil(waffen, ignoriertEnergie) {
+    return Object.keys(waffen).map(function (w) { var wt = D().waffentypNachId(w); return { id: w, anteil: waffen[w], e: wt.profil.energie, m: wt.profil.metall, durch: !!(wt.ignoriertEnergie || ignoriertEnergie) }; });
+  }
+  function kostenSumme(k) {
+    return Object.keys(k || {}).reduce(function (s, r) { return s + (k[r] || 0); }, 0);
   }
   function gruppe(art, def, n, w) {
-    return { art: art, id: def.id, name: def.name, kosten: def.kosten, vorher: n, n: n, angriff: w.angriff, profil: waffenProfil(def.waffen),
+    var gE = w.grund ? (w.grund.energie != null ? w.grund.energie : (w.grund.schild != null ? w.grund.schild : w.energie)) : w.energie;
+    var gM = w.grund ? (w.grund.metall != null ? w.grund.metall : (w.grund.huelle != null ? w.grund.huelle : w.metall)) : w.metall;
+    return { art: art, id: def.id, name: def.name, kosten: def.kosten, kostenSumme: kostenSumme(def.kosten), vorher: n, n: n, angriff: w.angriff,
+      profil: waffenProfil(def.waffen, def.ignoriertEnergie), zielPrioritaet: def.zielPrioritaet || null, empWerfer: !!def.empWerfer,
+      grundEnergieJe: gE, grundMetallJe: gM,
       energieJe: w.energie, metallJe: w.metall, energie: w.energie * n, metall: w.metall * n, schutzschild: !!def.schutzschild, phase: def.phase || "orbit", emp: def.emp ? (w.empStufe || 0) : 0 };
   }
   function schiffGruppen(z, schiffe) {
@@ -126,27 +133,71 @@
     return out;
   }
 
-  function phase(A, B, schild) {
-    var runden = [], R = K().RUNDEN_JE_PHASE;
+  function phase(A, B, schild, phasenId) {
+    var k = K(), runden = [], R = k.RUNDEN_JE_PHASE;
     var empTreffer = emp(A, B, "angreifer").concat(emp(B, A, "verteidiger"));
+    var empWerferGefeuert = false, empWerferSpeicher = [];
     var lebt = function (l) { return l.filter(function (x) { return x.n > 0 && !x.schutzschild; }); };
     for (var r = 1; r <= R; r++) {
       var a = lebt(A), b = lebt(B);
       if (!a.length || !b.length) break;
+      // 0.41.0: Nach Runde 2 laden sich durch EMP-Werfer lahmgelegte Schilde überlebender Schiffe normal wieder auf
+      if (r === (k.EMP_WERFER_RUNDE || 2) + 1 && empWerferSpeicher.length) {
+        empWerferSpeicher.forEach(function (sp) {
+          if (sp.t.n > 0) sp.t.energie = Math.min(sp.t.n * sp.t.energieJe, sp.t.energie + sp.t.n * sp.anteil * sp.proSchiff);
+        });
+        empWerferSpeicher = [];
+      }
+      // 0.41.0: EMP-Werfer feuert einmalig pro Gefecht zu Beginn von Runde 2 (Bodenphase), wenn mindestens 1 überlebt hat
+      if (phasenId === "boden" && r === (k.EMP_WERFER_RUNDE || 2) && !empWerferGefeuert) {
+        var werferN = b.reduce(function (s, x) { return s + (x.empWerfer && x.n > 0 ? x.n : 0); }, 0);
+        if (werferN > 0) {
+          empWerferGefeuert = true;
+          var restEmp = werferN * (k.EMP_WERFER_ZIELE || 15), grenzeEmp = k.EMP_WERFER_GRENZE || 5000;
+          a.filter(function (t) { return t.n > 0 && !t.schutzschild && t.energieJe > 0 && t.grundEnergieJe <= grenzeEmp && t.energie > 1e-9; })
+            .sort(function (x, y) { return (y.grundEnergieJe - x.grundEnergieJe) || (y.grundMetallJe - x.grundMetallJe); })
+            .forEach(function (t) {
+              if (restEmp <= 0) return;
+              var getroffen = Math.min(restEmp, t.n), anteil = getroffen / t.n;
+              restEmp -= getroffen;
+              var energieWeg = t.energie * anteil;
+              empWerferSpeicher.push({ t: t, anteil: anteil, proSchiff: t.energie / t.n });
+              empTreffer.push({ seite: "verteidiger", art: "empwerfer", runde: r, von: "empwerfer", ziel: t.id, name: t.name, einheiten: Math.round(getroffen), energieWeg: rund(energieWeg) });
+              t.energie = Math.max(0, t.energie - energieWeg);
+            });
+        }
+      }
       var vorA = a.map(snap), vorB = b.map(snap);
       var dmg = new Map(), zugefuegt = { angreifer: { e: 0, m: 0 }, verteidiger: { e: 0, m: 0 } }, waffen = { angreifer: {}, verteidiger: {} };
+      var triff = function (gq, t, schuesse, aufB, seite) {
+        var s = schaden(gq.angriff, gq.profil, t), d = dmg.get(t) || { e: 0, m: 0, schild: aufB && schild };
+        d.e += schuesse * s.e; d.m += schuesse * s.m; dmg.set(t, d);
+        zugefuegt[seite].e += schuesse * s.e; zugefuegt[seite].m += schuesse * s.m;
+        gq.profil.forEach(function (w) { // Waffeneinsatz: Anteil der Schüsse + Schaden je Waffentyp
+          var ws = schaden(gq.angriff, [w], t), o = waffen[seite][w.id] || (waffen[seite][w.id] = { schuesse: 0, e: 0, m: 0 });
+          o.schuesse += schuesse * w.anteil; o.e += schuesse * ws.e; o.m += schuesse * ws.m;
+        });
+      };
       var feuer = function (von, ziele, aufB) {
         var summe = ziele.reduce(function (s, t) { return s + t.n; }, 0), seite = aufB ? "angreifer" : "verteidiger";
         von.forEach(function (gq) {
           if (!(gq.angriff > 0) || !gq.profil.length) return;
-          ziele.forEach(function (t) {
-            var schuesse = gq.n * t.n / summe, s = schaden(gq.angriff, gq.profil, t), d = dmg.get(t) || { e: 0, m: 0, schild: aufB && schild };
-            d.e += schuesse * s.e; d.m += schuesse * s.m; dmg.set(t, d);
-            zugefuegt[seite].e += schuesse * s.e; zugefuegt[seite].m += schuesse * s.m;
-            gq.profil.forEach(function (w) { // Waffeneinsatz: Anteil der Schüsse + Schaden je Waffentyp
-              var ws = schaden(gq.angriff, [w], t), o = waffen[seite][w.id] || (waffen[seite][w.id] = { schuesse: 0, e: 0, m: 0 });
-              o.schuesse += schuesse * w.anteil; o.e += schuesse * ws.e; o.m += schuesse * ws.m;
+          if (gq.zielPrioritaet === "groesste") {
+            // 0.41.0 Antimaterie-Kanone: zielt gezielt auf die größten lebenden gegnerischen Schiffe zuerst (Grund-Metallhülle, dann Baukosten)
+            var prio = ziele.slice().sort(function (x, y) { return (y.grundMetallJe - x.grundMetallJe) || (y.kostenSumme - x.kostenSumme); });
+            var restS = gq.n;
+            prio.forEach(function (t, ti) {
+              if (restS <= 0) return;
+              var s = schaden(gq.angriff, gq.profil, t);
+              var noetig = ti === prio.length - 1 ? restS : (s.m > 1e-9 ? Math.ceil(t.metall / s.m) : restS);
+              var schuesse = Math.min(restS, noetig);
+              restS -= schuesse;
+              triff(gq, t, schuesse, aufB, seite);
             });
+            return;
+          }
+          ziele.forEach(function (t) {
+            triff(gq, t, gq.n * t.n / summe, aufB, seite);
           });
         });
       };
@@ -202,7 +253,7 @@
     var angreifer = alleA.filter(istKampf), zivilA = alleA.filter(function (x) { return !istKampf(x); });
     var alleV = schiffGruppen(z, vt.startplatz).concat(p.solarsatelliten > 0 ? [gruppe("schiff", D().schiffNachId("solarsatellit"), p.solarsatelliten, SS.kern.werft.werte(z, D().schiffNachId("solarsatellit")))] : []);
     var orbitV = alleV.filter(istKampf).concat(defGruppen(z, p, "orbit")), zivilV = alleV.filter(function (x) { return !istKampf(x); });
-    var r1 = phase(angreifer, orbitV, null);
+    var r1 = phase(angreifer, orbitV, null, "orbit");
     var aKampfNach1 = angreifer.some(function (x) { return x.n > 0; });
     var orbitVerloren = aKampfNach1 && !orbitV.some(function (x) { return x.n > 0 && !x.schutzschild; });
     if (orbitVerloren) zivilV.forEach(function (x) { x.n = 0; }); // Verteidiger-Zivil im Orbit ungeschützt → vernichtet
@@ -211,7 +262,7 @@
     var schild = schilde.length ? { energie: schilde.reduce(function (s, x) { return s + x.energie; }, 0), start: 0 } : null;
     if (schild) schild.start = schild.energie;
     var restAngreifer = aKampfNach1;
-    var r2 = restAngreifer ? phase(angreifer, boden, schild) : [];
+    var r2 = restAngreifer ? phase(angreifer, boden, schild, "boden") : [];
     var aKampfRest = angreifer.some(function (x) { return x.n > 0; });
     if (!aKampfRest) zivilA.forEach(function (x) { x.n = 0; }); // Totalverlust → Zivilschiffe der Angriffsflotte vernichtet
     angreifer = angreifer.concat(zivilA); orbitV = orbitV.concat(zivilV);

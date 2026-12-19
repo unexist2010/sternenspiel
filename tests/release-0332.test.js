@@ -13,7 +13,7 @@ function neu() {
 
 test("0.33.2: Maschinen-Nest entfernt, 9 Anlagen, Salvenwerfer behält die id raketenbatterie, gatling bleibt", () => {
   const { D } = neu();
-  assert.equal(D.verteidigung.length, 9);
+  assert.equal(D.verteidigung.length, 11);
   assert.equal(D.verteidigung.length, D.VERTEIDIGUNG_ANZAHL_SOLL);
   assert.equal(D.verteidigungNachId("maschinennest"), null);
   const s = D.verteidigungNachId("raketenbatterie");

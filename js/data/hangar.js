@@ -88,7 +88,9 @@
     kleine_drohne: "Kleine Drohne", schwere_drohne: "Schwere Drohne", mittlere_drohne: "Mittlere Drohne",
     schlachtschiff: "Schlacht\u00adschiff", schlachtkreuzer: "Schlacht\u00adkreuzer", massengutfrachter: "Massengut\u00adfrachter",
     treibstofftanker: "Treibstoff\u00adtanker", spionagesonde: "Spionage\u00adsonde", wracksammler: "Wrack\u00adsammler",
-    bodensammler: "Boden\u00adsammler", kolonieschiff: "Kolonie\u00adschiff", solarsatellit: "Solar\u00adsatellit", traeger: "Träger"
+    bodensammler: "Boden\u00adsammler", kolonieschiff: "Kolonie\u00adschiff", solarsatellit: "Solar\u00adsatellit", traeger: "Träger",
+    raketenbatterie: "Salven\u00adwerfer", ionengeschuetz: "Ionen-\u00adGeschütz", antimateriekanone: "Antimaterie-\u00adKanone",
+    schildkuppel: "Schild\u00adkuppel", festungsschild: "Festungs\u00adschild", orbitalverteidigungsplattform: "Orbital\u00adplattform"
   });
   SS.DATEN.hangarNachId = function (id) { return SS.DATEN.hangars.filter(function (x) { return x.id === id; })[0] || null; };
   /** Hangar, in dem ein Schiff steht (oder null). */
@@ -96,4 +98,41 @@
     return SS.DATEN.hangars.filter(function (x) { return x.quer.some(function (s) { return s.id === schiffId; }); })[0] || null;
   };
   SS.DATEN.hangarBild = function (h, quadrat) { return "assets/hangar/hangar-" + h.id + (quadrat ? "-quadrat" : "") + ".webp"; };
+
+  // 0.41.0 (Sandro t193u): Verteidigungs-Stellungen (D1, D2, S) – PC 1280×720 (Konzept C), Handy 1024×1024 (Konzept 1).
+  SS.DATEN.verteidigungHangars = f([
+    { id: "d1", tab: "D1", name: "Leichte Verteidigung", raster: "r2",
+      quer: [
+        { id: "ionengeschuetz",  cx: 21, oben: 51, boden: 89, hit: [2, 53, 39, 36] },
+        { id: "raketenbatterie", cx: 26, oben: 13, boden: 41, hit: [12, 16, 27, 25] },
+        { id: "laserturm",       cx: 71, oben: 16, boden: 41, hit: [58, 19, 27, 22] },
+        { id: "pulslaser",       cx: 75, oben: 51, boden: 89, hit: [56, 53, 41, 36] }],
+      quadrat: { reihe: ["raketenbatterie", "laserturm", "ionengeschuetz", "pulslaser"], lage: {
+        raketenbatterie: { cx: 24, oben: 16, boden: 39, hit: [5, 19, 36, 20] },
+        laserturm:       { cx: 76, oben: 18, boden: 39, hit: [58, 21, 36, 18] },
+        ionengeschuetz:  { cx: 22, oben: 52, boden: 83, hit: [1, 55, 44, 28] },
+        pulslaser:       { cx: 76, oben: 52, boden: 83, hit: [55, 55, 44, 28] } } } },
+    { id: "d2", tab: "D2", name: "Schwere Verteidigung", raster: "r2",
+      quer: [
+        { id: "plasmaturm",        cx: 22, oben: 48, boden: 89, hit: [1, 52, 41, 37] },
+        { id: "magnetkanone",      cx: 31, oben: 10, boden: 37, hit: [18, 12, 29, 25] },
+        { id: "antimateriekanone", cx: 67, oben: 7,  boden: 36, hit: [55, 9, 23, 27] },
+        { id: "empwerfer",         cx: 75, oben: 36, boden: 89, hit: [55, 39, 43, 50] }],
+      quadrat: { reihe: ["magnetkanone", "antimateriekanone", "plasmaturm", "empwerfer"], lage: {
+        magnetkanone:      { cx: 30, oben: 15, boden: 38, hit: [10, 18, 38, 20] },
+        antimateriekanone: { cx: 73, oben: 11, boden: 38, hit: [55, 14, 33, 24] },
+        plasmaturm:        { cx: 21, oben: 53, boden: 86, hit: [1, 56, 43, 30] },
+        empwerfer:         { cx: 74, oben: 44, boden: 87, hit: [49, 47, 50, 40] } } } },
+    { id: "s", tab: "S", name: "Spezial", raster: "r3",
+      quer: [
+        { id: "schildkuppel",                  cx: 25, oben: 43, boden: 70, hit: [15, 46, 21, 24] },
+        { id: "orbitalverteidigungsplattform", cx: 49, oben: 13, boden: 35, hit: [37, 16, 25, 19] },
+        { id: "festungsschild",                cx: 70, oben: 32, boden: 72, hit: [51, 36, 39, 36] }],
+      quadrat: { reihe: ["schildkuppel", "orbitalverteidigungsplattform", "festungsschild"], lage: {
+        schildkuppel:                  { cx: 23, oben: 46, boden: 68, hit: [10, 49, 25, 19] },
+        orbitalverteidigungsplattform: { cx: 50, oben: 21, boden: 40, hit: [34, 24, 33, 16] },
+        festungsschild:                { cx: 74, oben: 38, boden: 70, hit: [52, 41, 45, 29] } } } }
+  ]);
+  SS.DATEN.verteidigungHangarNachId = function (id) { return SS.DATEN.verteidigungHangars.filter(function (x) { return x.id === id; })[0] || null; };
+  SS.DATEN.verteidigungHangarBild = function (h, quadrat) { return "assets/hangar/verteidigung-" + h.id + (quadrat ? "-quadrat" : "") + ".webp"; };
 })(typeof globalThis !== "undefined" ? globalThis : this);

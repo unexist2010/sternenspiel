@@ -16,7 +16,7 @@
   }
 
   // Programmversion: muss mit <html data-version> und den ?v=-Parametern in index.html übereinstimmen (Cache-Schutz).
-  SS.VERSION = "0.40.0";
+  SS.VERSION = "0.41.0";
 
   SS.BALANCE = tiefFrieren({
     // Version des Spielstand-Formats (für Migrationen in späteren Kapiteln)
@@ -203,6 +203,9 @@
       PLANETENSCHILD_COOLDOWN: false, // FEST (Sandro t27u): Schildkuppel/Festungsschild kein Cooldown, nach jedem Angriff automatisch wieder aktiv
       EMP_GRENZE_JE_STUFE: 1000,   // 0.17.0 (Sandro t47u): EMP trifft nur Einheiten mit Energiehülle ≤ 1.000 × EMP-Stufe (ANNAHME)
       EMP_ZIELE_JE_STUFE: 25,      // … bis 25 Einheiten je Titan und EMP-Stufe (ANNAHME)
+      EMP_WERFER_RUNDE: 2,         // 0.41.0 (Sandro t193u): EMP-Werfer feuert einmalig zu Beginn von Runde 2 (Bodenphase)
+      EMP_WERFER_ZIELE: 15,        // … bis 15 gegnerische Schiffe je lebendem EMP-Werfer
+      EMP_WERFER_GRENZE: 5000,     // … nur Schiffstypen mit Grund-Energiehülle ≤ 5.000 (bis Träger/Schlachtschiff, nicht Koloss/Titan)
       PLATTFORM_ZERSTOERER: ["titan"] // FEST (Sandro t27u): Orbitalplattformen kommen nach Angriff zu 100 % wieder (wie OGame-Mond), außer ein überlebendes sehr großes Schiff (Liste, ANNAHME: nur Titan) war dabei
     },
 

@@ -7,7 +7,7 @@ const fs = require("fs");
 const path = require("path");
 const { ladeSpiel } = require("./lade-spiel");
 const ROOT = path.join(__dirname, "..");
-const BODEN = ["raketenbatterie", "laserturm", "pulslaser", "magnetkanone", "ionengeschuetz", "plasmaturm", "schildkuppel", "festungsschild"];
+const BODEN = ["raketenbatterie", "laserturm", "pulslaser", "magnetkanone", "ionengeschuetz", "plasmaturm", "antimateriekanone", "empwerfer", "schildkuppel", "festungsschild"];
 
 function pngGroesse(datei) {
   const b = fs.readFileSync(datei);
@@ -39,7 +39,7 @@ test("0.33.3: Orbitalverteidigungsplattform behält ihre Stufenbilder, Maschinen
   for (const [n, st] of erwartet) assert.equal(D.verteidigungBild(o, n), "assets/schiffe/orbitalverteidigungsplattform-" + st + ".png");
   for (let i = 1; i <= 6; i++) assert.ok(fs.existsSync(path.join(ROOT, "assets/schiffe/orbitalverteidigungsplattform-" + i + ".png")));
   assert.equal(D.verteidigungNachId("maschinennest"), null);
-  assert.equal(D.verteidigung.length, 9);
+  assert.equal(D.verteidigung.length, 11);
 });
 
 test("0.33.3: Seite Verteidigung zeigt 200×200-Bild wie die Werft, Schildkuppel und Festungsschild sind verschiedene Dateien", () => {

@@ -85,7 +85,71 @@
       return berichtHtml(letzterBericht);
     }
 
-    function seite() {
+    /* ---------- 0.41.0: Verteidigungs-Stellungen / Hangar-Ansicht (PC: Konzept C · Handy: Konzept 1) ---------- */
+    var HANGAR_KARTE_BREITE = { 2: 30, 3: 30, 4: 23.2 };
+    function kartenMitten(cxs, w, gap) {
+      var pos = cxs.slice(), n = pos.length, i, lo = w / 2 + 0.8, hi = 100 - w / 2 - 0.8;
+      for (i = 0; i < n; i++) pos[i] = Math.max(i ? pos[i - 1] + w + gap : lo, pos[i]);
+      pos[n - 1] = Math.min(pos[n - 1], hi);
+      for (i = n - 2; i >= 0; i--) pos[i] = Math.min(pos[i], pos[i + 1] - w - gap);
+      if (pos[0] < lo) { var d = lo - pos[0]; for (i = 0; i < n; i++) pos[i] += d; }
+      return pos.map(function (x) { return Math.round(x * 10) / 10; });
+    }
+    function pz(v) { return v + "%"; }
+    function hangarTierWahl(zz) {
+      var t = (zz.einstellungen || {}).vertHangar;
+      return D.verteidigungHangarNachId && D.verteidigungHangarNachId(t) ? t : D.verteidigungHangars[0].id;
+    }
+    function hangarKarte(d, lage, mitte, breite, reihenIndex) {
+      var zz = z(), pp = p(), master = VT.istMaster(zz), vorOk = VT.voraussetzungenOk(zz, pp, d);
+      var anz = VT.anzahl(pp, d.id), freiN = VT.frei(pp, d);
+      var laeuft = (pp.verteidigungsauftraege || []).some(function (a) { return a.id === d.id; });
+      var kopf = "<span class=\"wh-name\"><button type=\"button\" class=\"wh-name-knopf\" data-aktion=\"vert-hangar-fokus\" data-id=\"" + d.id + "\">" + esc((D.hangarTrennung && D.hangarTrennung[d.id]) || d.name) + "</button>" + h.infoKnopf("verteidigung", d.id, d.name) + "</span>";
+      var stil = " style=\"--l:" + pz(mitte) + ";--w:" + pz(breite) + ";--qo:" + reihenIndex + "\"";
+      var fehlt = VT.voraussetzungen(zz, pp, d).filter(function (x) { return !x.ok; }).map(function (x) { return esc(x.name) + " " + x.stufe; });
+      var zeit = master ? "sofort <span class=\"master-marke\">Master</span>" : "je Stück " + F.dauer(VT.stueckMs(zz, pp, d));
+      var voll = !!(d.max && freiN === 0);
+      var aktion = voll
+        ? "<span class=\"wh-zeile\"><span class=\"wh-gebaut\">✔ " + (anz >= d.max ? "Bereits gebaut" : "Im Bau") + " (max. " + d.max + ")</span></span>"
+        : "<span class=\"wh-zeile\"><input class=\"wh-eingabe\" type=\"number\" min=\"1\" step=\"1\" value=\"1\"" + (d.max ? " max=\"" + freiN + "\"" : "") + " inputmode=\"numeric\" data-def-menge=\"" + d.id + "\" aria-label=\"Menge " + esc(d.name) + "\">" +
+          "<button class=\"knopf klein wh-max\" type=\"button\" data-aktion=\"def-max\" data-id=\"" + d.id + "\" title=\"Höchstmenge, die du dir leisten kannst\">max</button>" +
+          "<button class=\"knopf primaer wh-bauen\" type=\"button\" data-aktion=\"def-bauen\" data-id=\"" + d.id + "\">" + (master ? "Sofort" : "Bauen") + "</button></span>";
+      return "<div class=\"wh-karte" + (laeuft ? " im-bau" : "") + (!vorOk && !voll ? " gesperrt" : "") + (voll ? " gebaut" : "") + "\" data-hangar-def=\"" + d.id + "\"" + stil + ">" + kopf + aktion +
+        (voll ? "" : "<span class=\"wh-kosten\" data-def-kosten-fuer=\"" + d.id + "\">" + h.kostenHtml(d.kosten) + (master ? " <span class=\"master-marke\">kostenlos</span>" : "") + "</span>" +
+          (vorOk ? "<span class=\"wh-zeit\">" + zeit + (d.max ? " · max. " + d.max : "") + "</span>" :
+            "<span class=\"wh-zeit wh-fehlt\" title=\"Voraussetzungen fehlen\">🔒 " + (master ? "(Master) " : "") + "fehlt: " + fehlt.join(", ") + "</span>")) +
+        "<span class=\"grund hinweis\"></span></div>";
+    }
+    function hangarBox() {
+      var zz = z(), pp = p(), tier = hangarTierWahl(zz), H = D.verteidigungHangarNachId(tier), quer = H.quer, n = quer.length;
+      var w = HANGAR_KARTE_BREITE[n] || (96 / n), mitten = kartenMitten(quer.map(function (x) { return x.cx; }), w, 0.9);
+      var imBau = {};
+      (pp.verteidigungsauftraege || []).forEach(function (a) { imBau[a.id] = (imBau[a.id] || 0) + Math.max(0, a.menge - (a.fertig || 0)); });
+      var tabs = "<div class=\"wh-tabs\" role=\"tablist\" aria-label=\"Verteidigungs-Stellungen\" id=\"vert-hangar-tabs\">" + D.verteidigungHangars.map(function (x) {
+        var an = x.id === tier, bau = x.quer.some(function (q) { return imBau[q.id]; });
+        return "<button type=\"button\" role=\"tab\" class=\"knopf klein" + (an ? " aktiv" : "") + "\" aria-selected=\"" + an + "\" data-aktion=\"vert-hangar-tier\" data-tier=\"" + x.id + "\" title=\"" + esc(x.name) + "\">" + x.tab + (bau ? "<span class=\"wh-tab-bau\" title=\"Anlagen im Bau\"></span>" : "") + "</button>";
+      }).join("") + "</div>";
+      var buehne = "", karten = "";
+      quer.forEach(function (q, i) {
+        var d = D.verteidigungNachId(q.id), ql = H.quadrat.lage[q.id], qi = H.quadrat.reihe.indexOf(q.id), hq = q.hit, hh = ql.hit, anz = VT.anzahl(pp, q.id);
+        var vars = "--x:" + pz(q.cx) + ";--y:" + pz(q.oben) + ";--qx:" + pz(ql.cx) + ";--qy:" + pz(ql.schild != null ? ql.schild : ql.oben);
+        buehne += "<span class=\"wh-kegel\" data-hangar-def=\"" + q.id + "\" style=\"--x:" + pz(q.cx) + ";--y:" + pz(q.boden) + ";--b:" + pz(hq[2] + 2) + ";--qx:" + pz(ql.cx) + ";--qy:" + pz(ql.boden) + ";--qb:" + pz(hh[2] * 0.84) + "\"></span>" +
+          "<button type=\"button\" class=\"wh-klick\" data-aktion=\"vert-hangar-fokus\" data-id=\"" + q.id + "\" data-hangar-def=\"" + q.id + "\" aria-label=\"" + esc(d.name) + " auswählen, Menge eingeben\" style=\"" +
+          "--hx:" + pz(hq[0]) + ";--hy:" + pz(hq[1]) + ";--hw:" + pz(hq[2]) + ";--hh:" + pz(hq[3]) + ";--qhx:" + pz(hh[0]) + ";--qhy:" + pz(hh[1]) + ";--qhw:" + pz(hh[2]) + ";--qhh:" + pz(hh[3]) + "\"></button>" +
+          "<span class=\"wh-anzahl\" data-hangar-def=\"" + q.id + "\" style=\"" + vars + "\" title=\"" + esc(d.name) + ": vorhanden" + (d.max ? " (max. " + d.max + ")" : "") + (imBau[q.id] ? " (+" + F.zahl(imBau[q.id]) + " im Bau)" : "") + "\">" +
+          "<b data-def-anzahl=\"" + q.id + "\">" + F.zahl(anz) + "</b>" + (d.max ? "<small class=\"wh-cap\">/" + d.max + "</small>" : "") + (imBau[q.id] ? "<small class=\"wh-plus\">+" + F.zahl(imBau[q.id]) + "</small>" : "") + "</span>";
+        karten += hangarKarte(d, q, mitten[i], w, qi);
+      });
+      return "<section class=\"box werft-hangar vert-hangar\" id=\"vert-hangar\" data-tier=\"" + tier + "\">" +
+        "<div class=\"box-kopf\"><span>Verteidigung · " + esc(H.name) + "</span><span class=\"wh-tipp\">Anlage antippen → Menge eingeben</span></div>" + tabs +
+        "<div class=\"wh-halle n" + n + " " + H.raster + "\">" +
+        "<div class=\"wh-buehne\"><picture><source media=\"(max-width: 1023px)\" srcset=\"" + D.verteidigungHangarBild(H, true) + "\" width=\"1024\" height=\"1024\">" +
+        "<img class=\"wh-bild\" src=\"" + D.verteidigungHangarBild(H, false) + "\" alt=\"" + esc(H.name) + "\" width=\"1280\" height=\"720\" decoding=\"async\"></picture>" + buehne + "</div>" +
+        "<div class=\"wh-karten\">" + karten + "</div></div></section>";
+    }
+
+    function seite(opt) {
+      opt = opt || {};
       var zz = z(), pp = p(), st = VT.vwStufe(pp), master = VT.istMaster(zz);
       if (!(st > 0)) {
         return h.box("Verteidigung", "<p class=\"forschung-fehlt\" id=\"def-hinweis\"><b>Verteidigungswerft bauen</b> – Verteidigungsanlagen und die Orbitalverteidigungsplattform werden in der Verteidigungswerft gebaut (Stufe 1 nötig, auch im Master-Modus).</p>" +
@@ -102,6 +166,14 @@
         "Schiffe im Hangar sind geschützt und rücken erst nach dem Kampf auf freie Startplätze nach.</p>" +
         (master ? "<p class=\"hinweis\">Master: sofort und kostenlos, Voraussetzungen ignoriert (Verteidigungswerft bleibt Pflicht).</p>" : ""), "", " id=\"def-info\"");
       var einst = zz.einstellungen || {}, nurBaubar = !!einst.vertNurBaubar, zu = einst.vertGruppenZu && typeof einst.vertGruppenZu === "object" ? einst.vertGruppenZu : {};
+      // 0.41.0: Stellung-Ansicht (Hangar) ist Standard; „Liste“ = bisherige Kacheln. Retro-Ansicht bleibt immer die Liste.
+      var alsHangar = !opt.liste && D.verteidigungHangars && einst.vertAnsicht !== "liste";
+      var umschalter = opt.liste || !D.verteidigungHangars ? "" : "<div class=\"wh-ansicht\" role=\"group\" aria-label=\"Darstellung\">" +
+        "<button type=\"button\" class=\"knopf klein" + (alsHangar ? " aktiv" : "") + "\" aria-pressed=\"" + alsHangar + "\" data-aktion=\"vert-ansicht\" data-wert=\"hangar\">Stellung</button>" +
+        "<button type=\"button\" class=\"knopf klein" + (!alsHangar ? " aktiv" : "") + "\" aria-pressed=\"" + !alsHangar + "\" data-aktion=\"vert-ansicht\" data-wert=\"liste\">Liste</button></div>";
+      if (alsHangar) {
+        return "<div class=\"klassen-leiste\" id=\"vert-leiste\">" + umschalter + "</div>" + hangarBox() + "<div class=\"zwei-spalten\">" + auftragBox(true) + info + "</div>" + waffenTabelle() + simulator();
+      }
       var gruppen = D.verteidigungGruppen.map(function (gr) {
         var liste = D.verteidigung.filter(function (d) { return d.gruppe === gr.id; });
         var gezeigt = nurBaubar ? liste.filter(function (d) { return master || VT.voraussetzungenOk(zz, pp, d); }) : liste;
@@ -112,7 +184,7 @@
           "<summary class=\"box-kopf\"><span>" + esc(gr.name) + "</span><span class=\"box-zahl\">" + zahl + "</span></summary>" +
           "<div class=\"box-inhalt\">" + inhalt + "</div></details>";
       }).join("");
-      var leiste = "<div class=\"klassen-leiste\" id=\"vert-leiste\"><label class=\"klassen-filter\"><input type=\"checkbox\" data-aktion=\"vert-filter\"" + (nurBaubar ? " checked" : "") + "> Nicht baubare ausblenden</label></div>";
+      var leiste = "<div class=\"klassen-leiste\" id=\"vert-leiste\">" + umschalter + "<label class=\"klassen-filter\"><input type=\"checkbox\" data-aktion=\"vert-filter\"" + (nurBaubar ? " checked" : "") + "> Nicht baubare ausblenden</label></div>";
       return leiste + gruppen + "<div class=\"zwei-spalten\">" + auftragBox(true) + info + "</div>" + waffenTabelle() + simulator(); // 0.38.0: Aufträge/Status unter der Liste
     }
 
@@ -135,6 +207,6 @@
       if (art === "vert-stand") return a ? F.zahl(Math.min(a.menge, Math.max(a.fertig, Math.floor((t - a.start) / a.stueckMs)))) + " / " + F.zahl(a.menge) + " fertig · je " + F.dauer(a.stueckMs) + " · Ende " + F.uhrzeit(a.ende) : "";
       return undefined;
     }
-    return { seite: seite, auftragBox: auftragBox, info: info, live: live, simuliere: simuliere };
+    return { seite: seite, auftragBox: auftragBox, info: info, live: live, simuliere: simuliere, kartenMitten: kartenMitten };
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -21,7 +21,7 @@ function stand(opt) {
   return z;
 }
 function werftHtml(z) { return SS.ui.werft(helfer(z, z.planeten[0])).seite({ liste: true }); } // 0.40.0: Kachel-Liste (Retro / „Liste“)
-function vertHtml(z) { return SS.ui.verteidigung(helfer(z, z.planeten[0])).seite(); }
+function vertHtml(z) { return SS.ui.verteidigung(helfer(z, z.planeten[0])).seite({ liste: true }); } // 0.41.0: Kachel-Liste (Retro / „Liste“)
 
 test("Werft: Klassen sind einklappbare details mit Kopf und Anzahl", () => {
   const html = werftHtml(stand({}));

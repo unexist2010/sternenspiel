@@ -26,7 +26,7 @@
   "use strict";
   var SS = (g.SS = g.SS || {});
   SS.DATEN = SS.DATEN || {};
-  SS.DATEN.VERTEIDIGUNG_ANZAHL_SOLL = 9; // 8 Boden (Sandro, 0.33.2 ohne Maschinen-Nest) + Orbitalverteidigungsplattform
+  SS.DATEN.VERTEIDIGUNG_ANZAHL_SOLL = 11; // 10 Boden (0.41.0: + Antimaterie-Kanone, EMP-Werfer) + Orbitalverteidigungsplattform
 
   SS.DATEN.verteidigungGruppen = Object.freeze([
     { id: "geschuetz", name: "Bodengeschütze" },
@@ -66,6 +66,19 @@
       vor: { verteidigungswerft: 8, forschung: [V("plasma", 7)] },
       beschreibung: "Stärkste Bodenwaffe – ausgewogen gegen beide Hüllen.",
       info: "OGame-Plasmawerfer." },
+    { id: "antimateriekanone", name: "Antimaterie-Kanone", gruppe: "geschuetz", phase: "boden",
+      kosten: { metall: 180000, silizium: 150000, rohoel: 90000, kunststoff_t3: 1500 },
+      huelle: "verbund", waffen: { plasma: 1 }, angriff: 14000, energie: 6000,
+      ignoriertEnergie: true, zielPrioritaet: "groesste",
+      vor: { verteidigungswerft: 10, forschung: [V("plasma", 9), V("waffen", 8), V("energie", 10)] },
+      beschreibung: "Schwerstes Bodengeschütz – zielt auf Großkampfschiffe und durchschlägt Energiehüllen.",
+      info: "Zielt immer zuerst auf die größten lebenden gegnerischen Schiffe (Titan → Koloss → Schlachtschiff …) und ignoriert wie die Railgun die Energiehülle direkt auf die Metallhülle. Verwendet derzeit Kunststoff T3 statt Antimaterie, bis Antimaterie im Spiel produziert werden kann." },
+    { id: "empwerfer", name: "EMP-Werfer", gruppe: "geschuetz", phase: "boden",
+      kosten: { metall: 60000, silizium: 80000, rohoel: 25000, kunststoff_t2: 1500 },
+      huelle: "verbund", waffen: {}, angriff: 0, energie: 3000, empWerfer: true,
+      vor: { verteidigungswerft: 8, forschung: [V("ionen", 8), V("energie", 8)] },
+      beschreibung: "Legt in Runde 2 die Energiehüllen gegnerischer Schiffe bis 5.000 Schild lahm.",
+      info: "Kein regulärer Angriff. Überlebt mindestens ein EMP-Werfer Runde 1 der Bodenphase, feuert er zu Beginn von Runde 2 einmalig pro Gefecht: je lebendem EMP-Werfer wird die Energiehülle von bis zu 15 gegnerischen Schiffen (Grund-Energiehülle ≤ 5.000, größte zuerst – bis Träger/Schlachtschiff, nicht Koloss/Titan) für Runde 2 auf 0 gesetzt. Zu Beginn von Runde 3 laden sich die Schilde der betroffenen überlebenden Schiffe normal wieder auf." },
     { id: "schildkuppel", name: "Schildkuppel", gruppe: "schild", phase: "boden", kosten: { metall: 10000, silizium: 10000 },
       huelle: "leichtmetall", waffen: {}, angriff: 0, energie: 2000, schutzschild: true, max: 1,
       vor: { verteidigungswerft: 1, forschung: [V("schild", 2)] },
@@ -85,7 +98,7 @@
       beschreibung: "Kämpft in Phase 1 im Orbit zusammen mit der Flotte.",
       info: "Seit 0.12.0 Verteidigung statt Schiff (zählt nicht mehr zu den Schiffen). Begrenzte Waffenslots: 2, ab Computer 10 drei Freie Bestückung folgt später; jetzt fest 50 % Ionen / 50 % Railgun (ANNAHME)." }
   ];
-  var PNG_FREIGEGEBEN = { raketenbatterie: 1, laserturm: 1, pulslaser: 1, magnetkanone: 1, ionengeschuetz: 1, plasmaturm: 1, schildkuppel: 1, festungsschild: 1 };
+  var PNG_FREIGEGEBEN = { raketenbatterie: 1, laserturm: 1, pulslaser: 1, magnetkanone: 1, ionengeschuetz: 1, plasmaturm: 1, antimateriekanone: 1, empwerfer: 1, schildkuppel: 1, festungsschild: 1 };
   SS.DATEN.verteidigungPngFreigegeben = Object.freeze(Object.keys(PNG_FREIGEGEBEN));
   L.forEach(function (d) {
     // 0.33.3 (Sandro pt141u): die 8 Bodenanlagen haben fertige PNG-Bilder (400×400 wie die Schiffe); Orbitalplattform bleibt bei den Stufenbildern (schiffe.js).

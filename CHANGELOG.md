@@ -1,5 +1,19 @@
 # Changelog – Sternenspiel
 
+## [0.41.0] – 2026-12-19 – Verteidigungs-Stellungen (PC + Handy), Antimaterie-Kanone & EMP-Werfer
+
+- **Zwei neue Verteidigungsanlagen (gesamt 11 Anlagen, 10 Boden + Orbitalverteidigungsplattform):**
+  - **Antimaterie-Kanone** (`antimateriekanone`, D2): schwerstes Bodengeschütz (180.000 Metall, 150.000 Silizium, 90.000 Rohöl, 1.500 Kunststoff T3; Verbundpanzer, 14.000 Angriff, 6.000 Energiehülle, Verteidigungswerft 10 + Plasma 9 / Waffen 8 / Energie 10). Zielt im Kampf gezielt auf die größten lebenden gegnerischen Schiffe zuerst (Titan → Koloss → Schlachtschiff …) und durchschlägt wie die Railgun die Energiehülle direkt auf die Metallhülle. Verwendet Kunststoff T3 statt Antimaterie, bis Antimaterie produziert werden kann.
+  - **EMP-Werfer** (`empwerfer`, D2): schwere Spezialanlage (60.000 Metall, 80.000 Silizium, 25.000 Rohöl, 1.500 Kunststoff T2; Verbundpanzer, 0 Angriff, 3.000 Energiehülle, Verteidigungswerft 8 + Ionen 8 / Energie 8). Feuert einmalig pro Gefecht zu Beginn von **Runde 2** der Bodenphase (sofern mind. 1 EMP-Werfer Runde 1 überlebt) und setzt für Runde 2 die Energiehülle von bis zu 15 gegnerischen Schiffen je lebendem EMP-Werfer mit Grund-Energiehülle ≤ 5.000 (bis Träger/Schlachtschiff, nicht Koloss/Titan; größte zuerst) auf 0. Zu Beginn von **Runde 3** laden sich die Schilde der betroffenen überlebenden Schiffe normal wieder auf. Im Kampfbericht getrennt vom Titan-EMP protokolliert.
+  - Neue 400×400-Einzelbilder (`assets/verteidigung/antimateriekanone.png`, `assets/verteidigung/empwerfer.png`).
+- **Verteidigungs-Hangar / Stellungen (PC + Handy, analog Werft 0.40.0):**
+  - Drei Reiter **D1** (Leichte Verteidigung), **D2** (Schwere Verteidigung) und **S** (Spezial) mit freigegebenen WebP-Bildern (PC 1280×720, Handy 1024×1024). Gewählter Reiter wird im Spielstand gemerkt.
+  - **PC (ab 1024 px, Konzept C):** Querbild mit Anzahl-Plaketten, Glaskarten unten im Bild (Name, Info, Zahlenfeld, „max“, „Bauen“, Kostenvorschau × Menge, Bauzeit), Lichtkegel beim Antippen/Hovern.
+  - **Handy/Tablet (bis 1023 px, Konzept 1):** Quadratisches Bild mit Plaketten, Karten darunter in gleicher Anordnung (2×2 bei D1/D2, 3 Spalten bei S).
+  - Bei Schildkuppel und Festungsschild (`max: 1`) wird nach dem Bau „✔ Bereits gebaut (max. 1)“ angezeigt.
+  - Umschalter **Stellung | Liste**; Verteidigungs-Aufträge, Status, Waffen-Tabelle und Kampf-Simulator bleiben darunter erhalten. Die Retro-Ansicht bleibt bei der bisherigen Liste.
+- Tests: `tests/release-0410.test.js`, Playtest `tests/playtest-verteidigung-0410.js` (1366×768, 390×844).
+
 ## [0.40.0] – 2026-12-16 – Werft-Hangars (PC + Handy)
 
 - Werft zeigt die Schiffe jetzt in sechs Hangar-Hallen mit Reitern **T1 · T2 · T3 · T4 · T5 · S** (freigegebene Bilder, als WebP: 84–165 KB je Bild statt 1–1,5 MB PNG).

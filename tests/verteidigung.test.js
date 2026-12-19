@@ -17,8 +17,8 @@ const ALLE_FO = { energie: 20, laser: 20, ionen: 20, plasma: 20, emp: 20, waffen
 
 test("Daten: 9 Anlagen (8 Boden + Orbitalplattform, ohne Maschinen-Nest), Gruppen, Bilder, gültige Bezüge", () => {
   const { D } = setup();
-  assert.equal(D.verteidigung.length, D.VERTEIDIGUNG_ANZAHL_SOLL); assert.equal(D.verteidigung.length, 9);
-  gleich(D.verteidigung.map((d) => d.id).sort(), ["festungsschild", "ionengeschuetz", "laserturm", "magnetkanone", "orbitalverteidigungsplattform", "plasmaturm", "pulslaser", "raketenbatterie", "schildkuppel"]);
+  assert.equal(D.verteidigung.length, D.VERTEIDIGUNG_ANZAHL_SOLL); assert.equal(D.verteidigung.length, 11);
+  gleich(D.verteidigung.map((d) => d.id).sort(), ["antimateriekanone", "empwerfer", "festungsschild", "ionengeschuetz", "laserturm", "magnetkanone", "orbitalverteidigungsplattform", "plasmaturm", "pulslaser", "raketenbatterie", "schildkuppel"]);
   assert.equal(D.verteidigungNachId("maschinennest"), null);
   assert.equal(D.verteidigungNachId("raketenbatterie").name, "Salvenwerfer");
   assert.ok(D.waffentypNachId("gatling"), "Waffentyp gatling bleibt für Schiffe");

@@ -6,7 +6,7 @@ const path = require("path");
 const { ladeSpiel } = require("./lade-spiel");
 const ROOT = path.join(__dirname, "..");
 const lies = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
-const VERSION = "0.40.0";
+const VERSION = "0.41.0";
 
 test("Version " + VERSION + " überall gleich", () => {
   const SS = ladeSpiel(), html = lies("index.html");
