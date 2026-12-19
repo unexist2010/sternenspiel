@@ -1,5 +1,5 @@
 "use strict";
-// 0.42.0 Hotfix (Sandro pt194u): Spielstände aus 0.40.0 (und unvollständige Cloud-Stände) werden nie als „beschädigt“ abgelehnt.
+// 0.42.1 Hotfix (Sandro pt194u): Spielstände aus 0.40.0 (und unvollständige Cloud-Stände) werden nie als „beschädigt“ abgelehnt.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { ladeSpiel, speicherAttrappe } = require("./lade-spiel");
@@ -27,7 +27,7 @@ function einlegen(z) {
   return { sp, id };
 }
 
-test("Version 0.42.0", () => { assert.equal(SS.VERSION, "0.42.0"); });
+test("Version 0.42.1", () => { assert.equal(SS.VERSION, "0.42.1"); });
 
 test("0.40.0-Stand lädt über profile/speicher, Werte bleiben, neue Felder ergänzt", () => {
   const alt = stand040(), { sp, id } = einlegen(alt);

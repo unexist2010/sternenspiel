@@ -1,5 +1,13 @@
 # Changelog – Sternenspiel
 
+## [0.42.1] – 2026-12-19
+
+### Neu & Verbessert
+- **Maßgeschneiderte Schutzplanen für jede Einheit (34/34):** Jedes der 23 Schiffe (Werft T1–T5, S) und jede der 11 Verteidigungsanlagen (D1, D2, S) besitzt nun eine eigene, exakt auf seine Silhouette zugeschnittene Schutzplane (`assets/hangar/planen/<id>.webp`) mit pixelgenauen `plane`-Koordinaten statt einer generischen Zelt-Plane.
+- **Gebäude (Desktop):** Umschalter `Produktion | Anlagen` sauber als feste Kopfleiste (`position: static`) ganz oben im Planetenkarten-Rahmen platziert statt am unteren Rand überlappend.
+- **Gebäude (Handy · Produktion):** `Ölverbrennungsanlage` (oben rechts neben der Bohrstation) und `Kunststoffwerk T1` (unten 2. von links) haben die Plätze getauscht – alle drei Kunststoffwerke (T1, T2, T3) stehen nun geschlossen unten in einer Reihe, inkl. synchronisierter Badges und Glaskarten.
+- **Weltraum (Handy):** Nachbarsystem-Vorschläge (`#wr-fenster`) am Handy entfernt; dafür die Sektor-/System-Steuerleiste darüber im modernen dunklen Glas-Design mit harmonischen Feldern gestaltet.
+
 ## [0.42.0] – 2026-12-19
 
 ### Neu & Verbessert (kombiniertes Desktop- + Mobile-Update)

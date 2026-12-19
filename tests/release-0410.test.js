@@ -1,5 +1,5 @@
 "use strict";
-// 0.42.0 (Sandro t193u): Verteidigungs-Stellungen (D1, D2, S), Antimaterie-Kanone & EMP-Werfer.
+// 0.42.1 (Sandro t193u): Verteidigungs-Stellungen (D1, D2, S), Antimaterie-Kanone & EMP-Werfer.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -22,13 +22,13 @@ function stand(einst) {
 }
 function vert(z) { return SS.ui.verteidigung({ esc, box, kostenHtml: () => "<span class=\"kosten\"></span>", infoKnopf: () => "", zustand: () => z, hp: () => z.planeten[0] }); }
 
-test("Version 0.42.0 überall konsistent", () => {
-  assert.equal(SS.VERSION, "0.42.0");
+test("Version 0.42.1 überall konsistent", () => {
+  assert.equal(SS.VERSION, "0.42.1");
   const html = fs.readFileSync(path.join(WURZEL, "index.html"), "utf8");
-  assert.match(html, /data-version="0\.42\.0"/);
-  assert.match(html, /js\/data\/verteidigung\.js\?v=0\.42\.0/);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(WURZEL, "package.json"), "utf8")).version, "0.42.0");
-  assert.match(fs.readFileSync(path.join(WURZEL, "CHANGELOG.md"), "utf8"), /^## \[0\.42\.0\]/m);
+  assert.match(html, /data-version="0\.42\.1"/);
+  assert.match(html, /js\/data\/verteidigung\.js\?v=0\.42\.1/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(WURZEL, "package.json"), "utf8")).version, "0.42.1");
+  assert.match(fs.readFileSync(path.join(WURZEL, "CHANGELOG.md"), "utf8"), /^## \[0\.42\.1\]/m);
 });
 
 test("11 Verteidigungsanlagen inkl. Antimaterie-Kanone und EMP-Werfer mit 400×400 PNGs", () => {

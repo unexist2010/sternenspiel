@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const { ladeSpiel } = require("./lade-spiel");
 const ROOT = path.join(__dirname, "..");
-const VERSION = "0.42.0";
+const VERSION = "0.42.1";
 const ALLE = ["uebersicht", "gebaeude", "forschung", "werft", "verteidigung", "flotte", "weltraum", "nachrichten", "missionen", "rangliste"];
 const UMGESTELLT = ALLE; // 0.37.3: alle Seiten umgestellt
 

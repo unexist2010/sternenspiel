@@ -223,7 +223,7 @@ test("Tutorial „Aufbau“: Menü ausgegraut bis auf erklärte + nächsten Punk
   T.weiter(z); s = T.sperren(z); assert.ok(!s.gebaeude, "nächster Punkt frei");
   assert.equal(T.besucht(z, "flotte"), false);
   assert.equal(T.besucht(z, "gebaeude/produktion"), true); assert.equal(T.schritt(z).seite, "gebaeude/produktion");
-  T.weiter(z); // 0.42.0: neuer Schritt „Hilfe & Details (i)“
+  T.weiter(z); // 0.42.1: neuer Schritt „Hilfe & Details (i)“
   assert.equal(T.besucht(z, "gebaeude/anlagen"), true);
   assert.equal(T.text(z, T.schritte(z)[5]), T.HINWEIS_FORSCHUNG);
   z.planeten[0].gebaeude.forschungseinrichtung = 1;

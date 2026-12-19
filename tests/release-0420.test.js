@@ -22,18 +22,18 @@ function helfer(SS, z) {
   };
 }
 
-test("Version 0.42.0 überall konsistent + PREMIUM_SIMULATOR false", () => {
+test("Version 0.42.1 überall konsistent + PREMIUM_SIMULATOR false", () => {
   const SS = ladeSpiel();
-  assert.equal(SS.VERSION, "0.42.0");
+  assert.equal(SS.VERSION, "0.42.1");
   assert.equal(SS.BALANCE.PREMIUM_SIMULATOR, false);
-  assert.equal(JSON.parse(lies("package.json")).version, "0.42.0");
+  assert.equal(JSON.parse(lies("package.json")).version, "0.42.1");
   const idx = lies("index.html");
-  assert.match(idx, /data-version="0\.42\.0"/);
-  assert.match(idx, /id="version-anzeige">0\.42\.0</);
-  assert.match(lies("CHANGELOG.md"), /^## \[0\.42\.0\]/m);
+  assert.match(idx, /data-version="0\.42\.1"/);
+  assert.match(idx, /id="version-anzeige">0\.42\.1</);
+  assert.match(lies("CHANGELOG.md"), /^## \[0\.42\.1\]/m);
 });
 
-test("Neue 0.42.0 WebP-Assets vorhanden und Koordinaten in hangar.js aktualisiert", () => {
+test("Neue 0.42.1 WebP-Assets vorhanden und Koordinaten in hangar.js aktualisiert", () => {
   const SS = ladeSpiel(), D = SS.DATEN;
   const dateien = [
     "assets/hangar/hangar-t3.webp",
@@ -69,7 +69,7 @@ test("Werft: gesperrte Reiter mit 🔒, Fallback auf offenen Reiter, Schutzplane
   const html = W.seite();
   assert.match(html, /id="werft-hangar" data-tier="t1"/, "Fallback auf ersten offenen Reiter");
   assert.match(html, /data-tier="t5"[^>]*>T5<span class="wh-tab-lock"/, "Gesperrter Reiter T5 hat 🔒");
-  assert.match(html, /class="wh-plane" src="assets\/hangar\/schiff-plane\.webp"[^>]*data-hangar-schiff="schwere_drohne"/, "Schutzplane auf gesperrtem Schiff");
+  assert.match(html, /class="wh-plane" src="assets\/hangar\/planen\/[a-z0-9_]+\.webp"[^>]*data-hangar-schiff="schwere_drohne"/, "Schutzplane auf gesperrtem Schiff");
   assert.doesNotMatch(html, /data-menge="schwere_drohne"/, "Kein Mengenfeld bei gesperrtem Schiff");
   assert.doesNotMatch(html, /data-kosten-fuer="schwere_drohne"/, "Keine Preise bei gesperrtem Schiff");
   assert.match(html, /data-menge="kleine_drohne"/, "Offenes Schiff hat Mengenfeld");
@@ -93,7 +93,7 @@ test("Verteidigung: gesperrte Reiter (🔒), individuelle Schutzplanen, EMP-Badg
   const html = V.seite();
   assert.match(html, /id="vert-hangar" data-tier="d1"/, "Fallback auf D1");
   assert.match(html, /data-tier="d2"[^>]*>D2<span class="wh-tab-lock"/, "Gesperrter Reiter D2 hat 🔒");
-  assert.match(html, /class="wh-plane" src="assets\/hangar\/schiff-plane\.webp"[^>]*data-hangar-def="pulslaser"/, "Individuelle Schutzplane auf gesperrter Verteidigung");
+  assert.match(html, /class="wh-plane" src="assets\/hangar\/planen\/[a-z0-9_]+\.webp"[^>]*data-hangar-def="pulslaser"/, "Individuelle Schutzplane auf gesperrter Verteidigung");
   assert.doesNotMatch(html, /data-def-menge="pulslaser"/, "Gesperrte Verteidigung ohne Mengenfeld/Preise");
   assert.match(html, /<span>Leichte Verteidigung<\/span>/, "Kein doppeltes 'Verteidigung'");
   assert.match(html, /Aktuelle Verteidigungsaufträge/, "Auftragsbox umbenannt");

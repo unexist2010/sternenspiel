@@ -1600,9 +1600,9 @@ body.retro-an .retro-skin .filter-leiste a, body.retro-an .retro-skin [data-akti
 /* Werft & Verteidigung: gesperrte Reiter, Schutzplanen-Overlay, EMP-Badge */
 .wh-tabs .knopf.gesperrt { opacity: .48; cursor: not-allowed; filter: grayscale(.55); }
 .wh-tab-lock { font-size: .72em; margin-left: 3px; }
-.wh-plane { position: absolute; left: var(--hx); top: var(--hy); width: var(--hw); height: var(--hh); z-index: 2; object-fit: fill; pointer-events: none; user-select: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.65)); }
+.wh-plane { position: absolute; left: var(--px, var(--hx)); top: var(--py, var(--hy)); width: var(--pw, var(--hw)); height: var(--ph, var(--hh)); z-index: 2; object-fit: fill; pointer-events: none; user-select: none; filter: brightness(.88) drop-shadow(0 5px 10px rgba(0,0,0,.65)); }
 @media (max-width: 1023px) {
-  .wh-plane { left: var(--qhx); top: var(--qhy); width: var(--qhw); height: var(--qhh); }
+  .wh-plane { left: var(--qpx, var(--qhx)); top: var(--qpy, var(--qhy)); width: var(--qpw, var(--qhw)); height: var(--qph, var(--qhh)); object-fit: contain; }
 }
 .wh-anzahl.gesperrt { opacity: .78; border-color: rgba(160,180,210,.35); font-size: .82rem; padding: 1px 7px; }
 .wh-karte.gesperrt { border-color: rgba(150,170,200,.28); background: linear-gradient(180deg, rgba(10,20,42,.62), rgba(3,8,20,.8)); }
@@ -1613,7 +1613,7 @@ body.retro-an .retro-skin .filter-leiste a, body.retro-an .retro-skin [data-akti
 .gb-desktop { display: block; }
 .kp-rahmen { max-width: 1120px; margin: 0 auto 14px; overflow: hidden; padding: 0; }
 .kp-rahmen .kp-karte { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
-.kp-rahmen .gebaeude-tabs { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--rand); background: rgba(4,16,42,.72); display: flex; gap: 8px; justify-content: center; }
+.kp-rahmen .gebaeude-tabs { position: static; left: auto; bottom: auto; transform: none; width: auto; margin: 0; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--rand); border-radius: 0; box-shadow: none; background: rgba(4,16,42,.82); display: flex; gap: 8px; justify-content: center; }
 .kp-rahmen .gebaeude-tabs a { min-width: 160px; text-align: center; }
 
 @media (max-width: 1023px) {
@@ -1673,14 +1673,19 @@ body.retro-an .retro-skin .filter-leiste a, body.retro-an .retro-skin [data-akti
   .send-leiste-mobil .knopf { flex: none; min-height: 38px; padding: .35rem .85rem; }
 }
 
-/* Weltraum Handy-Navigation direkt im Sonnensystem-Kopf */
-.wr-mobil-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(90,150,220,.2); }
-.wr-stepper { display: inline-flex; align-items: center; gap: 3px; }
-.wr-stepper .knopf { min-width: 32px; min-height: 32px; padding: 0 7px; display: inline-flex; align-items: center; justify-content: center; }
-.wr-stepper select { min-height: 32px; padding: 2px 6px; font-size: .84rem; }
-.wr-sys-feld { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; color: var(--leise); }
-.wr-sys-feld input { width: 3.8em; min-height: 32px; padding: 2px 5px; text-align: center; font-size: .86rem; }
-.wr-mobil-meta { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+/* Weltraum Handy-Navigation (0.42.1): elegante Glas-Steuerleiste ohne Nachbarsystem-Vorschläge */
+.wr-mobil-nav { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; padding: 10px; border-radius: 10px; background: linear-gradient(180deg, rgba(12,30,62,.78), rgba(6,16,38,.9)); border: 1px solid rgba(86,170,235,.32); box-shadow: inset 0 1px 0 rgba(140,220,255,.12), 0 4px 14px rgba(0,0,0,.35); }
+.wr-mobil-zeile { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
+.wr-stepper { display: flex; align-items: center; gap: 4px; background: rgba(4,12,28,.72); border: 1px solid rgba(86,165,230,.28); border-radius: 8px; padding: 3px; }
+.wr-stepper .knopf { flex: none; min-width: 30px; min-height: 32px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: rgba(24,58,104,.55); border-color: rgba(96,180,240,.35); color: #d8f2ff; }
+.wr-stepper .knopf:hover { background: rgba(38,94,158,.75); }
+.wr-stepper select { flex: 1; min-width: 0; min-height: 32px; padding: 2px 6px; font-size: .84rem; font-weight: 600; color: #eaf6ff; background: transparent; border: 0; border-radius: 5px; outline: none; text-align: center; }
+.wr-stepper select option { background: #091832; color: #eaf6ff; }
+.wr-sys-feld { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: #8dbce0; padding: 0 2px; }
+.wr-sys-feld input { width: 3.3em; min-height: 30px; padding: 2px 4px; text-align: center; font-size: .88rem; font-weight: 700; color: #eaf6ff; background: rgba(14,34,68,.75); border: 1px solid rgba(90,175,235,.38); border-radius: 6px; outline: none; }
+.wr-sys-feld input:focus, .wr-stepper select:focus { border-color: var(--tuerkis); box-shadow: 0 0 0 2px rgba(63,224,224,.22); }
+.wr-mobil-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgba(86,165,230,.18); }
+.wr-heimat-btn { min-height: 30px; padding: 3px 12px; border-radius: 7px; font-weight: 600; }
 
 /* Einheitliche einklappbare Boxen (<details class="box">) */
 details.box > summary.box-kopf { list-style: none; cursor: pointer; }

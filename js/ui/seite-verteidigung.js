@@ -147,14 +147,16 @@
           (!offen ? " disabled aria-disabled=\"true\"" : "") + " data-aktion=\"vert-hangar-tier\" data-tier=\"" + x.id + "\" title=\"" + esc(x.name) + (!offen ? " (noch gesperrt)" : "") + "\">" +
           x.tab + (!offen ? "<span class=\"wh-tab-lock\" aria-hidden=\"true\">🔒</span>" : "") + (bau ? "<span class=\"wh-tab-bau\" title=\"Anlagen im Bau\"></span>" : "") + "</button>";
       }).join("") + "</div>";
-      var buehne = "", karten = "", planeSrc = D.schiffPlaneBild || "assets/hangar/schiff-plane.webp";
+      var buehne = "", karten = "";
       quer.forEach(function (q, i) {
-        var d = D.verteidigungNachId(q.id), ql = H.quadrat.lage[q.id], qi = H.quadrat.reihe.indexOf(q.id), hq = q.hit, hh = ql.hit, anz = VT.anzahl(pp, q.id);
+        var d = D.verteidigungNachId(q.id), ql = H.quadrat.lage[q.id], qi = H.quadrat.reihe.indexOf(q.id), hq = q.hit, hh = ql.hit, pq = q.plane || hq, anz = VT.anzahl(pp, q.id);
         var gesperrt = !master && !VT.voraussetzungenOk(zz, pp, d) && !(d.max && VT.frei(pp, d) === 0);
+        var pSrc = D.planeBild ? D.planeBild(q.id) : (D.schiffPlaneBild || "assets/hangar/schiff-plane.webp");
         var vars = "--x:" + pz(q.cx) + ";--y:" + pz(q.oben) + ";--qx:" + pz(ql.cx) + ";--qy:" + pz(ql.schild != null ? ql.schild : ql.oben);
         var hitVars = "--hx:" + pz(hq[0]) + ";--hy:" + pz(hq[1]) + ";--hw:" + pz(hq[2]) + ";--hh:" + pz(hq[3]) + ";--qhx:" + pz(hh[0]) + ";--qhy:" + pz(hh[1]) + ";--qhw:" + pz(hh[2]) + ";--qhh:" + pz(hh[3]);
+        var planeVars = "--px:" + pz(pq[0]) + ";--py:" + pz(pq[1]) + ";--pw:" + pz(pq[2]) + ";--ph:" + pz(pq[3]) + ";--qpx:" + pz(Math.max(0, hh[0] - hh[2] * 0.05)) + ";--qpy:" + pz(Math.max(0, hh[1] - hh[3] * 0.05)) + ";--qpw:" + pz(Math.min(100, hh[2] * 1.1)) + ";--qph:" + pz(Math.min(100, hh[3] * 1.1));
         buehne += "<span class=\"wh-kegel\" data-hangar-def=\"" + q.id + "\" style=\"--x:" + pz(q.cx) + ";--y:" + pz(q.boden) + ";--b:" + pz(hq[2] + 2) + ";--qx:" + pz(ql.cx) + ";--qy:" + pz(ql.boden) + ";--qb:" + pz(hh[2] * 0.84) + "\"></span>" +
-          (gesperrt ? "<img class=\"wh-plane\" src=\"" + planeSrc + "\" alt=\"\" aria-hidden=\"true\" data-hangar-def=\"" + q.id + "\" style=\"" + hitVars + "\">" : "") +
+          (gesperrt ? "<img class=\"wh-plane\" src=\"" + pSrc + "\" alt=\"\" aria-hidden=\"true\" data-hangar-def=\"" + q.id + "\" style=\"" + planeVars + "\">" : "") +
           "<button type=\"button\" class=\"wh-klick" + (gesperrt ? " gesperrt" : "") + "\" data-aktion=\"vert-hangar-fokus\" data-id=\"" + q.id + "\" data-hangar-def=\"" + q.id + "\" aria-label=\"" + esc(d.name) + (gesperrt ? " (gesperrt)" : " auswählen, Menge eingeben") + "\" style=\"" +
           hitVars + "\"></button>" +
           "<span class=\"wh-anzahl" + (gesperrt ? " gesperrt" : "") + "\" data-hangar-def=\"" + q.id + "\" style=\"" + vars + "\" title=\"" + esc(d.name) + (gesperrt ? ": gesperrt" : ": vorhanden" + (d.max ? " (max. " + d.max + ")" : "") + (imBau[q.id] ? " (+" + F.zahl(imBau[q.id]) + " im Bau)" : "")) + "\">" +
