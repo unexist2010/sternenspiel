@@ -159,6 +159,8 @@
   function ladeProfil(speicher, id) {
     if (!finde(ladeIndex(speicher).index, id)) return { zustand: null, fehler: "Spieler nicht gefunden." };
     var r = SS.kern.speicher.lade(speicher, spielstandSchluessel(id));
+    // 0.41.1: Hauptstand defekt/fehlt → Sicherung vor dem letzten Google-Abgleich versuchen (statt den Spieler zu verlieren)
+    if (!r.zustand) { var b = SS.kern.speicher.lade(speicher, spielstandSchluessel(id) + "_vor_sync"); if (b.zustand) return { zustand: b.zustand, fehler: null, ausSicherung: true }; }
     if (!r.zustand && !r.fehler) return { zustand: null, fehler: "Für diesen Spieler fehlt der Spielstand." };
     return r;
   }

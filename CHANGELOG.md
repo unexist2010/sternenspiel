@@ -1,5 +1,13 @@
 # Changelog – Sternenspiel
 
+## [0.41.1] – 2026-12-19 – Hotfix: ältere Spielstände nie als „beschädigt“ ablehnen
+
+- Laden (lokal und aus der Google-Sicherung) ergänzt fehlende Kernfelder jetzt **vor** der Gültigkeitsprüfung (`zustand.repariere`): Spielstand-Version, `zeit.letzterTick` (aus letztem Speichern/Abgleich), Lager des Hauptplaneten, Planeten-Unterobjekte. Abgelehnt wird nur noch, was gar kein Spielstand ist.
+- Migration ergänzt auf jedem Planeten alle Verteidigungs-Keys (inkl. `antimateriekanone`, `empwerfer`) mit 0 sowie Aufträge-Liste; ungültige `vertHangar`/`vertAnsicht` werden auf Standard zurückgesetzt.
+- Google-Sicherung: heruntergeladene Stände werden vor dem lokalen Schreiben repariert und migriert.
+- Schlägt der Hauptstand trotzdem fehl, wird automatisch die Sicherung vor dem letzten Abgleich (`…_vor_sync`) geladen statt den Spieler zu verlieren.
+- Test: tests/release-0411.test.js.
+
 ## [0.41.0] – 2026-12-19 – Verteidigungs-Stellungen (PC + Handy), Antimaterie-Kanone & EMP-Werfer
 
 - **Zwei neue Verteidigungsanlagen (gesamt 11 Anlagen, 10 Boden + Orbitalverteidigungsplattform):**

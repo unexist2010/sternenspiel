@@ -281,6 +281,35 @@
     }
   }
 
+  /**
+   * 0.41.1 (Hotfix, Sandro pt194u): ergänzt fehlende KERN-Felder eines älteren/unvollständigen Spielstands (lokal oder aus der
+   * Google-Sicherung), BEVOR istGueltig prüft – ein Stand wird nie als „beschädigt“ abgelehnt, nur weil Felder fehlen, die sich
+   * sicher rekonstruieren lassen (version, zeit.letzterTick, Lager des Hauptplaneten, Planeten-Unterobjekte).
+   * Abgelehnt wird nur noch, was gar kein Spielstand ist (kein Objekt, keine Planeten/kein Lager/keine Heimat). → true, wenn repariert/unverändert gültig
+   */
+  function repariere(z, jetzt) {
+    if (!z || typeof z !== "object" || Array.isArray(z)) return false;
+    var hatPlaneten = Array.isArray(z.planeten) && z.planeten.length && z.planeten[0] && typeof z.planeten[0] === "object";
+    var hatLager = z.rohstoffe && typeof z.rohstoffe === "object";
+    if (!hatPlaneten && !hatLager && !z.heimat) return false;
+    var vn = Number(z.version);
+    if (typeof z.version !== "number" || !isFinite(vn)) z.version = isFinite(vn) && vn > 0 ? Math.floor(vn) : (hatPlaneten ? Math.min(SS.BALANCE.SPIELSTAND_VERSION, 13) : 3);
+    if (!z.zeit || typeof z.zeit !== "object") z.zeit = {};
+    if (!isFinite(z.zeit.letzterTick) || z.zeit.letzterTick === null) {
+      var t = Number(z.zeit.zuletztGespeichert) || Number(z.zeit.syncStand) || Number(jetzt) || Date.now();
+      z.zeit.letzterTick = t;
+    }
+    if (hatPlaneten) {
+      z.planeten = z.planeten.filter(function (p) { return p && typeof p === "object"; });
+      z.planeten.forEach(function (p) {
+        ["gebaeude", "schiffe", "verteidigung", "regler"].forEach(function (k) { if (!p[k] || typeof p[k] !== "object" || Array.isArray(p[k])) p[k] = {}; });
+      });
+      var hp = z.planeten[0];
+      if (!hp.rohstoffe || typeof hp.rohstoffe !== "object") hp.rohstoffe = hatLager ? rohstoffMap(z.rohstoffe) : rohstoffMap(SS.BALANCE.STARTBESTAND_KOLONIE);
+    }
+    return true;
+  }
+
   /** Prüft grob, ob ein Objekt ein ladbarer Spielstand ist (auch ältere Versionen). */
   function istGueltig(z) {
     if (!z || typeof z !== "object") return false;
@@ -458,6 +487,16 @@
     if (typeof z.einstellungen.vertNurBaubar !== "boolean") z.einstellungen.vertNurBaubar = false;
     if (!z.einstellungen.werftGruppenZu || typeof z.einstellungen.werftGruppenZu !== "object") z.einstellungen.werftGruppenZu = {};
     if (!z.einstellungen.vertGruppenZu || typeof z.einstellungen.vertGruppenZu !== "object") z.einstellungen.vertGruppenZu = {};
+    // 0.41.1: neue Einstellungen/Anlagen seit 0.40/0.41 mit Standardwerten ergänzen (alte Stände nie ablehnen)
+    if (z.einstellungen.vertHangar !== undefined && (!SS.DATEN.verteidigungHangarNachId || !SS.DATEN.verteidigungHangarNachId(z.einstellungen.vertHangar))) delete z.einstellungen.vertHangar;
+    if (z.einstellungen.vertAnsicht !== "liste" && z.einstellungen.vertAnsicht !== "hangar") delete z.einstellungen.vertAnsicht;
+    if (Array.isArray(z.planeten)) z.planeten.forEach(function (p) {
+      if (!p) return;
+      if (!p.verteidigung || typeof p.verteidigung !== "object" || Array.isArray(p.verteidigung)) p.verteidigung = {};
+      // fehlende Anlagen (z. B. antimateriekanone, empwerfer) zählen überall als 0 (VT.anzahl: ||0) – Bestand bleibt dünn besetzt
+      Object.keys(p.verteidigung).forEach(function (id) { var n = Math.floor(Number(p.verteidigung[id]) || 0); if (n > 0) p.verteidigung[id] = n; else delete p.verteidigung[id]; });
+      if (!Array.isArray(p.verteidigungsauftraege)) p.verteidigungsauftraege = [];
+    });
     // 0.35.0 (Sandro t157u/t158u): Tutorial + Missionen. Bestehende Spielstände: Tutorial gilt als nicht abgeschlossen (wird beim nächsten Start gezeigt),
     // schon erfüllte Missionen werden ohne Belohnung abgehakt.
     if (SS.kern.tutorial) SS.kern.tutorial.sicher(z);
@@ -467,5 +506,5 @@
     return z;
   }
 
-  SS.kern.zustand = { bildZuteilen: bildZuteilen, eingehendeAngriffe: eingehendeAngriffe, hauptplanet: hauptplanet, heimKoordinate: heimKoordinate, hash32: hash32, neuerPlanet: neuerPlanet, neuerSpielstand: neuerSpielstand, istGueltig: istGueltig, migriere: migriere };
+  SS.kern.zustand = { bildZuteilen: bildZuteilen, eingehendeAngriffe: eingehendeAngriffe, hauptplanet: hauptplanet, heimKoordinate: heimKoordinate, hash32: hash32, neuerPlanet: neuerPlanet, neuerSpielstand: neuerSpielstand, istGueltig: istGueltig, repariere: repariere, migriere: migriere };
 })(typeof globalThis !== "undefined" ? globalThis : this);

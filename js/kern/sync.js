@@ -64,6 +64,8 @@
     try { var roh = speicher.getItem(k); if (roh != null) speicher.setItem(k + "_vor_sync", roh); } catch (e) { /* Platz voll → ohne Sicherung */ }
   }
   function schreibeLokal(speicher, id, e) {
+    // 0.41.1: Cloud-Stand vor dem Schreiben reparieren/migrieren (ältere Spielversionen nie als beschädigt ablehnen)
+    try { var ZS = SS.kern.zustand; if (e.zustand && ZS.repariere(e.zustand) && ZS.istGueltig(e.zustand)) e = Object.assign({}, e, { zustand: ZS.migriere(e.zustand) }); } catch (err) { /* neuere Version: unverändert ablegen */ }
     sichere(speicher, id);
     speicher.setItem(SS.kern.profile.spielstandSchluessel(id), JSON.stringify(e.zustand));
     indexSchreiben(speicher, function (idx) {

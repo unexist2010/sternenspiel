@@ -1,5 +1,5 @@
 "use strict";
-// 0.41.0 (Sandro t184u/t185u/t189u): Werft-Hangars – PC Konzept C (Querbild + Glaskarten), Handy Konzept 1 (Quadratbild + Karten darunter).
+// 0.41.1 (Sandro t184u/t185u/t189u): Werft-Hangars – PC Konzept C (Querbild + Glaskarten), Handy Konzept 1 (Quadratbild + Karten darunter).
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -28,12 +28,12 @@ function stand(einst) {
 }
 function werft(z) { return SS.ui.werft({ esc, box, kostenHtml: () => "<span class=\"kosten\"></span>", infoKnopf: () => "", zustand: () => z, hp: () => z.planeten[0] }); }
 
-test("Version 0.41.0 überall gleich", () => {
-  assert.equal(SS.VERSION, "0.41.0");
+test("Version 0.41.1 überall gleich", () => {
+  assert.equal(SS.VERSION, "0.41.1");
   const html = fs.readFileSync(path.join(WURZEL, "index.html"), "utf8");
-  assert.match(html, /data-version="0\.41\.0"/);
-  assert.match(html, /js\/data\/hangar\.js\?v=0\.41\.0/);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(WURZEL, "package.json"), "utf8")).version, "0.41.0");
+  assert.match(html, /data-version="0\.41\.1"/);
+  assert.match(html, /js\/data\/hangar\.js\?v=0\.41\.1/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(WURZEL, "package.json"), "utf8")).version, "0.41.1");
 });
 
 test("Hangars: Tier-Aufteilung nach Sandro, alle 23 Schiffe genau einmal", () => {

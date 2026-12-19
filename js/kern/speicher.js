@@ -30,6 +30,7 @@
     if (roh == null) return { zustand: null, fehler: null };
     var z;
     try { z = JSON.parse(roh); } catch (e) { return { zustand: null, fehler: "Spielstand ist beschädigt (kein gültiges JSON)" }; }
+    SS.kern.zustand.repariere(z); // 0.41.1: fehlende Kernfelder ergänzen, bevor geprüft wird
     if (!SS.kern.zustand.istGueltig(z)) return { zustand: null, fehler: "Spielstand ist beschädigt (Felder fehlen)" };
     try { z = SS.kern.zustand.migriere(z); } catch (e) { return { zustand: null, fehler: e.message || String(e) }; }
     return { zustand: z, fehler: null };
