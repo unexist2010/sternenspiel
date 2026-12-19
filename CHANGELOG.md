@@ -1,5 +1,16 @@
 # Changelog – Sternenspiel
 
+## [0.40.0] – 2026-12-16 – Werft-Hangars (PC + Handy)
+
+- Werft zeigt die Schiffe jetzt in sechs Hangar-Hallen mit Reitern **T1 · T2 · T3 · T4 · T5 · S** (freigegebene Bilder, als WebP: 84–165 KB je Bild statt 1–1,5 MB PNG).
+- **PC (ab 1024 px, Konzept C):** Querbild 16:9; über jedem Schiff die vorhandene Anzahl (plus „+N“ im Bau); Glaskarten unten im Bild mit Name, Zahlenfeld, „max“, „Bauen“, Kostenvorschau (× Menge) und Bauzeit je Stück; Lichtkegel unter dem gewählten Schiff. In der Spezialhalle (6 Schiffe) liegen die Karten als Leiste über dem Hallenboden.
+- **Handy/Tablet (bis 1023 px, Konzept 1):** quadratisches Bild, Anzahl über/auf jedem Schiff, Karten darunter in derselben Anordnung wie im Bild (2×2, 3 nebeneinander bei T4, 2 bei T5, 3×2 bei S).
+- Schiff anklicken/antippen setzt den Cursor ins Zahlenfeld der Karte (Handy: Feld wird in den sichtbaren Bereich gescrollt).
+- Echte Spieldaten und Baulogik: Bestand, Kosten, Bauzeit (Werftstufe, Roboter), Voraussetzungen (🔒 „fehlt: …“, Bauen gesperrt), Rohstoff-Prüfung mit Grund, Master „Sofort“, Werft-Aufträge und Werft-Status unverändert darunter. Gewählter Reiter wird im Spielstand gemerkt.
+- Umschalter **Hangar | Liste**: „Liste“ zeigt die bisherigen Kacheln mit allen Werten und dem Filter. Die Retro-Ansicht bleibt bei der Liste.
+- Verteidigung unverändert (Konzeptbilder noch nicht freigegeben).
+- Tests: tests/release-0400.test.js, Playtest tests/playtest-hangar-0400.js (1366×768, 1920×1080, 390×844).
+
 ## [0.39.0] – 2026-12-13 – Stärkere Gegner + Söldner
 
 - Piraten stärker (0,4–0,6 × Flottenkraft statt 0,25–0,4), Rivalen stärker (1,0–1,2 statt 0,75–0,95). Formel, 6-h-Spionage-Sperre, 5 Rivalen/14 Tage unverändert.

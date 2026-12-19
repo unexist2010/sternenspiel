@@ -61,7 +61,7 @@
     var a1 = SS.kern.bau.startplatzKosten("A", 1);
     var werft = [
       { seite: "werft", menue: "werft", fokus: "#werft-info", titel: "Deine Werft",
-        text: "Oben baust du Schiffe: Anzahl wählen und „Bauen“. Ganz unten zeigt der Kasten „Werft“ deine Stufe: Aufträge laufen nacheinander, jede Werftstufe verkürzt die Bauzeit (÷ 1 + Stufe). Was einem Schiff noch fehlt, steht auf seiner Karte." },
+        text: "Oben stehen deine Schiffe in den Hangars T1–T5 und S: Schiff antippen, Anzahl eingeben und „Bauen“ (die Zahl über dem Schiff ist dein Bestand). Ganz unten zeigt der Kasten „Werft“ deine Stufe: Aufträge laufen nacheinander, jede Werftstufe verkürzt die Bauzeit (÷ 1 + Stufe). Was einem Schiff noch fehlt, steht auf seiner Karte." },
       { seite: "werft", menue: "werft", titel: "Verteidigung",
         text: "Verteidigungsanlagen wie der Salvenwerfer entstehen in der Verteidigungswerft (Gebäude › Anlagen) und bleiben am Boden. Schiffe dagegen brauchen zum Starten einen Platz – den Raumflughafen." },
       { seite: "gebaeude/raumflughafen", hash: "gebaeude/anlagen/raumflughafen", menue: "gebaeude", titel: "Der Raumflughafen",

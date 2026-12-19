@@ -138,7 +138,7 @@ async function boxenUnten(page, ok, shot, geheZu, pre) {
   ok(await letzteVor(page, "#forschung-box", "[data-gruppe]") && await letzteVor(page, "#einrichtung-box", "[data-gruppe]"), pre + " Forschung: Forschungs- und Einrichtungs-Kasten unter allen Gruppen");
   await unten(page); await sleep(300); await page.screenshot({ path: path.join(OUT, "v0380-forschung-unten-" + pre + SUF() + ".png") });
   await geheZu("#werft", "werft"); await sleep(300);
-  ok(await letzteVor(page, "#werft-info", ".klassen-gruppe") && await letzteVor(page, "#werft-box", ".klassen-gruppe"), pre + " Werft: Aufträge + Werft-Status unter den Listen");
+  ok(await letzteVor(page, "#werft-info", ".klassen-gruppe, #werft-hangar") && await letzteVor(page, "#werft-box", ".klassen-gruppe, #werft-hangar"), pre + " Werft: Aufträge + Werft-Status unter Hangar/Listen (0.40.0)");
   await unten(page); await sleep(300); await page.screenshot({ path: path.join(OUT, "v0380-werft-unten-" + pre + SUF() + ".png") });
   await geheZu("#verteidigung", "verteidigung"); await sleep(300);
   ok(await letzteVor(page, "#def-info", ".klassen-gruppe") && await letzteVor(page, "#def-box", ".klassen-gruppe"), pre + " Verteidigung: Aufträge + Status unter den Listen");

@@ -243,3 +243,8 @@ Stufe 1: 0–1 · Stufe 2: 2–3 · Stufe 3: 4–6 · Stufe 4: 7–10 · Stufe 5
 - ANNAHMEN: Söldner starten mit 3 am Welt-Tag 0 (+1 alle 12 Welt-Tage, max. 8) im Abstand 4–25 Systeme zur Mitte; Mix 50/50 Verteidigung/Flotte, Nachwuchs 20 %, Forschung +1; „mind. 2× so stark wie Piraten“ gilt am gleichen Platz der Faktor-Spanne (0,8 vs. 0,4 bis 1,2 vs. 0,6), nicht Söldner-Minimum gegen Pirat-Maximum (0,8 vs. 0,6). Söldner-Beute: Sockel wie Rivalen (6.000), +1.200 × P^0,8, damit es keinen Früh-Jackpot gibt; „mehr Trümmer“ ergibt sich aus der größeren Flotte (kein eigener Trümmer-Faktor). Der Deckel für Söldner-Militär ist 1,3 × Punkte statt 0,8, sonst würde er die 1,2 × FK abschneiden.
 - Migration hebt bestehende Piraten/Rivalen sofort an (Spiel soll härter werden); Spieler mit Flotte sehen daher am ersten Tag nach dem Update stärkere NPCs und neue Söldner.
 - Offen: Söldner-Namen/Symbol (nur Gold-Ring), ob Söldner später aktiv Spieler überfallen sollen (bleibt aus), Feinabstimmung der Zahlen nach Sandros Praxistest.
+
+## 0.40.0 – Werft-Hangars (Sandro t189u)
+- ANNAHMEN: Hangar ist Standard, die bisherige Liste bleibt per Umschalter „Liste“ erreichbar (Beschreibung, Kampfwerte, Hülle/Waffen, Filter „Nicht baubare ausblenden“ gibt es nur dort bzw. im Info-Fenster „i“). Umschaltpunkt PC ↔ Handy-Layout bei 1024 px (Tablets im Hochformat bekommen das Quadratbild). Startreiter T1, danach der zuletzt gewählte.
+- Die Hallenbilder zeigen alle Schiffe auch dann, wenn sie noch gesperrt sind; gesperrte Karten nennen die fehlenden Voraussetzungen, Bauen ist dann aus.
+- Offen: Verteidigung im gleichen Stil (Stufen D1 leicht, D2 schwer, Spezial) – wartet auf freigegebene Konzeptbilder.

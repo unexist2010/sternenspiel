@@ -66,7 +66,71 @@
       return h.box("Werft-Aufträge", inhalt, "<span class=\"box-zahl\">" + q.length + "</span>", " id=\"werft-box\"");
     }
 
-    function seite() {
+    /* ---------- 0.40.0: Hangar-Ansicht (PC: Konzept C · Handy: Konzept 1) ---------- */
+    var HANGAR_KARTE_BREITE = { 2: 30, 3: 30, 4: 23.2, 6: 15.6 }; // Kartenbreite in % der Bildbreite (PC)
+    /** Kartenmitten (PC): möglichst unter dem Schiff, ohne Überlappung und ohne über den Bildrand zu ragen. */
+    function kartenMitten(cxs, w, gap) {
+      var pos = cxs.slice(), n = pos.length, i, lo = w / 2 + 0.8, hi = 100 - w / 2 - 0.8;
+      for (i = 0; i < n; i++) pos[i] = Math.max(i ? pos[i - 1] + w + gap : lo, pos[i]);
+      pos[n - 1] = Math.min(pos[n - 1], hi);
+      for (i = n - 2; i >= 0; i--) pos[i] = Math.min(pos[i], pos[i + 1] - w - gap);
+      if (pos[0] < lo) { var d = lo - pos[0]; for (i = 0; i < n; i++) pos[i] += d; }
+      return pos.map(function (x) { return Math.round(x * 10) / 10; });
+    }
+    function pz(v) { return v + "%"; }
+    function hangarTierWahl(zz) {
+      var t = (zz.einstellungen || {}).werftHangar;
+      return D.hangarNachId(t) ? t : D.hangars[0].id;
+    }
+    function hangarKarte(s, lage, mitte, breite, reihenIndex) {
+      var zz = z(), pp = p(), master = WF.istMaster(zz), sicht = WF.sichtbar(zz, s), vorOk = WF.voraussetzungenOk(zz, pp, s);
+      var laeuft = (pp.werftauftraege || []).some(function (a) { return a.id === s.id; });
+      var kopf = "<span class=\"wh-name\"><button type=\"button\" class=\"wh-name-knopf\" data-aktion=\"hangar-fokus\" data-id=\"" + s.id + "\">" + esc(D.hangarTrennung[s.id] || s.name) + "</button>" + h.infoKnopf("schiff", s.id, s.name) + "</span>";
+      var stil = " style=\"--l:" + pz(mitte) + ";--w:" + pz(breite) + ";--qo:" + reihenIndex + "\"";
+      if (!sicht) {
+        return "<div class=\"wh-karte unbekannt\" data-hangar-schiff=\"" + s.id + "\"" + stil + ">" + kopf + "<span class=\"wh-zeit\">🔒 Noch unbekannt – erscheint mit der Antimaterie-Freischaltung</span></div>";
+      }
+      var fehlt = WF.voraussetzungen(zz, pp, s).filter(function (x) { return !x.ok; }).map(function (x) { return esc(x.name) + " " + x.stufe; });
+      var zeit = master ? "sofort <span class=\"master-marke\">Master</span>" : "je Stück " + F.dauer(WF.stueckMs(zz, pp, s));
+      return "<div class=\"wh-karte" + (laeuft ? " im-bau" : "") + (!vorOk ? " gesperrt" : "") + "\" data-hangar-schiff=\"" + s.id + "\"" + stil + ">" + kopf +
+        "<span class=\"wh-zeile\"><input class=\"wh-eingabe\" type=\"number\" min=\"1\" step=\"1\" value=\"1\" inputmode=\"numeric\" data-menge=\"" + s.id + "\" aria-label=\"Menge " + esc(s.name) + "\">" +
+        "<button class=\"knopf klein wh-max\" type=\"button\" data-aktion=\"schiff-max\" data-id=\"" + s.id + "\" title=\"Höchstmenge, die du dir leisten kannst\">max</button>" +
+        "<button class=\"knopf primaer wh-bauen\" type=\"button\" data-aktion=\"schiff-bauen\" data-id=\"" + s.id + "\">" + (master ? "Sofort" : "Bauen") + "</button></span>" +
+        "<span class=\"wh-kosten\" data-kosten-fuer=\"" + s.id + "\">" + h.kostenHtml(s.kosten) + (master ? " <span class=\"master-marke\">kostenlos</span>" : "") + "</span>" +
+        (vorOk ? "<span class=\"wh-zeit\">" + zeit + "</span>" :
+          "<span class=\"wh-zeit wh-fehlt\" title=\"Voraussetzungen fehlen\">🔒 " + (master ? "(Master) " : "") + "fehlt: " + fehlt.join(", ") + "</span>") +
+        "<span class=\"grund hinweis\"></span></div>";
+    }
+    function hangarBox() {
+      var zz = z(), pp = p(), tier = hangarTierWahl(zz), H = D.hangarNachId(tier), quer = H.quer, n = quer.length;
+      var w = HANGAR_KARTE_BREITE[n] || (96 / n), mitten = kartenMitten(quer.map(function (x) { return x.cx; }), w, 0.9);
+      var imBau = {};
+      (pp.werftauftraege || []).forEach(function (a) { imBau[a.id] = (imBau[a.id] || 0) + Math.max(0, a.menge - (a.fertig || 0)); });
+      var tabs = "<div class=\"wh-tabs\" role=\"tablist\" aria-label=\"Hangars\" id=\"werft-hangar-tabs\">" + D.hangars.map(function (x) {
+        var an = x.id === tier, bau = x.quer.some(function (q) { return imBau[q.id]; });
+        return "<button type=\"button\" role=\"tab\" class=\"knopf klein" + (an ? " aktiv" : "") + "\" aria-selected=\"" + an + "\" data-aktion=\"hangar-tier\" data-tier=\"" + x.id + "\" title=\"" + esc(x.name) + "\">" + x.tab + (bau ? "<span class=\"wh-tab-bau\" title=\"Schiffe im Bau\"></span>" : "") + "</button>";
+      }).join("") + "</div>";
+      var buehne = "", karten = "";
+      quer.forEach(function (q, i) {
+        var s = D.schiffNachId(q.id), ql = H.quadrat.lage[q.id], qi = H.quadrat.reihe.indexOf(q.id), hq = q.hit, hh = ql.hit, anz = WF.anzahl(pp, q.id);
+        var vars = "--x:" + pz(q.cx) + ";--y:" + pz(q.oben) + ";--qx:" + pz(ql.cx) + ";--qy:" + pz(ql.schild != null ? ql.schild : ql.oben);
+        buehne += "<span class=\"wh-kegel\" data-hangar-schiff=\"" + q.id + "\" style=\"--x:" + pz(q.cx) + ";--y:" + pz(q.boden) + ";--b:" + pz(hq[2] + 2) + ";--qx:" + pz(ql.cx) + ";--qy:" + pz(ql.boden) + ";--qb:" + pz(hh[2] * 0.84) + "\"></span>" +
+          "<button type=\"button\" class=\"wh-klick\" data-aktion=\"hangar-fokus\" data-id=\"" + q.id + "\" data-hangar-schiff=\"" + q.id + "\" aria-label=\"" + esc(s.name) + " auswählen, Menge eingeben\" style=\"" +
+          "--hx:" + pz(hq[0]) + ";--hy:" + pz(hq[1]) + ";--hw:" + pz(hq[2]) + ";--hh:" + pz(hq[3]) + ";--qhx:" + pz(hh[0]) + ";--qhy:" + pz(hh[1]) + ";--qhw:" + pz(hh[2]) + ";--qhh:" + pz(hh[3]) + (ql.clip ? ";--qclip:" + ql.clip : "") + "\"></button>" +
+          "<span class=\"wh-anzahl\" data-hangar-schiff=\"" + q.id + "\" style=\"" + vars + "\" title=\"" + esc(s.name) + ": vorhanden" + (imBau[q.id] ? " (+" + F.zahl(imBau[q.id]) + " im Bau)" : "") + "\">" +
+          "<b data-schiff-anzahl=\"" + q.id + "\">" + F.zahl(anz) + "</b>" + (imBau[q.id] ? "<small class=\"wh-plus\">+" + F.zahl(imBau[q.id]) + "</small>" : "") + "</span>";
+        karten += hangarKarte(s, q, mitten[i], w, qi);
+      });
+      return "<section class=\"box werft-hangar" + (H.hell ? " hell" : "") + "\" id=\"werft-hangar\" data-tier=\"" + tier + "\">" +
+        "<div class=\"box-kopf\"><span>Werft · " + esc(H.name) + "</span><span class=\"wh-tipp\">Schiff antippen → Menge eingeben</span></div>" + tabs +
+        "<div class=\"wh-halle n" + n + " " + H.raster + "\">" +
+        "<div class=\"wh-buehne\"><picture><source media=\"(max-width: 1023px)\" srcset=\"" + D.hangarBild(H, true) + "\" width=\"1024\" height=\"1024\">" +
+        "<img class=\"wh-bild\" src=\"" + D.hangarBild(H, false) + "\" alt=\"" + esc(H.name) + "\" width=\"1280\" height=\"720\" decoding=\"async\"></picture>" + buehne + "</div>" +
+        "<div class=\"wh-karten\">" + karten + "</div></div></section>";
+    }
+
+    function seite(opt) {
+      opt = opt || {};
       var zz = z(), pp = p(), st = WF.werftStufe(pp), master = WF.istMaster(zz);
       if (!(st > 0)) {
         return h.box("Werft", "<p class=\"forschung-fehlt\" id=\"werft-hinweis\"><b>Werft bauen</b> – Schiffe und Solarsatelliten werden in der Werft gebaut (Stufe 1 nötig, auch im Master-Modus).</p>" +
@@ -80,6 +144,14 @@
         "Während Schiffe gebaut werden, kann die Werft nicht ausgebaut werden.</p>" +
         (master ? "<p class=\"hinweis\">Master: sofort und kostenlos, Voraussetzungen ignoriert (Werft bleibt Pflicht).</p>" : ""), "", " id=\"werft-info\"");
       var einst = zz.einstellungen || {}, nurBaubar = !!einst.werftNurBaubar, zu = einst.werftGruppenZu && typeof einst.werftGruppenZu === "object" ? einst.werftGruppenZu : {};
+      // 0.40.0: Hangar-Ansicht ist Standard; „Liste“ = bisherige Kacheln (mit allen Werten). Retro-Ansicht bleibt immer die Liste.
+      var alsHangar = !opt.liste && einst.werftAnsicht !== "liste";
+      var umschalter = opt.liste ? "" : "<div class=\"wh-ansicht\" role=\"group\" aria-label=\"Darstellung\">" +
+        "<button type=\"button\" class=\"knopf klein" + (alsHangar ? " aktiv" : "") + "\" aria-pressed=\"" + alsHangar + "\" data-aktion=\"werft-ansicht\" data-wert=\"hangar\">Hangar</button>" +
+        "<button type=\"button\" class=\"knopf klein" + (!alsHangar ? " aktiv" : "") + "\" aria-pressed=\"" + !alsHangar + "\" data-aktion=\"werft-ansicht\" data-wert=\"liste\">Liste</button></div>";
+      if (alsHangar) {
+        return "<div class=\"klassen-leiste\" id=\"werft-leiste\">" + umschalter + "</div>" + hangarBox() + "<div class=\"zwei-spalten\">" + auftragBox(true) + info + "</div>";
+      }
       var versteckt = 0;
       var gruppen = D.schiffGruppen.map(function (gr) {
         var liste = D.schiffe.filter(function (s) { return s.gruppe === gr.id; }), sicht = liste.filter(function (s) { return WF.sichtbar(zz, s); });
@@ -93,7 +165,7 @@
           "<div class=\"box-inhalt\">" + inhalt + "</div></details>";
       }).join("");
       var hinweis = versteckt ? "<p class=\"hinweis\" id=\"werft-ausgeblendet\">" + versteckt + " Schiff ist noch ausgeblendet – erscheint mit der Antimaterie-Freischaltung. <span class=\"annahme-marke\">Annahme</span></p>" : "";
-      var leiste = "<div class=\"klassen-leiste\" id=\"werft-leiste\"><label class=\"klassen-filter\"><input type=\"checkbox\" data-aktion=\"werft-filter\"" + (nurBaubar ? " checked" : "") + "> Nicht baubare ausblenden</label></div>";
+      var leiste = "<div class=\"klassen-leiste\" id=\"werft-leiste\">" + umschalter + "<label class=\"klassen-filter\"><input type=\"checkbox\" data-aktion=\"werft-filter\"" + (nurBaubar ? " checked" : "") + "> Nicht baubare ausblenden</label></div>";
       return leiste + hinweis + gruppen + "<div class=\"zwei-spalten\">" + auftragBox(true) + info + "</div>"; // 0.38.0: Aufträge/Werft-Status ganz unten
     }
 
@@ -120,6 +192,6 @@
       if (art === "werft-stand") return a ? F.zahl(Math.min(a.menge, Math.max(a.fertig, Math.floor((t - a.start) / a.stueckMs)))) + " / " + F.zahl(a.menge) + " fertig · je " + F.dauer(a.stueckMs) + " · Ende " + F.uhrzeit(a.ende) : "";
       return undefined;
     }
-    return { seite: seite, auftragBox: auftragBox, info: info, live: live };
+    return { seite: seite, auftragBox: auftragBox, info: info, live: live, kartenMitten: kartenMitten };
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

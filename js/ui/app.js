@@ -1043,7 +1043,7 @@
     if (id === "uebersicht") return seite.teile[0] === "einstellungen" ? RU().einstellungen() : RU().uebersicht();
     var titel = m.name, inner;
     if (id === "gebaeude") { if (seite.teile[1] === "raumflughafen") { titel = "Raumflughafen – Startplätze"; inner = retroGebaeudeTabs("startplaetze") + seiteRaumflughafen(); } else inner = seiteGebaeudeRetro(); }
-    else inner = id === "rohstoffe" ? seiteRohstoffe() : id === "forschung" ? seiteForschung() : id === "werft" ? WU().seite() : id === "verteidigung" ? VU().seite() : id === "flotte" ? FU().seite() :
+    else inner = id === "rohstoffe" ? seiteRohstoffe() : id === "forschung" ? seiteForschung() : id === "werft" ? WU().seite({ liste: true }) : id === "verteidigung" ? VU().seite() : id === "flotte" ? FU().seite() :
       id === "weltraum" ? WRU().seite() : id === "rangliste" ? RLU().seite() : id === "nachrichten" ? NU().seite() : id === "missionen" ? MI().seite() : seitePlatzhalter(m);
     return "<div class=\"retro-seite retro-skin\" id=\"retro-" + id + "\"><table class=\"rt rt-titel\"><tr><th>" + esc(titel) + "</th></tr></table>" + inner + "</div>";
   }
@@ -1279,8 +1279,9 @@
     Array.prototype.forEach.call(document.querySelectorAll("#inhalt button[data-aktion=\"schiff-bauen\"]"), function (b) {
       var id = b.getAttribute("data-id"), pr = SS.kern.werft.pruefe(zustand, hp(), id, mengeFuer(id));
       if (b.disabled !== !pr.ok) b.disabled = !pr.ok;
-      var g = b.parentNode.querySelector(".grund");
+      var wk = b.closest(".wh-karte"), g = wk ? wk.querySelector(".grund") : b.parentNode.querySelector(".grund"); // 0.40.0: Hangar-Glaskarte
       if (g && g.textContent !== pr.grund) g.textContent = pr.grund;
+      if (wk) { var ti = pr.ok ? "" : pr.grund; if (b.title !== ti) b.title = ti; }
       var n = document.querySelector("[data-schiff-anzahl=\"" + id + "\"]"), an = F.zahl(SS.kern.werft.anzahl(hp(), id));
       if (n && n.textContent !== an) n.textContent = an;
       var k = document.querySelector("article[data-schiff=\"" + id + "\"] img.schiff-bild"), sd = SS.DATEN.schiffNachId(id);
@@ -1342,11 +1343,35 @@
     meldung(r.sofort ? "Master: " + F.zahl(menge) + "× " + r.auftrag.name + " sofort gebaut." : F.zahl(menge) + "× " + r.auftrag.name + " in Auftrag gegeben.", "gut");
     speichern(true); route(true);
   }
+  /** 0.40.0: Hangar – Kostenvorschau = Kosten je Stück × Menge. */
+  function hangarKosten(id) {
+    var k = document.querySelector("#inhalt [data-kosten-fuer=\"" + id + "\"]"), s = D.schiffNachId(id);
+    if (!k || !s) return;
+    var m = Math.max(1, mengeFuer(id) || 1), ko = {};
+    Object.keys(s.kosten).forEach(function (r) { ko[r] = s.kosten[r] * m; });
+    k.innerHTML = kostenHtml(ko) + (SS.kern.werft.istMaster(zustand) ? " <span class=\"master-marke\">kostenlos</span>" : "");
+  }
+  /** 0.40.0: Hangar – gewähltes Schiff markieren (Lichtkegel, Plakette, Karte). */
+  function hangarMarkiere(id, klasse) {
+    Array.prototype.forEach.call(document.querySelectorAll("#inhalt [data-hangar-schiff]"), function (el) { el.classList.toggle(klasse, el.getAttribute("data-hangar-schiff") === id); });
+  }
+  function hangarFokus(id) {
+    var inp = document.querySelector("#inhalt .wh-karte input[data-menge=\"" + id + "\"]");
+    hangarMarkiere(id, "aktiv");
+    if (!inp) return;
+    var schmal = window.matchMedia && window.matchMedia("(max-width: 1023px)").matches;
+    inp.focus({ preventScroll: true });
+    try { inp.select(); } catch (e) { /* number-Felder ohne select() */ }
+    // Feld nicht unter der festen Kopfzeile bzw. der Menüleiste unten verstecken
+    var kopf = document.querySelector("header.kopf"), leiste = $("hauptleiste"), r = inp.getBoundingClientRect();
+    var oben = kopf ? Math.max(0, kopf.getBoundingClientRect().bottom) + 8 : 8, unten = (leiste && leiste.offsetHeight ? leiste.getBoundingClientRect().top : window.innerHeight) - 8;
+    if (r.top < oben || r.bottom > unten) window.scrollBy({ top: r.top - (oben + unten) / 2 + r.height / 2, behavior: schmal ? "smooth" : "auto" });
+  }
   function schiffMax(b) {
     var id = b.getAttribute("data-id"), s = D.schiffNachId(id), inp = document.querySelector("#inhalt input[data-menge=\"" + id + "\"]");
     if (!s || !inp) return;
     inp.value = SS.kern.werft.istMaster(zustand) ? 1000 : Math.max(1, SS.kern.werft.maxBezahlbar(zustand, s, hp()));
-    werftKnoepfe();
+    werftKnoepfe(); hangarKosten(id);
   }
   function werftAbbrechen(b) {
     var i = Number(b.getAttribute("data-index")), a = (hp().werftauftraege || [])[i];
@@ -1685,6 +1710,13 @@
     else if (a === "forschen") forschen(b);
     else if (a === "forschung-abbrechen") forschungAbbrechen();
     else if (a === "schiff-bauen") schiffBauen(b);
+    else if (a === "hangar-fokus") hangarFokus(b.getAttribute("data-id"));
+    else if (a === "hangar-tier" || a === "werft-ansicht") { // 0.40.0: Hangar-Tab / Hangar ↔ Liste (in den Einstellungen gemerkt)
+      zustand.einstellungen = zustand.einstellungen || {};
+      zustand.einstellungen[a === "hangar-tier" ? "werftHangar" : "werftAnsicht"] = b.getAttribute(a === "hangar-tier" ? "data-tier" : "data-wert");
+      speichern(true); route(true);
+      var neu = document.querySelector("#inhalt [data-aktion=\"" + a + "\"].aktiv"); if (neu) neu.focus({ preventScroll: true });
+    }
     else if (a === "schiff-max") schiffMax(b);
     else if (a === "werft-abbrechen") werftAbbrechen(b);
     else if (a === "def-bauen") defBauen(b);
@@ -1710,8 +1742,11 @@
         .then(function (ok) { if (ok) { var id = aktivId; stoppeSchleifen(); ladeUndBetrete(id); } });
     }
   });
+  // 0.40.0: Hangar – Feld fokussiert → Schiff markieren; Maus über Schiff/Karte → leicht hervorheben
+  an("inhalt", "focusin", function (e) { var id = e.target && e.target.closest && e.target.closest(".wh-karte") && e.target.closest(".wh-karte").getAttribute("data-hangar-schiff"); if (id) hangarMarkiere(id, "aktiv"); });
+  an("inhalt", "mouseover", function (e) { var el = e.target && e.target.closest && e.target.closest("#werft-hangar [data-hangar-schiff]"); hangarMarkiere(el ? el.getAttribute("data-hangar-schiff") : "", "hover"); });
   an("inhalt", "input", function (e) {
-    if (e.target.matches && e.target.matches("input[data-menge]") && zustand) werftKnoepfe();
+    if (e.target.matches && e.target.matches("input[data-menge]") && zustand) { werftKnoepfe(); hangarKosten(e.target.getAttribute("data-menge")); }
     if (e.target.matches && e.target.matches("input[data-def-menge]") && zustand) defKnoepfe();
     if (e.target.matches && e.target.matches("input[data-send-menge], input[data-send-ladung], #send-koord") && zustand) FU().aktualisiereSenden(document);
   });

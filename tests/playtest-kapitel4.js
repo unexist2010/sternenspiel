@@ -99,11 +99,11 @@ async function lauf(browser, g) {
   ok(await page.isVisible("#werft-hinweis") && await page.isVisible("#knopf-werft-bauen"), "Werft-Seite ohne Werft: Hinweis + Link „Werft bauen“");
   ok((await kachelIds()).length === 0, "Ohne Werft keine Schiffskacheln");
   await page.click("#knopf-werft-bauen");
-  await page.waitForSelector('#inhalt[data-seite="anlagen"]');
+  await page.waitForSelector('#inhalt[data-seite="gebaeude"]');
   ok(true, "Link führt zu Anlagen");
 
   // ---- Werft 1 + Rohstoffe ----
-  await aendern(() => { const z = window.SS.app.zustand; z.planeten[0].gebaeude.werft = 1; z.forschung.energie = 1; Object.assign(z.rohstoffe, { metall: 5e6, silizium: 5e6, rohoel: 5e6 }); });
+  await aendern(() => { const z = window.SS.app.zustand; z.planeten[0].gebaeude.werft = 1; z.forschung.energie = 1; z.einstellungen.werftAnsicht = "liste"; /* 0.40.0: hier die Kachel-Liste; Hangar → playtest-hangar-0400.js */ Object.assign(z.rohstoffe, { metall: 5e6, silizium: 5e6, rohoel: 5e6 }); });
   await geheZu("#werft", "werft");
   let ids = await kachelIds();
   ok(ids.length === 23 && ids.includes("bodensammler") && !ids.includes("orbitalverteidigungsplattform") && !ids.includes("antimaterie_frachter"), `23 Schiffe sichtbar inkl. Bodensammler; Orbitalplattform jetzt unter Verteidigung (${ids.length})`);
