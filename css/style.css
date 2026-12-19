@@ -1591,3 +1591,100 @@ body.retro-an .retro-skin .filter-leiste a, body.retro-an .retro-skin [data-akti
 @media (max-width: 1023px) {
   .vert-hangar .wh-halle.r2 .wh-name-knopf { font-size: .8rem; }
 }
+
+
+/* ===== 0.42.0: Kombiniertes Desktop- + Mobile-Update ===== */
+.seiten-titel { display: flex; align-items: center; gap: 8px; }
+.seiten-titel .seiten-info { flex: none; width: 24px; height: 24px; font-size: .82rem; border-color: rgba(63,224,224,.55); color: var(--tuerkis); }
+
+/* Werft & Verteidigung: gesperrte Reiter, Schutzplanen-Overlay, EMP-Badge */
+.wh-tabs .knopf.gesperrt { opacity: .48; cursor: not-allowed; filter: grayscale(.55); }
+.wh-tab-lock { font-size: .72em; margin-left: 3px; }
+.wh-plane { position: absolute; left: var(--hx); top: var(--hy); width: var(--hw); height: var(--hh); z-index: 2; object-fit: fill; pointer-events: none; user-select: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.65)); }
+@media (max-width: 1023px) {
+  .wh-plane { left: var(--qhx); top: var(--qhy); width: var(--qhw); height: var(--qhh); }
+}
+.wh-anzahl.gesperrt { opacity: .78; border-color: rgba(160,180,210,.35); font-size: .82rem; padding: 1px 7px; }
+.wh-karte.gesperrt { border-color: rgba(150,170,200,.28); background: linear-gradient(180deg, rgba(10,20,42,.62), rgba(3,8,20,.8)); }
+.waffe-marke.emp { border-color: #6ce8ff; color: #6ce8ff; background: rgba(63,224,224,.12); }
+
+/* Gebäude: PC-Rahmen (ab 1024 px) + Mobile Kombi B+A (bis 1023 px) */
+.gb-mobil { display: none; }
+.gb-desktop { display: block; }
+.kp-rahmen { max-width: 1120px; margin: 0 auto 14px; overflow: hidden; padding: 0; }
+.kp-rahmen .kp-karte { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.kp-rahmen .gebaeude-tabs { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--rand); background: rgba(4,16,42,.72); display: flex; gap: 8px; justify-content: center; }
+.kp-rahmen .gebaeude-tabs a { min-width: 160px; text-align: center; }
+
+@media (max-width: 1023px) {
+  .gb-desktop { display: none; }
+  .gb-mobil { display: block; margin-bottom: 12px; }
+  .gb-mobil-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 8px; }
+  .gb-mobil-tabs a { text-align: center; padding: 8px 6px; border-radius: 8px; border: 1px solid var(--rand); background: rgba(6,18,46,.75); color: var(--text); text-decoration: none; font-weight: 700; font-size: .88rem; }
+  .gb-mobil-tabs a.aktiv { border-color: var(--tuerkis); color: var(--tuerkis); background: rgba(10,36,74,.9); }
+  .gb-buehne { aspect-ratio: 1 / 1; }
+  .gb-badge { transform: translate(-50%, -100%); font-size: .78rem; padding: 1px 7px; }
+  .gb-badge.im-bau { border-color: #ffd75e; color: #ffd75e; }
+  .gb-karten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; background: linear-gradient(180deg, #040c1e, #030814); }
+  .gb-karte { align-items: stretch; gap: 4px; padding: 7px 7px 8px; }
+  .gb-k-kopf { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .gb-k-kopf .wh-name-knopf { font-size: .84rem; text-align: left; white-space: normal; line-height: 1.15; }
+  .gb-stufe { font-size: .74rem; font-weight: 700; color: var(--tuerkis); }
+  .gb-karte.gesperrt .gb-stufe { color: #ffb0a0; }
+  .gb-k-aktion { margin-top: 2px; justify-content: stretch; }
+  .gb-k-aktion .knopf { width: 100%; min-height: 32px; font-size: .78rem; }
+  .gb-startplaetze { display: block; text-align: center; margin-top: 2px; }
+}
+
+/* Flotte senden 0.42.0: PC Konzept A (2 Spalten) + Handy Konzept A (3-teiliges Akkordeon + fixe Startleiste) */
+.send-fenster { max-width: none; }
+.send-block { border: 1px solid var(--rand); border-radius: 8px; background: rgba(5,16,40,.65); margin-bottom: 10px; overflow: hidden; }
+.send-block summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 11px; font-weight: 700; font-size: .9rem; background: rgba(8,24,60,.75); border-bottom: 1px solid rgba(90,150,220,.2); cursor: pointer; }
+.send-block summary::-webkit-details-marker { display: none; }
+.send-block:not([open]) summary { border-bottom: 0; }
+.send-kurz { font-size: .78rem; font-weight: 600; color: var(--tuerkis); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+.send-block-inhalt { padding: 9px 10px; }
+.send-filter { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.send-filter .knopf.aktiv { border-color: var(--tuerkis); color: var(--tuerkis); box-shadow: 0 0 0 1px var(--tuerkis) inset; }
+.send-schiff-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.send-tabelle td.send-eing { white-space: nowrap; }
+.send-tabelle td.send-eing input { width: 4.5em; }
+.send-vorschau-wrap { margin-top: 8px; }
+.send-aktionen { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+.send-leiste-mobil { display: none; }
+
+@media (min-width: 1024px) {
+  .send-gitter { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .send-block summary { cursor: default; }
+}
+@media (max-width: 1023px) {
+  .send-gitter { display: flex; flex-direction: column; gap: 8px; }
+  .send-links, .send-rechts { display: contents; }
+  .send-block { margin-bottom: 0; height: auto; min-height: 0; }
+  .send-block summary::after { content: "▾"; font-size: .85em; color: var(--leise); margin-left: 4px; }
+  .send-block:not([open]) summary::after { content: "▸"; }
+  .send-aktionen #knopf-lossenden { display: none; }
+  .send-leiste-mobil { position: sticky; bottom: calc(var(--leiste-hoehe, 58px) + 4px); z-index: 8; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; margin-top: 8px; border-radius: 8px; border: 1px solid rgba(63,224,224,.45); background: rgba(4,14,36,.96); backdrop-filter: blur(8px); box-shadow: 0 -4px 18px rgba(0,0,0,.6); }
+  .send-leiste-werte { display: flex; gap: 10px; font-size: .78rem; min-width: 0; }
+  .send-leiste-werte span { display: flex; flex-direction: column; line-height: 1.15; }
+  .send-leiste-werte small { font-size: .66rem; color: var(--leise); }
+  .send-leiste-werte b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .send-leiste-mobil .knopf { flex: none; min-height: 38px; padding: .35rem .85rem; }
+}
+
+/* Weltraum Handy-Navigation direkt im Sonnensystem-Kopf */
+.wr-mobil-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(90,150,220,.2); }
+.wr-stepper { display: inline-flex; align-items: center; gap: 3px; }
+.wr-stepper .knopf { min-width: 32px; min-height: 32px; padding: 0 7px; display: inline-flex; align-items: center; justify-content: center; }
+.wr-stepper select { min-height: 32px; padding: 2px 6px; font-size: .84rem; }
+.wr-sys-feld { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; color: var(--leise); }
+.wr-sys-feld input { width: 3.8em; min-height: 32px; padding: 2px 5px; text-align: center; font-size: .86rem; }
+.wr-mobil-meta { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+
+/* Einheitliche einklappbare Boxen (<details class="box">) */
+details.box > summary.box-kopf { list-style: none; cursor: pointer; }
+details.box > summary.box-kopf::-webkit-details-marker { display: none; }
+details.box > summary.box-kopf > span:first-child::before { content: "▾ "; color: var(--tuerkis); font-size: .9em; }
+details.box:not([open]) > summary.box-kopf > span:first-child::before { content: "▸ "; }
+.ue-details-klapp { margin-top: 14px; }

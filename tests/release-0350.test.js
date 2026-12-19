@@ -223,10 +223,11 @@ test("Tutorial „Aufbau“: Menü ausgegraut bis auf erklärte + nächsten Punk
   T.weiter(z); s = T.sperren(z); assert.ok(!s.gebaeude, "nächster Punkt frei");
   assert.equal(T.besucht(z, "flotte"), false);
   assert.equal(T.besucht(z, "gebaeude/produktion"), true); assert.equal(T.schritt(z).seite, "gebaeude/produktion");
+  T.weiter(z); // 0.42.0: neuer Schritt „Hilfe & Details (i)“
   assert.equal(T.besucht(z, "gebaeude/anlagen"), true);
-  assert.equal(T.text(z, T.schritte(z)[4]), T.HINWEIS_FORSCHUNG);
+  assert.equal(T.text(z, T.schritte(z)[5]), T.HINWEIS_FORSCHUNG);
   z.planeten[0].gebaeude.forschungseinrichtung = 1;
-  assert.notEqual(T.text(z, T.schritte(z)[4]), T.HINWEIS_FORSCHUNG, "Spieler mit Einrichtung bekommt die passende Fassung");
+  assert.notEqual(T.text(z, T.schritte(z)[5]), T.HINWEIS_FORSCHUNG, "Spieler mit Einrichtung bekommt die passende Fassung");
 });
 
 test("Bestehende Spielstände (ohne z.tutorial): alle Kapitel „offen“ → sehen das Tutorial beim nächsten Start (t158u, kein einmaliges Angebot)", () => {

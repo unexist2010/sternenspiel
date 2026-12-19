@@ -324,7 +324,7 @@
     return tutorialUi || (tutorialUi = SS.ui.tutorial({ zustand: function () { return zustand; }, speichern: function () { speichern(true); }, meldung: meldung, seitenSchluessel: seitenSchluessel }));
   }
   var missionenUi = null;
-  function MI() { return missionenUi || (missionenUi = SS.ui.missionen({ esc: esc, box: box, kostenHtml: kostenHtml, zustand: function () { return zustand; } })); }
+  function MI() { return missionenUi || (missionenUi = SS.ui.missionen({ esc: esc, box: box, kostenHtml: kostenHtml, zustand: function () { return zustand; }, breit: function () { return window.innerWidth >= 1024; } })); }
   /** 0.23.0: Ungelesen-Badge am Menüpunkt Nachrichten. */
   function nachrichtenBadge() {
     var b = $("nachrichten-badge"); if (!b || !zustand) return;
@@ -395,9 +395,13 @@
     if (alteHuelle) uiZustand.karteScroll[alteHuelle.getAttribute("data-tab")] = alteHuelle.scrollLeft;
     Array.prototype.forEach.call(document.querySelectorAll("#inhalt details[id]"), function (d) { zu[d.id] = !d.open; });
     schliesseInfo();
-    $("inhalt").innerHTML = "<h1 class=\"seiten-titel\">" + m.name + "</h1>" + html;
+    var kopfInfo = !retro && ["gebaeude", "forschung", "werft", "verteidigung", "flotte"].indexOf(id) >= 0
+      ? " <button class=\"info-knopf seiten-info\" id=\"seiten-info\" type=\"button\" data-info=\"seite:" + id + "\" aria-label=\"Info zu " + esc(m.name) + "\" title=\"Seiteninfo\">i</button>"
+      : "";
+    $("inhalt").innerHTML = "<h1 class=\"seiten-titel\">" + m.name + kopfInfo + "</h1>" + html;
     $("inhalt").setAttribute("data-seite", id);
-    document.body.classList.toggle("vollbild-karte", !retro && ((id === "gebaeude" && seite.teile[1] !== "raumflughafen") || id === "uebersicht" || (id === "weltraum" && weltraumBreit()))); // 0.27.0: Karte als Vollbild-Szene · 0.29.0: Übersicht (Konzept A2)
+    // 0.42.0 (Sandro pt200u): Gebäude bekommt auf PC einen sauberen Rahmen statt Vollbild-Szene; Vollbild bleibt für Übersicht & Weltraum (breit).
+    document.body.classList.toggle("vollbild-karte", !retro && (id === "uebersicht" || (id === "weltraum" && weltraumBreit())));
     if (!retro && (id === "uebersicht" || id === "weltraum")) UE().nachRender($("inhalt")); // 0.31.0: Planetenleiste auch in der Galaxieansicht
     $("inhalt").setAttribute("data-unterseite", id === "gebaeude" ? (seite.teile[1] || gebaeudeTab()) : (seite.teile[0] || ""));
     karteScrollSetzen();
@@ -571,20 +575,22 @@
       "<div class=\"balken\"><div class=\"balken-fuellung\" data-live=\"bau-balken\"></div></div>" +
       "<div class=\"knopf-reihe\"><span class=\"hinweis\">Fertig: " + F.uhrzeit(a.ende) + "</span><button class=\"knopf klein gefahr\" type=\"button\" data-aktion=\"abbrechen\">Abbrechen</button></div></div>";
   }
-  /** 0.22.0: Warteschlangen-Liste (Gebäude/Forschung) mit Entfernen-Knöpfen. */
-  function schlangeHtml(liste, max, aktion, grund, kennung) {
-    if (!liste.length) return "<p class=\"hinweis schlange-leer\" id=\"" + kennung + "\">Warteschlange leer (0/" + max + "). Aufträge kannst du auch ohne genug Rohstoffe einreihen.</p>";
+  /** 0.42.0: Schlanke Warteschlangen-Anzeige – nur sichtbar, sobald bereits ein Auftrag läuft oder eingereiht ist. */
+  function schlangeHtml(liste, max, aktion, grund, kennung, laeuft) {
+    var frei = Math.max(0, max - liste.length);
+    if (!liste.length) return laeuft ? "<p class=\"hinweis schlange-leer\" id=\"" + kennung + "\">Noch " + frei + " " + (frei === 1 ? "Platz" : "Plätze") + " in der Warteschlange frei</p>" : "";
     return "<div class=\"warteschlange\" id=\"" + kennung + "\"><div class=\"bau-zeile\"><b>Warteschlange</b><span class=\"hinweis\">" + liste.length + "/" + max + "</span></div>" +
       (grund ? "<p class=\"hinweis schlange-wartet\">⏳ " + esc(grund) + "</p>" : "") +
       "<ol class=\"schlange-liste\">" + liste.map(function (q, i) {
         return "<li data-schlange-index=\"" + i + "\"><span>" + esc(q.name) + " → Stufe " + q.stufe + "</span> " + kostenHtml(q.kosten) +
           " <button class=\"knopf klein gefahr\" type=\"button\" data-aktion=\"" + aktion + "\" data-index=\"" + i + "\" title=\"Aus der Warteschlange entfernen\">✕</button></li>";
-      }).join("") + "</ol></div>";
+      }).join("") + "</ol>" +
+      (frei > 0 ? "<p class=\"hinweis schlange-leer\">Noch " + frei + " " + (frei === 1 ? "Platz" : "Plätze") + " in der Warteschlange frei</p>" : "") + "</div>";
   }
   function bauBox() {
     var p = hp(), a = p.bauauftrag, Bau = SS.kern.bau;
-    return box("Bauauftrag", (a ? bauFortschritt(a) : "<p class=\"hinweis\">Kein laufender Bauauftrag. Pro Planet läuft immer ein Auftrag gleichzeitig.</p>" + (seite && seite.id === "gebaeude" ? "" : "<a class=\"knopf klein\" href=\"#gebaeude\">Zu den Gebäuden</a>")) +
-      schlangeHtml(Bau.schlangeAnsicht(zustand, p), Bau.schlangeMax(), "schlange-entfernen", Bau.schlangeWartegrund(zustand, p), "bauschlange"), "", " id=\"bauauftrag-box\"");
+    return box("Bauauftrag", (a ? bauFortschritt(a) : "<p class=\"hinweis\">Kein laufender Bauauftrag</p>" + (seite && seite.id === "gebaeude" ? "" : "<a class=\"knopf klein\" href=\"#gebaeude\">Zu den Gebäuden</a>")) +
+      schlangeHtml(Bau.schlangeAnsicht(zustand, p), Bau.schlangeMax(), "schlange-entfernen", Bau.schlangeWartegrund(zustand, p), "bauschlange", !!a), "", " id=\"bauauftrag-box\"");
   }
   function bauKnopfText(p, auftrag, n, standard) {
     var Bau = SS.kern.bau;
@@ -626,7 +632,10 @@
       "<p class=\"hinweis\">Die Bohrstation fördert aus dem Vorkommen; die Geologiestation findet alle 24 Std. ein neues Feld.</p>", "", " id=\"rohoel-box\"");
     // 0.29.0 (Konzept A2): Planeten-Szene als Vollbild, darunter die bisherigen Kästen (Details, Schild, Spielstand)
     var szene = UE().szene({ hd: !!(KARTE.hdAktiv && KARTE.hdAktiv()), rohstoffe: karteRohstoffe() });
-    return szene + "<h2 class=\"ue-details-titel\" id=\"ue-details\">Details &amp; Spielstand</h2>" + planetBox + "<div class=\"zwei-spalten\">" + kommandant + bauBox() + "</div><div class=\"zwei-spalten\">" + forschungBox() + WU().auftragBox(false) + "</div><div class=\"zwei-spalten\">" + VU().auftragBox(false) + rohoel + "</div>" + schildBox() + spielstand;
+    var ueOffen = window.innerWidth >= 1024 ? " open" : "";
+    return szene + "<details class=\"box ue-details-klapp\" id=\"ue-details\"" + ueOffen + "><summary class=\"box-kopf\"><span>Details &amp; Spielstand</span></summary><div class=\"box-inhalt\">" +
+      planetBox + "<div class=\"zwei-spalten\">" + kommandant + bauBox() + "</div><div class=\"zwei-spalten\">" + forschungBox() + WU().auftragBox(false) + "</div><div class=\"zwei-spalten\">" + VU().auftragBox(false) + rohoel + "</div>" + schildBox() + spielstand +
+      "</div></details>";
   }
 
   function leistungText(obj, vorzeichen) {
@@ -651,7 +660,7 @@
       "<dt>Bilanz</dt><dd data-live=\"strom-bilanz\"></dd><dt>Produktionsfaktor</dt><dd data-live=\"strom-faktor\"></dd>" +
       "<dt>Energie-Technologie</dt><dd id=\"energie-technik\">Stufe " + FO.stufe(zustand, "energie") + " · +" + F.zahl(FO.bonus(zustand, "energie")) + " % Stromerzeugung</dd></dl>" +
       "<div class=\"balken\"><div class=\"balken-fuellung\" data-live=\"strom-balken\"></div></div>" +
-      "<p class=\"hinweis\">Strom wird nicht gelagert: Reicht die Erzeugung nicht, drosseln alle Verbraucher anteilig (OGame-Produktionsfaktor). <span class=\"annahme-marke\">Annahme</span></p>",
+      "<p class=\"hinweis\">Strom wird nicht gelagert: Reicht die Erzeugung nicht, drosseln alle Verbraucher anteilig.</p>",
       "", " id=\"energie-box\"");
     var reglerSel = function (id, wert) {
       var o = ""; for (var v = 100; v >= 0; v -= 10) o += "<option value=\"" + v + "\"" + (v === wert ? " selected" : "") + ">" + v + " %</option>";
@@ -716,14 +725,12 @@
     if (d.id === "bohrstation") extra = "<p class=\"extra\">Vorkommen: <b data-live=\"vorkommen\"></b> · reicht noch <span data-live=\"reichweite\"></span></p>";
     var unten = n >= max ? "<p class=\"hinweis max\">Höchststufe erreicht.</p>" :
       "<dl class=\"anlage-werte\"><dt>Kosten Stufe " + zl.stufe + "</dt><dd>" + kostenHtml(zl.kosten) + (master ? " <span class=\"master-marke\">kostenlos</span>" : "") + "</dd>" +
-      "<dt>Bauzeit</dt><dd>" + (master ? "sofort <span class=\"master-marke\">Master</span>" : F.dauer(zl.bauzeit)) + "</dd>" +
-      "<dt>Aktuell</dt><dd>" + wirkungText(d, n) + "</dd>" +
-      "<dt>Stufe " + zl.stufe + "</dt><dd>" + wirkungText(d, zl.stufe) + "</dd></dl>" +
+      "<dt>Bauzeit</dt><dd>" + (master ? "sofort <span class=\"master-marke\">Master</span>" : F.dauer(zl.bauzeit)) + "</dd></dl>" +
       (laeuft ? bauFortschritt(a) : "") + (Bau.geplanteStufe(p, { art: "gebaeude", id: d.id }) > max ? "" : bauKnopf({ art: "gebaeude", id: d.id }, bauKnopfText(p, { art: "gebaeude", id: d.id }, n, master ? "Sofort " + (n === 0 ? "bauen" : "auf " + zl.stufe) : (n === 0 ? "Bauen" : "Ausbauen auf " + zl.stufe))));
     return "<article class=\"anlage" + (laeuft ? " im-bau" : "") + (n === 0 ? " stufe-0" : "") + (sperre ? " gesperrt" : "") + "\" data-gebaeude=\"" + d.id + "\">" +
       "<div class=\"anlage-kopf\"><img class=\"anlage-bild\" src=\"" + d.bild + "\" alt=\"\" width=\"72\" height=\"72\"><div class=\"anlage-titel\"><h3>" + d.name + " " + infoKnopf("gebaeude", d.id, d.name) + "</h3><span class=\"stufe\">Stufe <b>" + n + "</b>" + maxText(max) + "</span>" +
       (sperre ? "<span class=\"sperr-marke\">🔒 Gesperrt</span>" : "") + "</div></div>" +
-      "<p class=\"beschreibung\">" + esc(d.beschreibung) + "</p>" + extra + unten + "</article>";
+      extra + unten + "</article>";
   }
   function satellitKachel() {
     var s = D.solarsatellit, p = hp(), e = zahlFein(B.SOLARSATELLIT_ENERGIE * FO.energieFaktor(zustand));
@@ -887,23 +894,59 @@
     var r = ressourcenTeile();
     return r.rohstoffe + r.energie + r.gebaeude;
   }
+  /** 0.42.0: Handy-Gebäudeansicht (Kombi B+A): nahtloses Quadrat-Bild + Stufen-Badges + 2-spaltige Glaskarten (keine doppelte Liste). */
+  function gebaeudeMobilKarte(d) {
+    var p = hp(), n = p.gebaeude[d.id] || 0, max = D.maxStufe(d), a = p.bauauftrag, Bau = SS.kern.bau, zl = Bau.ziel(zustand, p, { art: "gebaeude", id: d.id });
+    var laeuft = a && a.art === "gebaeude" && a.id === d.id, master = Bau.istMaster(zustand), sperre = Bau.gebaeudeSperre(zustand, d);
+    var kopf = "<div class=\"gb-k-kopf\"><button type=\"button\" class=\"wh-name-knopf\" data-aktion=\"gb-mobil-fokus\" data-id=\"" + d.id + "\">" + esc(d.name) + "</button>" + infoKnopf("gebaeude", d.id, d.name) + "</div>";
+    if (sperre && !master) {
+      return "<article class=\"wh-karte gb-karte gesperrt\" data-gb-id=\"" + d.id + "\">" + kopf +
+        "<span class=\"gb-stufe\">🔒 Gesperrt</span><span class=\"wh-zeit wh-fehlt\">" + esc(sperre) + "</span></article>";
+    }
+    var stufeText = n >= max ? "St. " + n + " (Max)" : "St. " + n + " → St. " + zl.stufe;
+    var rfLink = d.id === "raumflughafen" && n > 0 ? "<a class=\"knopf klein gb-startplaetze\" href=\"#gebaeude/anlagen/raumflughafen\">Startplätze ›</a>" : "";
+    var aktion = n >= max ? (rfLink || "<span class=\"wh-gebaut\">✔ Höchststufe</span>") :
+      "<span class=\"wh-kosten\">" + kostenHtml(zl.kosten) + (master ? " <span class=\"master-marke\">kostenlos</span>" : "") + "</span>" +
+      "<span class=\"wh-zeit\">" + (master ? "sofort" : F.dauer(zl.bauzeit)) + "</span>" +
+      (Bau.geplanteStufe(p, { art: "gebaeude", id: d.id }) > max ? "" :
+        "<div class=\"bau-aktion gb-k-aktion\"><button class=\"knopf primaer klein\" type=\"button\" data-aktion=\"bauen\" data-art=\"gebaeude\" data-id=\"" + d.id + "\">" +
+        bauKnopfText(p, { art: "gebaeude", id: d.id }, n, n === 0 ? "Bauen" : "Ausbauen") + "</button><span class=\"grund hinweis\"></span></div>") + rfLink;
+    return "<article class=\"wh-karte gb-karte" + (laeuft ? " im-bau" : "") + "\" data-gb-id=\"" + d.id + "\">" + kopf +
+      "<span class=\"gb-stufe\">" + stufeText + "</span>" + aktion + "</article>";
+  }
+  function gebaeudeMobil(tab) {
+    var M = D.gebaeudeMobil && D.gebaeudeMobil[tab];
+    if (!M) return "";
+    var p = hp(), Bau = SS.kern.bau, master = Bau.istMaster(zustand);
+    var tabs = "<nav class=\"gebaeude-tabs gb-mobil-tabs\" aria-label=\"Gebäude-Bereich\">" +
+      "<a href=\"#gebaeude/produktion\" data-tab=\"produktion\" class=\"" + (tab === "produktion" ? "aktiv" : "") + "\"" + (tab === "produktion" ? " aria-current=\"page\"" : "") + ">Produktion (8)</a>" +
+      "<a href=\"#gebaeude/anlagen\" data-tab=\"anlagen\" class=\"" + (tab === "anlagen" ? "aktiv" : "") + "\"" + (tab === "anlagen" ? " aria-current=\"page\"" : "") + ">Anlagen (5)</a></nav>";
+    var buehne = "", karten = "";
+    M.reihe.forEach(function (id) {
+      var d = D.gebaeudeNachId(id), l = M.lage[id]; if (!d || !l) return;
+      var n = p.gebaeude[id] || 0, sperre = !master && !!Bau.gebaeudeSperre(zustand, d), au = karteAuftrag(p, id);
+      buehne += "<button type=\"button\" class=\"wh-klick gb-klick\" data-aktion=\"gb-mobil-fokus\" data-id=\"" + id + "\" aria-label=\"" + esc(d.name) + "\" style=\"left:" + l.hit[0] + "%;top:" + l.hit[1] + "%;width:" + l.hit[2] + "%;height:" + l.hit[3] + "%\"></button>" +
+        "<span class=\"wh-anzahl gb-badge" + (sperre ? " gesperrt" : "") + (au.aktiv ? " im-bau" : "") + "\" data-gb-badge=\"" + id + "\" style=\"left:" + l.cx + "%;top:" + l.oben + "%\">" +
+        (sperre ? "🔒" : "<b>St. " + n + "</b>") + "</span>";
+      karten += gebaeudeMobilKarte(d);
+    });
+    return "<section class=\"gb-mobil\" id=\"gebaeude-mobil\" data-tab=\"" + tab + "\">" + tabs +
+      "<div class=\"box werft-hangar gb-mobil-box\"><div class=\"wh-buehne gb-buehne\"><img class=\"wh-bild\" src=\"" + M.bild + "\" alt=\"" + esc(M.name) + "\" width=\"1024\" height=\"1024\" decoding=\"async\">" + buehne + "</div>" +
+      "<div class=\"gb-karten\">" + karten + "</div></div></section>";
+  }
   function seiteGebaeude() {
-    var tab = gebaeudeTab(), p = hp();
+    var tab = gebaeudeTab();
     var auswahl = uiZustand.karteAuswahl && KARTE.tabVon(uiZustand.karteAuswahl) === tab ? uiZustand.karteAuswahl : null;
     var sz = KARTE.szene(tab, karteInfo(tab)), gewaehlt = null;
     sz.plaetze.forEach(function (pl) { if (pl.id === auswahl) gewaehlt = pl; });
     var seiteKl = gewaehlt ? (gewaehlt.x > 50 ? " popup-links" : " popup-rechts") : "";
     var tabs = "<nav class=\"gebaeude-tabs\" aria-label=\"Gebäude-Bereich\">" + ["produktion", "anlagen"].map(function (t) {
-      return "<a href=\"#gebaeude/" + t + "\" data-tab=\"" + t + "\" class=\"" + (t === tab ? "aktiv" : "") + "\"" + (t === tab ? " aria-current=\"page\"" : "") + ">" + (t === tab ? "" : "") + (t === "produktion" ? "Produktion" : "Anlagen") + "</a>";
+      return "<a href=\"#gebaeude/" + t + "\" data-tab=\"" + t + "\" class=\"" + (t === tab ? "aktiv" : "") + "\"" + (t === tab ? " aria-current=\"page\"" : "") + ">" + (t === "produktion" ? "Produktion" : "Anlagen") + "</a>";
     }).join("") + "</nav>";
-    var karte = "<div class=\"kp-karte kp-" + tab + seiteKl + "\" id=\"planetenkarte\" data-tab=\"" + tab + "\">" +
+    var karte = "<section class=\"box kp-rahmen\" id=\"planetenkarte-rahmen\">" + tabs + "<div class=\"kp-karte kp-" + tab + seiteKl + "\" id=\"planetenkarte\" data-tab=\"" + tab + "\">" +
       "<div class=\"kp-huelle\" data-tab=\"" + tab + "\"><div class=\"kp-buehne\">" + sz.svg + "<div class=\"kp-ebene\">" + sz.plaetze.map(karteSchild).join("") + "</div></div></div>" +
-      karteHeimat() + karteRohstoffe() +
-      (gewaehlt ? kartePopup(auswahl) : "") + tabs + "</div>";
-    // 0.38.0 (Sandro pt170u): Karte + Reiter oben, direkt danach die Gebäudeliste, ganz unten Bauauftrag/Warteschlange.
-    // Energiebilanz, Rohstoff-Tabelle und „Produktion je Gebäude“ sind auf die Seite „Rohstoffe“ umgezogen.
-    var unten = gebaeudeListe(tab) + (tab === "produktion" ? "" : planetBox(p)) + bauBox();
-    return "<p class=\"hinweis kp-tipp\">Tippe auf ein Gebäude oder einen freien Bauplatz (+) für Details, Ausbau und Warteschlange.</p>" + karte + unten;
+      (gewaehlt ? kartePopup(auswahl) : "") + "</div></section>";
+    return "<div class=\"gb-desktop\">" + karte + gebaeudeListe(tab) + "</div>" + gebaeudeMobil(tab) + bauBox();
   }
   /** Horizontale Kartenposition (Handy) nach dem Neuaufbau wiederherstellen bzw. zum gewählten Gebäude scrollen. */
   function karteScrollSetzen(zentriereId) {
@@ -953,7 +996,7 @@
     var regeln = D.startplatzRegeln.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
     var naechster = p.startplaetze.filter(function (sp) { return sp.stufe === 0; })[0];
     var naechsterText = naechster ? (function () { var st = Bau.startplatzStatus(zustand, p, naechster.buchstabe); return "Startplatz " + naechster.buchstabe + ": " + (st.frei ? "baubar" : esc(st.grund)); })() : "alle Startplätze gebaut";
-    var info = box("Startplätze",
+    var info = box("Übersicht",
       "<div class=\"punkte-gross\"><span>Gesamtkapazität</span><b id=\"gesamtkapazitaet\" data-live=\"kapazitaet\"></b><small>Schiffe gleichzeitig</small></div>" +
       "<dl class=\"werte\"><dt>Gebaut</dt><dd>" + p.startplaetze.filter(function (s) { return s.stufe > 0; }).length + " / " + K.MAX_ANZAHL + "</dd>" +
       "<dt>Punkte</dt><dd data-live=\"punkte\"></dd><dt>Als Nächstes</dt><dd>" + naechsterText + "</dd></dl>" +
@@ -983,9 +1026,9 @@
   function forschungBox() {
     var a = zustand.forschungsauftrag, ohne = !(hp().gebaeude.forschungseinrichtung > 0);
     return box("Forschung", (a ? forschungFortschritt(a) :
-      "<p class=\"hinweis\">" + (ohne ? "Noch keine Forschungseinrichtung – zuerst unter Gebäude › Anlagen bauen." : "Keine laufende Forschung. Es läuft immer nur eine Forschung gleichzeitig – unabhängig vom Bauauftrag.") + "</p>" +
+      "<p class=\"hinweis\">" + (ohne ? "Noch keine Forschungseinrichtung – zuerst unter Gebäude › Anlagen bauen." : "Keine aktuelle Forschung") + "</p>" +
       (seite && seite.id === "forschung" ? "" : "<a class=\"knopf klein\" href=\"" + (ohne ? "#gebaeude/anlagen" : "#forschung") + "\">" + (ohne ? "Forschungseinrichtung bauen" : "Zur Forschung") + "</a>")) +
-      schlangeHtml(FO.schlangeAnsicht(zustand), FO.schlangeMax(), "fschlange-entfernen", FO.schlangeWartegrund(zustand), "forschungsschlange"), "", " id=\"forschung-box\"");
+      schlangeHtml(FO.schlangeAnsicht(zustand), FO.schlangeMax(), "fschlange-entfernen", FO.schlangeWartegrund(zustand), "forschungsschlange", !!a), "", " id=\"forschung-box\"");
   }
   function vorListe(f) {
     var vs = FO.voraussetzungen(zustand, f);
@@ -1003,14 +1046,14 @@
   function forschungKachel(f) {
     var n = FO.stufe(zustand, f.id), a = zustand.forschungsauftrag, laeuft = a && a.id === f.id, master = FO.istMaster(zustand), zl = FO.ziel(zustand, f.id);
     var vorOk = FO.voraussetzungenOk(zustand, f);
+    var fehlt = !vorOk ? FO.voraussetzungen(zustand, f).filter(function (gr) { return !gr.ok; }).map(function (gr) {
+      return gr.alternativen.map(function (x) { return esc(x.name) + " " + x.stufe; }).join(" oder ");
+    }) : [];
     return "<article class=\"anlage forschung-kachel" + (laeuft ? " im-bau" : "") + (n === 0 ? " stufe-0" : "") + (!vorOk ? " gesperrt" : "") + "\" data-forschung=\"" + f.id + "\">" +
       "<div class=\"anlage-kopf\"><img class=\"anlage-bild\" src=\"" + f.bild + "\" alt=\"\" width=\"72\" height=\"72\"><div class=\"anlage-titel\"><h3>" + f.name + " " + infoKnopf("forschung", f.id, f.name) + "</h3><span class=\"stufe\">Stufe <b>" + n + "</b></span>" +
-      (!vorOk ? "<span class=\"sperr-marke\">🔒 Voraussetzung fehlt" + (master ? " (Master)" : "") + "</span>" : "") + "</div></div>" +
-      "<p class=\"beschreibung\">" + esc(f.beschreibung) + "</p>" + vorListe(f) +
+      (!vorOk ? "<span class=\"sperr-marke\">🔒 " + (master ? "(Master) " : "") + "fehlt: " + fehlt.join(", ") + "</span>" : "") + "</div></div>" +
       "<dl class=\"anlage-werte\"><dt>Kosten Stufe " + zl.stufe + "</dt><dd>" + kostenHtml(zl.kosten) + (master ? " <span class=\"master-marke\">kostenlos</span>" : "") + "</dd>" +
-      "<dt>Dauer</dt><dd>" + (master ? "sofort <span class=\"master-marke\">Master</span>" : F.dauer(zl.dauer)) + "</dd>" +
-      "<dt>Aktuell</dt><dd>" + wirkungZeile(f, n) + "</dd>" +
-      "<dt>Stufe " + zl.stufe + "</dt><dd>" + esc(FO.wirkung(f.id, zl.stufe).text) + "</dd></dl>" +
+      "<dt>Dauer</dt><dd>" + (master ? "sofort <span class=\"master-marke\">Master</span>" : F.dauer(zl.dauer)) + "</dd></dl>" +
       (laeuft ? forschungFortschritt(a) : "") + "<div class=\"bau-aktion\"><button class=\"knopf primaer\" type=\"button\" data-aktion=\"forschen\" data-id=\"" + f.id + "\">" +
       (a || (zustand.forschungsschlange || []).length ? "Einreihen → Stufe " + FO.geplanteStufe(zustand, f.id) : (master ? "Sofort erforschen → " : "Forschen → Stufe ") + zl.stufe) + "</button><span class=\"grund hinweis\"></span></div>" +
       "</article>";
@@ -1033,7 +1076,7 @@
     }).join("");
     var hinweis = ausgeblendet ? "<p class=\"hinweis\" id=\"forschung-ausgeblendet\">" + ausgeblendet + " weitere Forschung" + (ausgeblendet === 1 ? " ist" : "en sind") + " noch ausgeblendet – sie erscheinen, sobald mindestens eine ihrer Voraussetzungen erfüllt ist. <span class=\"annahme-marke\">Annahme</span></p>"
       : (master ? "<p class=\"hinweis\">Master: alle Forschungen sichtbar, Voraussetzungen werden ignoriert.</p>" : "");
-    return hinweis + gruppen + "<div class=\"zwei-spalten\">" + forschungBox() + einrichtung + "</div>"; // 0.38.0: Status-Kästen ganz unten
+    return hinweis + (stE > 0 ? "" : einrichtung) + gruppen + forschungBox();
   }
 
   // ---------- 0.37.x Retro-Ansicht: Seiten im Retro-Rahmen ----------
@@ -1139,9 +1182,43 @@
     return { titel: f.name + " · Stufe " + n, text: f.info, extra: "<p class=\"hinweis\">" + vor + (f.wirkung.aktiv ? " · <b>wirkt jetzt</b>" : " · Wirkung wird in einem späteren Kapitel angewendet") + "</p>",
       kopf: kopf, zeilen: zeilen, hinweis: "Dauer mit Forschungseinrichtung Stufe " + (hp().gebaeude.forschungseinrichtung || 0) + " (Zeit ÷ (1 + Stufe)); Roboterforschung wirkt nicht auf Forschung.", bild: f.bild };
   }
+  function infoSeiteGebaeude() {
+    var p = hp(), u = P.uebersicht(zustand, p), nf = SS.kern.geologie.naechsterFund(p);
+    var zeilen = "<tr><td>Punkte</td><td class=\"z\">" + F.zahl(zustand.punkte) + "</td></tr>" +
+      "<tr><td>Strom (Erzeugung / Bedarf)</td><td class=\"z\">" + F.zahl(u.strom.erzeugung) + " / " + F.zahl(u.strom.bedarf) + " (" + Math.round(u.strom.faktor * 100) + " %)</td></tr>" +
+      "<tr><td>Rohölvorkommen</td><td class=\"z\">" + F.zahl(p.rohoelVorkommen) + "</td></tr>" +
+      "<tr><td>Nächster Geologie-Fund</td><td class=\"z\">" + (nf != null ? F.dauer(Math.max(0, nf - jetzt())) : "–") + "</td></tr>" +
+      "<tr><td>Startplätze</td><td class=\"z\">" + p.startplaetze.filter(function (s) { return s.stufe > 0; }).length + " / " + B.STARTPLAETZE.MAX_ANZAHL + " (Kap. " + F.zahl(SS.kern.bau.kapazitaet(p)) + ")</td></tr>" +
+      "<tr><td>Solarsatelliten</td><td class=\"z\">" + F.zahl(p.solarsatelliten || 0) + " (Bau in der Werft)</td></tr>";
+    return { titel: "Gebäude & Planet · " + esc(aktivInfo().name),
+      text: "Pro Planet läuft immer ein Bauauftrag gleichzeitig. Bis zu " + SS.kern.bau.schlangeMax() + " weitere Aufträge können in die Warteschlange eingereiht werden (auch ohne genug Rohstoffe).",
+      extra: "<p class=\"hinweis\">1 Punkt je 1.000 verbaute Rohstoffe. Solarsatelliten liefern Strom und werden in der <a href=\"#werft\">Werft</a> gebaut.</p>",
+      kopf: "<tr><th>Kennzahl</th><th class=\"z\">Wert</th></tr>", zeilen: zeilen,
+      hinweis: "Tippe das ⓘ an einem Gebäude für Stufen-Tabellen, Kosten und genaue Erträge.", bild: "assets/menue/gebaeude.webp" };
+  }
+  function infoSeiteForschung() {
+    var p = hp(), stE = p.gebaeude.forschungseinrichtung || 0;
+    var zeilen = "<tr><td>Forschungseinrichtung</td><td class=\"z\">Stufe " + stE + "</td></tr>" +
+      "<tr><td>Forschungszeit-Faktor</td><td class=\"z\">÷ " + (1 + FO.einrichtungStufe(zustand)) + " (1 + Stufe)</td></tr>" +
+      "<tr><td>Erforschte Stufen</td><td class=\"z\">" + D.forschungIds.reduce(function (s, id) { return s + FO.stufe(zustand, id); }, 0) + "</td></tr>" +
+      "<tr><td>Warteschlange</td><td class=\"z\">max. " + FO.schlangeMax() + " Plätze</td></tr>";
+    return { titel: "Forschungseinrichtung · Stufe " + stE,
+      text: "Es läuft immer genau eine Forschung gleichzeitig – unabhängig vom Bauauftrag. Während einer laufenden Forschung kann die Forschungseinrichtung nicht ausgebaut werden.",
+      extra: "<p class=\"hinweis\">Roboterforschung verkürzt Bauzeiten von Gebäuden, Schiffen und Verteidigung, nicht jedoch die Forschungsdauer.</p>",
+      kopf: "<tr><th>Kennzahl</th><th class=\"z\">Wert</th></tr>", zeilen: zeilen,
+      hinweis: "Tippe das ⓘ an einer Forschung für Wirkungen, Stufen-Tabellen und Voraussetzungen.", bild: D.gebaeudeNachId("forschungseinrichtung").bild };
+  }
+  function infoSeite(id) {
+    if (id === "gebaeude") return infoSeiteGebaeude();
+    if (id === "forschung") return infoSeiteForschung();
+    if (id === "werft") return WU().seiteInfo();
+    if (id === "verteidigung") return VU().seiteInfo();
+    if (id === "flotte") return FU().seiteInfo();
+    return null;
+  }
   function zeigeInfo(knopf, angeheftet) {
     var teile = (knopf.getAttribute("data-info") || "").split(":"), art = teile[0], id = teile[1], d;
-    var inh = art === "startplatz" ? infoStartplatz(id) : art === "forschung" ? (D.forschungNachId(id) ? infoForschung(D.forschungNachId(id)) : null) :
+    var inh = art === "seite" ? infoSeite(id) : art === "startplatz" ? infoStartplatz(id) : art === "forschung" ? (D.forschungNachId(id) ? infoForschung(D.forschungNachId(id)) : null) :
       art === "schiff" ? (D.schiffNachId(id) ? WU().info(D.schiffNachId(id)) : null) : art === "verteidigung" ? (D.verteidigungNachId(id) ? VU().info(D.verteidigungNachId(id)) : null) : (d = D.gebaeudeNachId(id)) ? infoGebaeude(d) : null;
     if (!inh || !zustand) return;
     var f = $("infofenster");
@@ -1713,7 +1790,7 @@
     if (a === "retro-master") { masterUmschalten(!!b.checked); return; }
     if (b.tagName === "A" && (a === "avatar" || a === "planetbild")) e.preventDefault();
     if (a === "karte-zu") { uiZustand.karteAuswahl = null; route(true); return; }
-    if (a === "ue-details") { var dt = $("ue-details"); if (dt && dt.scrollIntoView) dt.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (a === "ue-details") { var dt = $("ue-details"); if (dt) { if (dt.tagName === "DETAILS") dt.open = true; if (dt.scrollIntoView) dt.scrollIntoView({ behavior: "smooth", block: "start" }); } return; }
     if (a === "ue-vorher" || a === "ue-weiter") { var nb = UE().nachbar(a === "ue-vorher" ? -1 : 1); if (nb) wechslePlanet(nb); return; }
     if (a === "liste-zeigen") {
       e.preventDefault(); var tabL = gebaeudeTab(); uiZustand.listeOffen[tabL] = true; if (b.getAttribute("data-ziel") === "fund-log") uiZustand.fundLogOffen = true; route(true);
@@ -1742,7 +1819,8 @@
     else if (a === "forschung-abbrechen") forschungAbbrechen();
     else if (a === "schiff-bauen") schiffBauen(b);
     else if (a === "hangar-fokus") hangarFokus(b.getAttribute("data-id"));
-    else if (a === "hangar-tier" || a === "werft-ansicht") { // 0.40.0: Hangar-Tab / Hangar ↔ Liste (in den Einstellungen gemerkt)
+    else if (a === "hangar-tier" || a === "werft-ansicht") {
+      if (b.disabled) return;
       zustand.einstellungen = zustand.einstellungen || {};
       zustand.einstellungen[a === "hangar-tier" ? "werftHangar" : "werftAnsicht"] = b.getAttribute(a === "hangar-tier" ? "data-tier" : "data-wert");
       speichern(true); route(true);
@@ -1752,7 +1830,8 @@
     else if (a === "werft-abbrechen") werftAbbrechen(b);
     else if (a === "def-bauen") defBauen(b);
     else if (a === "vert-hangar-fokus") defHangarFokus(b.getAttribute("data-id"));
-    else if (a === "vert-hangar-tier" || a === "vert-ansicht") { // 0.41.0: Verteidigungs-Hangar Tab / Stellung ↔ Liste
+    else if (a === "vert-hangar-tier" || a === "vert-ansicht") {
+      if (b.disabled) return;
       zustand.einstellungen = zustand.einstellungen || {};
       zustand.einstellungen[a === "vert-hangar-tier" ? "vertHangar" : "vertAnsicht"] = b.getAttribute(a === "vert-hangar-tier" ? "data-tier" : "data-wert");
       speichern(true); route(true);
@@ -1761,6 +1840,12 @@
     else if (a === "def-max") defMax(b);
     else if (a === "def-abbrechen") defAbbrechen(b);
     else if (a === "sim-start") simStart();
+    else if (a === "gb-mobil-fokus") {
+      var gid = b.getAttribute("data-id"), gk = document.querySelector("#gebaeude-mobil .gb-karte[data-gb-id=\"" + gid + "\"]");
+      Array.prototype.forEach.call(document.querySelectorAll("#gebaeude-mobil .gb-karte.aktiv"), function (el) { el.classList.remove("aktiv"); });
+      if (gk) { gk.classList.add("aktiv"); if (gk.scrollIntoView) gk.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+    }
+    else if (a === "send-filter") FU().setzeSchiffFilter(b.getAttribute("data-kat"), document);
     else if (a === "send-max") sendMax(b);
     else if (a === "send-alle") sendAlle();
     else if (a === "send-keine") { Array.prototype.forEach.call(document.querySelectorAll("#inhalt input[data-send-ladung]"), function (i) { i.value = 0; }); sendeFeld(function (i) { i.value = 0; }); }

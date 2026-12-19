@@ -124,7 +124,7 @@
       vor: { werft: 12, forschung: [V("hyperraumantrieb", 10), V("emp", 1), V("netzwerk", 1)] },
       emp: true,
       beschreibung: "Endgame-Flaggschiff – teuer, sehr langsam, einziges Schiff mit EMP.",
-      info: "EMP (0.17.0): Zu Beginn jeder Kampfphase setzt jeder Titan die Energiehüllen gegnerischer Einheiten auf 0 – je EMP-Stufe bis 25 Einheiten mit Energiehülle ≤ 1.000 × Stufe (größte zuerst). Railgun ignoriert Energiehüllen." },
+      info: "EMP: Zu Beginn jeder Kampfphase setzt jeder Titan die Energiehüllen gegnerischer Einheiten auf 0 – je EMP-Stufe bis 25 Einheiten mit Energiehülle ≤ 1.000 × Stufe (größte zuerst). Railgun ignoriert Energiehüllen." },
     // ---------- Hilfsschiffe (Namen + Ladung 15–18: FEST, Sandro; Bodensammler: von Sandro ergänzt) ----------
     { id: "kleiner_frachter", name: "Kleiner Frachter", gruppe: "hilf", kosten: { metall: 2000, silizium: 2000 },
       antrieb: "verbrennung", huelle: "leichtmetall", waffen: {  }, angriff: 5, schild: 0, tempo: 12500, verbrauch: 10, ladung: 5000, transporter: true,

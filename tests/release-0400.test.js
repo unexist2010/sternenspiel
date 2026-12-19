@@ -1,5 +1,5 @@
 "use strict";
-// 0.41.1 (Sandro t184u/t185u/t189u): Werft-Hangars – PC Konzept C (Querbild + Glaskarten), Handy Konzept 1 (Quadratbild + Karten darunter).
+// 0.42.0 (Sandro t184u/t185u/t189u): Werft-Hangars – PC Konzept C (Querbild + Glaskarten), Handy Konzept 1 (Quadratbild + Karten darunter).
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -28,12 +28,12 @@ function stand(einst) {
 }
 function werft(z) { return SS.ui.werft({ esc, box, kostenHtml: () => "<span class=\"kosten\"></span>", infoKnopf: () => "", zustand: () => z, hp: () => z.planeten[0] }); }
 
-test("Version 0.41.1 überall gleich", () => {
-  assert.equal(SS.VERSION, "0.41.1");
+test("Version 0.42.0 überall gleich", () => {
+  assert.equal(SS.VERSION, "0.42.0");
   const html = fs.readFileSync(path.join(WURZEL, "index.html"), "utf8");
-  assert.match(html, /data-version="0\.41\.1"/);
-  assert.match(html, /js\/data\/hangar\.js\?v=0\.41\.1/);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(WURZEL, "package.json"), "utf8")).version, "0.41.1");
+  assert.match(html, /data-version="0\.42\.0"/);
+  assert.match(html, /js\/data\/hangar\.js\?v=0\.42\.0/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(WURZEL, "package.json"), "utf8")).version, "0.42.0");
 });
 
 test("Hangars: Tier-Aufteilung nach Sandro, alle 23 Schiffe genau einmal", () => {
@@ -75,30 +75,31 @@ test("Hangars: Lagen und Klickflächen liegen im Bild, Bilder (WebP) vorhanden u
 
 test("Werft-Seite: Hangar ist Standard (T1), Karten mit echten Feldern, Werft-Aufträge bleiben", () => {
   const z = stand();
+  Object.assign(z.forschung, { verbrennung: 4, computer: 3, laser: 4, waffen: 2 });
   z.planeten[0].schiffe = { kleine_drohne: 7 };
   z.planeten[0].werftauftraege = [{ id: "kleine_drohne", name: "Kleine Drohne", menge: 4, fertig: 1, start: 0, ende: 1, stueckMs: 1 }];
   const html = werft(z).seite();
   assert.match(html, /id="werft-hangar" data-tier="t1"/);
   assert.match(html, /id="werft-box"/);
-  assert.match(html, /id="werft-info"/);
   assert.match(html, /data-aktion="werft-ansicht" data-wert="hangar"/);
   assert.match(html, /assets\/hangar\/hangar-t1\.webp/);
   assert.match(html, /media="\(max-width: 1023px\)" srcset="assets\/hangar\/hangar-t1-quadrat\.webp"/);
-  for (const id of SOLL.t1) {
+  for (const id of ["kleine_drohne", "kleiner_frachter", "mittlere_drohne"]) {
     assert.match(html, new RegExp('input class="wh-eingabe"[^>]*data-menge="' + id + '"'));
     assert.match(html, new RegExp('data-aktion="schiff-bauen" data-id="' + id + '"'));
     assert.match(html, new RegExp('data-aktion="hangar-fokus" data-id="' + id + '"'));
     assert.match(html, new RegExp('data-kosten-fuer="' + id + '"'));
   }
   assert.match(html, /<b data-schiff-anzahl="kleine_drohne">7<\/b><small class="wh-plus">\+3<\/small>/);
-  assert.equal((html.match(/data-menge="/g) || []).length, 4, "jedes Zahlenfeld nur einmal (Baulogik liest das erste Feld)");
+  assert.doesNotMatch(html, /data-menge="schwere_drohne"/, "gesperrtes Schiff ohne Mengenfeld/Preis");
   assert.doesNotMatch(html, /Konzept 1|KONZEPT|Beispielwerte/i);
   assert.match(html, /wh-karte gesperrt" data-hangar-schiff="schwere_drohne"/); // Werft 3, Forschung fehlt
   assert.match(html, /🔒 fehlt:/);
 });
 
 test("Werft-Seite: gemerkter Tab und Liste; Retro (liste:true) bleibt die bisherige Kachel-Liste", () => {
-  assert.match(werft(stand({ werftHangar: "ts" })).seite(), /data-tier="ts"[\s\S]*Hangar S · Spezial/);
+  const zTs = stand({ werftHangar: "ts", master: true });
+  assert.match(werft(zTs).seite(), /data-tier="ts"[\s\S]*Spezial-Hangar/);
   assert.match(werft(stand({ werftHangar: "quatsch" })).seite(), /data-tier="t1"/);
   const liste = werft(stand({ werftAnsicht: "liste" })).seite();
   assert.doesNotMatch(liste, /id="werft-hangar"/);

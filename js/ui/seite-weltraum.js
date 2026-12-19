@@ -229,16 +229,22 @@
       var markPos = teile[2] === "planet" ? parseInt(teile[3], 10) : 0; // 0.23.0: Koordinaten-Link aus Nachrichten
       if (h.breit && h.breit()) return seiteH1(zz, sys, markPos, heim);
       var s = W.system(sys), sk = W.sektor(s.sektor), U = W.universum();
-      var sekSel = "<label>Sektor <select id=\"wr-sektor\">" + U.sektoren.map(function (x) { return "<option value=\"" + x.nummer + "\"" + (x.nummer === sk.nummer ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("") + "</select></label>";
-      var nav = "<div class=\"wr-nav\">" + sekSel +
-        "<a class=\"knopf klein\" href=\"#weltraum/system/" + Math.max(sk.systemVon, sys - 1) + "\" id=\"wr-zurueck\" aria-label=\"Vorheriges Sonnensystem\">◀</a>" +
-        "<label>Sonnensystem <input id=\"wr-system\" type=\"number\" min=\"" + sk.systemVon + "\" max=\"" + sk.systemBis + "\" value=\"" + sys + "\" inputmode=\"numeric\"></label>" +
-        "<a class=\"knopf klein\" href=\"#weltraum/system/" + Math.min(sk.systemBis, sys + 1) + "\" id=\"wr-vor\" aria-label=\"Nächstes Sonnensystem\">▶</a>" +
-        "<a class=\"knopf klein\" href=\"#weltraum/system/" + heim.system + "\" id=\"wr-heimat\">⌂ Heimat</a>" + flottenChip(zz) + "</div>" +
+      var prevSek = W.sektor(Math.max(1, sk.nummer - 1)), nextSek = W.sektor(Math.min(U.sektoren.length, sk.nummer + 1));
+      var prevSys = Math.max(1, sys - 1), nextSys = Math.min(SS.BALANCE.WELTRAUM.SYSTEME_GESAMT, sys + 1);
+      // 0.42.0 (Sandro pt200u): Navigation am Handy direkt im Kopf der Sonnensystem-Ansicht mit ◀/▶ vor & hinter Sektor und System
+      var sekSel = "<select id=\"wr-sektor\" aria-label=\"Sektor\">" + U.sektoren.map(function (x) { return "<option value=\"" + x.nummer + "\"" + (x.nummer === sk.nummer ? " selected" : "") + ">Sektor " + x.nummer + "</option>"; }).join("") + "</select>";
+      var kopfNav = "<div class=\"wr-mobil-nav\" id=\"wr-navigation\">" +
+        "<div class=\"wr-stepper\"><a class=\"knopf klein\" href=\"#weltraum/system/" + prevSek.systemVon + "\" id=\"wr-sek-zurueck\" aria-label=\"Vorheriger Sektor\"" + (sk.nummer <= 1 ? " aria-disabled=\"true\"" : "") + ">◀</a>" +
+        sekSel +
+        "<a class=\"knopf klein\" href=\"#weltraum/system/" + nextSek.systemVon + "\" id=\"wr-sek-vor\" aria-label=\"Nächster Sektor\"" + (sk.nummer >= U.sektoren.length ? " aria-disabled=\"true\"" : "") + ">▶</a></div>" +
+        "<div class=\"wr-stepper\"><a class=\"knopf klein\" href=\"#weltraum/system/" + prevSys + "\" id=\"wr-zurueck\" aria-label=\"Vorheriges Sonnensystem\"" + (sys <= 1 ? " aria-disabled=\"true\"" : "") + ">◀</a>" +
+        "<label class=\"wr-sys-feld\"><span>Sys</span><input id=\"wr-system\" type=\"number\" min=\"1\" max=\"" + SS.BALANCE.WELTRAUM.SYSTEME_GESAMT + "\" value=\"" + sys + "\" inputmode=\"numeric\" aria-label=\"Sonnensystem\"></label>" +
+        "<a class=\"knopf klein\" href=\"#weltraum/system/" + nextSys + "\" id=\"wr-vor\" aria-label=\"Nächstes Sonnensystem\"" + (sys >= SS.BALANCE.WELTRAUM.SYSTEME_GESAMT ? " aria-disabled=\"true\"" : "") + ">▶</a></div>" +
+        "<div class=\"wr-mobil-meta\"><a class=\"knopf klein\" href=\"#weltraum/system/" + heim.system + "\" id=\"wr-heimat\" title=\"Zum Heimatsystem\">⌂ Heimat</a>" + flottenChip(zz) + "</div>" +
+        "</div>" +
         "<ul class=\"wr-fenster\" id=\"wr-fenster\">" + fenster(sys).map(function (n) {
           var x = W.system(n), b = belegung(zz, n).filter(function (r) { return r.art !== "leer"; }).length;
-          return "<li" + (n === sys ? " class=\"aktiv\"" : "") + "><a href=\"#weltraum/system/" + n + "\" data-system=\"" + n + "\"><b>" + x.sektor + ":" + n + "</b>" + (b ? " <span class=\"tab-zahl\">" + b + "</span>" : "") + "</a></li>"; }).join("") + "</ul>" +
-        "<p class=\"hinweis\">" + D.weltraum.universum().sektoren.length + " Sektoren · " + SS.BALANCE.WELTRAUM.SYSTEME_GESAMT + " Sonnensysteme (" + sk.systemVon + "–" + sk.systemBis + " in " + esc(sk.name) + ") · " + SS.BALANCE.WELTRAUM.PLANETEN_PRO_SYSTEM + " Planeten je Sonnensystem</p>";
+          return "<li" + (n === sys ? " class=\"aktiv\"" : "") + "><a href=\"#weltraum/system/" + n + "\" data-system=\"" + n + "\"><b>" + x.sektor + ":" + n + "</b>" + (b ? " <span class=\"tab-zahl\">" + b + "</span>" : "") + "</a></li>"; }).join("") + "</ul>";
       var zeilen = belegung(zz, sys).map(function (r) {
         var aktion = r.art === "leer" ? knopf("kolonisieren", r.koord, "Kolonisieren") :
           (r.art === "gegner" ? knopf("spionieren", r.koord, "Spionage", " data-aktion=\"wr-spionage\"") + knopf("angriff", r.koord, "Angriff") : "") +
@@ -253,8 +259,7 @@
       var exKoord = s.sektor + ":" + sys + ":" + SS.BALANCE.EXPEDITION.POSITION;
       var tab = "<div class=\"tabelle-huelle\"><table class=\"tabelle wr-tabelle\" id=\"wr-tabelle\"><thead><tr><th class=\"z\">Pos.</th><th>Planet</th><th title=\"Trümmerfeld / Boden-Schrott\">TF</th><th>Koordinaten</th><th>Spieler</th><th>Aktionen</th></tr></thead><tbody>" + zeilen +
         "<tr class=\"wr-expedition" + (markPos === SS.BALANCE.EXPEDITION.POSITION ? " wr-markiert" : "") + "\" data-position=\"" + SS.BALANCE.EXPEDITION.POSITION + "\"><td class=\"z\">" + SS.BALANCE.EXPEDITION.POSITION + "</td><td><i>Expeditionsraum</i></td><td></td><td>[" + exKoord + "]</td><td></td><td class=\"wr-aktionen\">" + knopf("expedition", exKoord, "Expedition") + "</td></tr></tbody></table></div>";
-      return h.box("Navigation", nav, "", " id=\"wr-navigation\"") +
-        h.box("Sonnensystem " + sys + " [" + s.sektor + ":" + sys + "] · " + esc(s.stern.name), tab, "", " id=\"wr-system-box\"");
+      return h.box("Sonnensystem " + sys + " [" + s.sektor + ":" + sys + "] · " + esc(s.stern.name), kopfNav + tab, "", " id=\"wr-system-box\"");
     }
     return { seite: seite, waehle: waehle, filter: setzeFilter };
   };

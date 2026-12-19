@@ -42,12 +42,12 @@
       wirkung: { typ: "prozent", je: 5, ziel: "Energieausbeute", aktiv: true } },
     { id: "roboter", name: "Roboterforschung", gruppe: "grundlagen",
       beschreibung: "Ersetzt die Roboterfabrik: verkürzt die Bauzeit von Gebäuden, Startplätzen, Schiffen und Verteidigung – nicht die Forschung.",
-      info: "Automatisierte Baukolonnen arbeiten rund um die Uhr. Bauzeit = Grundbauzeit / (1 + 1,5 · Stufe) – deutlich stärker als die OGame-Roboterfabrik (1 / (1 + Stufe)), dafür steigen die Kosten überproportional (Faktor 2,5). Wirkt sofort auf Gebäude und Startplätze, später auch auf Schiffe und Verteidigung. Die Forschungsdauer wird NICHT verkürzt.",
+      info: "Automatisierte Baukolonnen arbeiten rund um die Uhr. Bauzeit = Grundbauzeit / (1 + 1,5 · Stufe), dafür steigen die Kosten überproportional (Faktor 2,5). Wirkt auf Gebäude, Startplätze, Schiffe und Verteidigung. Die Forschungsdauer wird NICHT verkürzt.",
       kosten: { metall: 400, silizium: 120, rohoel: 200 }, faktor: 2.5, vor: [],
       wirkung: { typ: "bauzeit", je: 1.5, ziel: "Bauzeit (Gebäude, Schiffe, Verteidigung)", aktiv: true } },
     { id: "computer", name: "Computer-Technologie", gruppe: "grundlagen",
       beschreibung: "Mehr Rechenleistung zur Flottensteuerung: +1 gleichzeitige Flotte je Stufe (Flotten = 1 + Stufe).",
-      info: "Wie in OGame: Ohne Computer-Technologie kann genau 1 Flotte gleichzeitig unterwegs sein, jede Stufe erlaubt eine weitere. Jeder Flug zählt – auch Spionagesonden, Transporte und Expeditionen – bis er zurück bzw. angekommen ist (Stationieren/Kolonisieren: bis zur Ankunft). Die Anzeige „Flotten x/y“ steht in der Flotten- und der Weltraum-Seite. Master-Modus: keine Begrenzung.",
+      info: "Ohne Computer-Technologie kann genau 1 Flotte gleichzeitig unterwegs sein, jede Stufe erlaubt eine weitere. Jeder Flug zählt – auch Spionagesonden, Transporte und Expeditionen – bis er zurück bzw. angekommen ist (Stationieren/Kolonisieren: bis zur Ankunft). Die Anzeige „Flotten x/y“ steht in der Flotten- und der Weltraum-Seite. Master-Modus: keine Begrenzung.",
       kosten: { silizium: 400, rohoel: 600 }, faktor: 2, vor: [],
       wirkung: { typ: "anzahl", basis: 1, je: 1, ziel: "Flotten-Slots", ziel1: "Flotten-Slot", aktiv: true } },
     // ---- Waffen & Verteidigung ----
@@ -126,7 +126,7 @@
       wirkung: { typ: "anzahl", basis: 0, je: 1, ziel: "verbundene Forschungseinrichtungen", ziel1: "verbundene Forschungseinrichtung", aktiv: false } },
     { id: "emp", name: "EMP-Technologie", gruppe: "fortgeschritten", vor: [[v("energie", 12)], [v("plasma", 8)]],
       beschreibung: "Elektromagnetischer Puls – legt Energiehüllen schwacher und mittlerer Schiffe lahm (nur Titan).",
-      info: "0.17.0 (ersetzt Graviton): Schaltet den Titan frei. Im Kampf setzt jeder Titan zu Beginn jeder Phase die Energiehülle von bis zu 25 × Stufe gegnerischen Einheiten auf 0 – nur Einheiten mit Energiehülle ≤ 1.000 × Stufe. Sehr teuer, mit Kunststoff T3; Kosten ×3 je Stufe.",
+      info: "Schaltet den Titan frei. Im Kampf setzt jeder Titan zu Beginn jeder Phase die Energiehülle von bis zu 25 × Stufe gegnerischen Einheiten auf 0 – nur Einheiten mit Energiehülle ≤ 1.000 × Stufe. Sehr teuer, mit Kunststoff T3; Kosten ×3 je Stufe.",
       kosten: { metall: 300000, silizium: 300000, rohoel: 150000, kunststoff_t3: 100 }, faktor: 3,
       wirkung: { typ: "anzahl", basis: 0, je: 25, ziel: "Einheiten je Titan mit EMP", ziel1: "Einheit je Titan mit EMP", aktiv: true } }
   ];

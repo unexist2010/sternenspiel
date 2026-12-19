@@ -1,5 +1,17 @@
 # Changelog – Sternenspiel
 
+## [0.42.0] – 2026-12-19
+
+### Neu & Verbessert (kombiniertes Desktop- + Mobile-Update)
+- **Neue Hangar- & Stellungs-Bilder (WebP):** Aktualisierte PC-Bilder für Hangar T3, Hangar T5, Verteidigung D1 und D2 inkl. neuer Koordinaten; transparentes Schutzplanen-Overlay (`schiff-plane.webp`); zwei neue nahtlose Quadrat-Bilder für die mobile Gebäudeansicht (Produktion & Anlagen).
+- **Werft & Verteidigung – gesperrte Reiter & Schutzplanen:** Reiter ohne baubare Einheiten sind abgedunkelt mit `🔒` gesperrt (Fallback auf ersten offenen Reiter; im Master-Modus bleibt alles frei). Gesperrte Schiffe und Verteidigungsanlagen werden auf PC und Handy individuell mit einer auf ihre `hit`-Box skalierten Schutzplane verdeckt; ihre Glaskarte zeigt nur Name, `ⓘ` und die fehlenden Voraussetzungen (ohne Preise/Buttons).
+- **Gebäude (PC & Handy):** Auf dem Handy (bis 1023 px) neue Kombi-Ansicht (B+A) mit Reitern `Produktion (8)` und `Anlagen (5)`, nahtlosem Quadrat-Bild, Stufen-Badges und 2-spaltigen Glaskarten (doppelte lange Liste entfällt). Auf dem PC (ab 1024 px) sitzt die Planetenkarte nun in einem sauberen Rahmen mit `max-width`.
+- **Schlanke Listen & Auftragsboxen:** Listenansichten von Gebäude, Forschung, Werft und Verteidigung auf das Wesentliche verschlankt (Details im `ⓘ`); EMP-Werfer trägt nun ein eigenes `EMP`-Badge. Auftragsboxen zeigen im Leerlauf nur den kurzen Statustext und erst bei laufendem Auftrag die freien Warteschlangenplätze. Alle spielersichtbaren OGame-Verweise und internen Versionshinweise entfernt.
+- **Seitenkopf-`ⓘ` & aufgeräumte Überschriften:** Neues `ⓘ` direkt neben der Hauptüberschrift bei Gebäude, Forschung, Werft, Verteidigung und Flotte; doppelte Überschriften bereinigt (`Hangar T1`–`T5`, `Spezial-Hangar`, `Leichte/Schwere/Spezialverteidigung`, `Aktuelle Verteidigungsaufträge`, Raumflughafen `Übersicht` + `Startplätze A–Z`, Rangliste, Startplatz/Hangar). Übersicht (`Details & Spielstand`) und Missionen (`Tutorial`, `Alle Missionen`) am Handy eingeklappt.
+- **Flotte senden (PC & Handy Konzept A):** Am PC 2-Spalten-Kommandozentrale mit Kategorie-Filtern (`Alle`, `Kampf`, `Frachter`, `Spezial`); am Handy 3-teiliges Akkordeon mit inhaltsgroßen Blöcken und fixer Startleiste. Vergangene Expeditionen & Berichte eingeklappt unter `Vergangene Flüge & Berichte`.
+- **Weltraum am Handy:** Kompakte Sektor- und System-Navigation (`◀`/`▶`, Heimat, Flotten-Chip) direkt im Kopf der Sonnensystem-Ansicht.
+- **Tutorial & Kampf-Simulator:** Neuer Tutorial-Schritt `Hilfe & Details (i)` im Kapitel Aufbau; Hinweise zu Forschung/Werft auf das Seitenkopf-`ⓘ` aktualisiert. Kampf-Simulator über `SS.BALANCE.PREMIUM_SIMULATOR: false` aus der UI ausgeblendet (Code für Premium vollständig erhalten).
+
 ## [0.41.1] – 2026-12-19 – Hotfix: ältere Spielstände nie als „beschädigt“ ablehnen
 
 - Laden (lokal und aus der Google-Sicherung) ergänzt fehlende Kernfelder jetzt **vor** der Gültigkeitsprüfung (`zustand.repariere`): Spielstand-Version, `zeit.letzterTick` (aus letztem Speichern/Abgleich), Lager des Hauptplaneten, Planeten-Unterobjekte. Abgelehnt wird nur noch, was gar kein Spielstand ist.

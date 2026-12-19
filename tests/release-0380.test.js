@@ -6,7 +6,7 @@ const path = require("path");
 const { ladeSpiel } = require("./lade-spiel");
 const ROOT = path.join(__dirname, "..");
 const lies = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
-const VERSION = "0.41.1";
+const VERSION = "0.42.0";
 
 test("Version " + VERSION + " überall gleich", () => {
   const SS = ladeSpiel(), html = lies("index.html");
@@ -49,8 +49,8 @@ test("Rohstoff-Bausteine nur auf der Seite „Rohstoffe“, nicht auf Gebäude",
 test("Gebäude: Reihenfolge Karte → Liste → Bauauftrag (Grafik + Retro)", () => {
   const app = lies("js/ui/app.js");
   const geb = app.slice(app.indexOf("  function seiteGebaeude() {"), app.indexOf("/** Horizontale Kartenposition"));
-  assert.match(geb, /var unten = gebaeudeListe\(tab\) \+ [^;]*bauBox\(\);/);
-  assert.ok(geb.indexOf("karte +") > 0);
+  assert.match(geb, /karte \+ gebaeudeListe\(tab\)/);
+  assert.match(geb, /gebaeudeMobil\(tab\) \+ bauBox\(\)/);
   const retro = app.slice(app.indexOf("  function seiteGebaeudeRetro()"), app.indexOf("// Alle übrigen Menüseiten"));
   assert.match(retro, /return tabs \+ liste \+ [^;]*bauBox\(\);/);
   assert.match(app, /uiZustand\.listeOffen\[tab\] === false \? "" : " open"/, "Liste standardmäßig offen");
@@ -73,16 +73,16 @@ test("Startplätze: Bauauftrag ganz unten", () => {
 
 test("Forschung/Werft/Verteidigung: Status-Kästen unter den Listen", () => {
   const app = lies("js/ui/app.js"), fo = app.slice(app.indexOf("  function seiteForschung()"), app.indexOf("// ---------- 0.37.x Retro-Ansicht"));
-  assert.match(fo, /return hinweis \+ gruppen \+ "<div class=\\"zwei-spalten\\">" \+ forschungBox\(\) \+ einrichtung/);
-  assert.match(lies("js/ui/seite-werft.js"), /return leiste \+ hinweis \+ gruppen \+ "<div class=\\"zwei-spalten\\">" \+ auftragBox\(true\) \+ info/);
-  assert.match(lies("js/ui/seite-verteidigung.js"), /return leiste \+ gruppen \+ "<div class=\\"zwei-spalten\\">" \+ auftragBox\(true\) \+ info \+ "<\/div>" \+ waffenTabelle\(\) \+ simulator\(\)/);
+  assert.match(fo, /return hinweis \+ \(stE > 0 \? "" : einrichtung\) \+ gruppen \+ forschungBox\(\)/);
+  assert.match(lies("js/ui/seite-werft.js"), /return leiste \+ hinweis \+ gruppen \+ auftragBox\(true\)/);
+  assert.match(lies("js/ui/seite-verteidigung.js"), /return leiste \+ gruppen \+ auftragBox\(true\) \+ waffenTabelle\(\) \+ sim/);
 });
 
 test("Tutorial: Ziel-IDs bleiben, Texte nennen die neue Lage", () => {
   const SS = ladeSpiel(), T = SS.kern.tutorial, k = T.kapitel();
-  const f = k.forschung.filter((s) => s.fokus === "#forschung-box" || s.fokus === "#einrichtung-box");
-  assert.equal(f.length, 2); f.forEach((s) => assert.match(s.text, /unten/));
-  assert.match(k.werft.find((s) => s.fokus === "#werft-info").text, /unten/);
+  const f = k.forschung.filter((s) => s.fokus === "#forschung-box" || s.fokus === "#seiten-info");
+  assert.equal(f.length, 2);
+  assert.match(k.werft.find((s) => s.fokus === "#seiten-info").text, /ⓘ/);
   assert.match(lies("js/ui/tutorial.js"), /f\.scrollIntoView/);
   const app = lies("js/ui/app.js");
   for (const id of ["forschung-box", "einrichtung-box"]) assert.ok(app.includes('id=\\"' + id + '\\"') || lies("js/ui/app.js").includes(id));

@@ -39,6 +39,8 @@
         text: "Oben siehst du Metall, Silizium, Rohöl und Strom – Bestand und Zuwachs pro Stunde. Fast alles kostet Rohstoffe. Tippe jetzt unten auf „Gebäude“." },
       { seite: "gebaeude/produktion", menue: "gebaeude", titel: "Gebäude · Produktion",
         text: "Hier stehen die Rohstoff-Gebäude: Metall- und Siliziummine, Bohrstation (Rohöl), Solarfarm (Strom) und das Kunststoffwerk. Tippe einen Bauplatz an, um zu bauen. Weiter mit „Anlagen“." },
+      { seite: "gebaeude/produktion", menue: "gebaeude", fokus: "#seiten-info", titel: "Hilfe & Details (i)",
+        text: "Das kleine ⓘ neben der Seitenüberschrift öffnet jederzeit Übersichten und Erklärungen zur aktuellen Seite. Jedes Gebäude, jede Forschung, jedes Schiff und jede Verteidigungsanlage hat außerdem ein eigenes ⓘ für alle Werte, Tabellen und Voraussetzungen." },
       { seite: "gebaeude/anlagen", menue: "gebaeude", tab: "anlagen", titel: "Gebäude · Anlagen",
         text: "Anlagen erzeugen nichts, schalten aber neue Bereiche frei: Forschungseinrichtung, Werft, Verteidigungswerft und Raumflughafen. Es läuft immer ein Bauauftrag je Planet, weitere kannst du einreihen." },
       { seite: "gebaeude/anlagen", menue: "gebaeude", fokus: "#menue-liste a[data-seite=\"forschung\"]", titel: "Forschung (noch gesperrt)", text: HINWEIS_FORSCHUNG,
@@ -50,9 +52,9 @@
     ];
     var forschung = [
       { seite: "forschung", menue: "forschung", fokus: "#forschung-box", titel: "Forschung",
-        text: "Ganz unten auf der Seite siehst du die laufende Forschung und die Warteschlange. Es läuft immer nur eine Forschung gleichzeitig – unabhängig vom Bauauftrag." },
-      { seite: "forschung", menue: "forschung", fokus: "#einrichtung-box", titel: "Forschungseinrichtung",
-        text: "Daneben (ganz unten) steht die Forschungseinrichtung: Jede Stufe verkürzt die Forschungszeit (÷ 1 + Stufe). Während einer Forschung kann sie nicht ausgebaut werden." },
+        text: "Unten auf der Seite siehst du die laufende Forschung und die Warteschlange. Es läuft immer nur eine Forschung gleichzeitig – unabhängig vom Bauauftrag." },
+      { seite: "forschung", menue: "forschung", fokus: "#seiten-info", titel: "Forschungseinrichtung",
+        text: "Über das ⓘ neben der Überschrift „Forschung“ siehst du jederzeit die Details deiner Forschungseinrichtung: Jede Stufe verkürzt die Forschungszeit (÷ 1 + Stufe). Während einer Forschung kann sie nicht ausgebaut werden." },
       { seite: "forschung", menue: "forschung", fokus: "#inhalt [data-gruppe]", titel: "Kategorien",
         text: "Oben sind die Forschungen in Bereiche geteilt: Grundlagen, Waffen & Verteidigung, Antriebe, Flotte & Spionage und Fortgeschritten. Die Zahl rechts zeigt, wie viele davon schon sichtbar sind." },
       { seite: "forschung", menue: "forschung", fokus: "#inhalt .forschung-kachel", titel: "Eine Forschung",
@@ -60,8 +62,8 @@
     ];
     var a1 = SS.kern.bau.startplatzKosten("A", 1);
     var werft = [
-      { seite: "werft", menue: "werft", fokus: "#werft-info", titel: "Deine Werft",
-        text: "Oben stehen deine Schiffe in den Hangars T1–T5 und S: Schiff antippen, Anzahl eingeben und „Bauen“ (die Zahl über dem Schiff ist dein Bestand). Ganz unten zeigt der Kasten „Werft“ deine Stufe: Aufträge laufen nacheinander, jede Werftstufe verkürzt die Bauzeit (÷ 1 + Stufe). Was einem Schiff noch fehlt, steht auf seiner Karte." },
+      { seite: "werft", menue: "werft", fokus: "#seiten-info", titel: "Deine Werft",
+        text: "Oben stehen deine Schiffe in den Hangars T1–T5 und S: Schiff antippen, Anzahl eingeben und „Bauen“ (die Zahl über dem Schiff ist dein Bestand). Über das ⓘ neben „Werft“ siehst du Stufe, Bauzeit-Faktor und Startkapazität. Was einem Schiff noch fehlt, steht auf seiner Karte." },
       { seite: "werft", menue: "werft", titel: "Verteidigung",
         text: "Verteidigungsanlagen wie der Salvenwerfer entstehen in der Verteidigungswerft (Gebäude › Anlagen) und bleiben am Boden. Schiffe dagegen brauchen zum Starten einen Platz – den Raumflughafen." },
       { seite: "gebaeude/raumflughafen", hash: "gebaeude/anlagen/raumflughafen", menue: "gebaeude", titel: "Der Raumflughafen",

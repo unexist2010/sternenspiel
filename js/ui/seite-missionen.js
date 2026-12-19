@@ -34,17 +34,20 @@
       var kopf = "<div class=\"mi-uebersicht\"><div class=\"mi-fortschritt\"><span>" + fertig + " von " + l.length + " Missionen</span><div class=\"balken\"><div style=\"width:" + (fertig / l.length * 100).toFixed(1) + "%\"></div></div></div></div>";
       var T = SS.kern.tutorial; T.sicher(z);
       var FREI_TEXT = { forschung: "ab Forschungseinrichtung Stufe 1", werft: "ab Werft + erstem baubaren Schiff", universum: "ab deinem ersten Raumschiff" };
-      var tutorial = h.box("Tutorial", "<p class=\"hinweis\">Das Tutorial kannst du hier jederzeit erneut abspielen. Neue Kapitel öffnen sich mit deinem Fortschritt.</p><ul class=\"tut-kapitel\">" +
+      var offenAttr = (h.breit && !h.breit()) ? "" : " open";
+      var tutorialInhalt = "<p class=\"hinweis\">Das Tutorial kannst du hier jederzeit erneut abspielen. Neue Kapitel öffnen sich mit deinem Fortschritt.</p><ul class=\"tut-kapitel\">" +
         T.REIHENFOLGE.map(function (k, i) {
           var frei = T.frei(z, k), st = z.tutorial.k[k];
           return "<li data-kapitel=\"" + k + "\" class=\"" + (frei ? "frei" : "gesperrt") + "\"><span class=\"tk-nr\">" + (i + 1) + "</span><span class=\"tk-name\"><b>" + esc(T.NAMEN[k]) + "</b><small>" +
             (frei ? (st === "fertig" ? "✓ abgeschlossen" : k === "forschung" || k === "werft" ? "erscheint beim ersten Besuch der Seite" : "erscheint beim nächsten Spielstart") : "🔒 " + FREI_TEXT[k]) + " · " + T.kapitel()[k].length + " Schritte</small></span>" +
             "<button type=\"button\" class=\"knopf klein\" data-aktion=\"tutorial-start\" data-kapitel=\"" + k + "\"" + (frei ? "" : " disabled") + ">▶ Abspielen</button></li>";
-        }).join("") + "</ul>", "", " id=\"tutorial-box\"");
+        }).join("") + "</ul>";
+      var tutorial = "<details class=\"box mi-klapp\" id=\"tutorial-box\"" + offenAttr + "><summary class=\"box-kopf\"><span>Tutorial</span><span class=\"box-zahl\">" + T.REIHENFOLGE.length + "</span></summary><div class=\"box-inhalt\">" + tutorialInhalt + "</div></details>";
       var aktuell = akt ? "<ul class=\"mi-liste\">" + karte(akt, true) + "</ul>" : "<p class=\"mi-alle\">🎉 Alle Missionen erfüllt – das Reich steht. Weitere Missionen folgen.</p>";
-      return "<div class=\"missionen-seite\">" + kopf + h.box("Aktuelle Mission", aktuell, "", " id=\"mission-aktuell\"") + tutorial +
-        h.box("Alle Missionen", "<p class=\"hinweis\">Die Missionen bauen aufeinander auf – immer ist genau eine aktiv. Jede Belohnung ist ein kleines Rohstoffpaket.</p><ol class=\"mi-liste\">" +
-          l.map(function (e) { return karte(e, false); }).join("") + "</ol>", "", " id=\"mission-liste\"") + "</div>";
+      var alleInhalt = "<p class=\"hinweis\">Die Missionen bauen aufeinander auf – immer ist genau eine aktiv. Jede Belohnung ist ein kleines Rohstoffpaket.</p><ol class=\"mi-liste\">" +
+        l.map(function (e) { return karte(e, false); }).join("") + "</ol>";
+      var alle = "<details class=\"box mi-klapp\" id=\"mission-liste\"" + offenAttr + "><summary class=\"box-kopf\"><span>Alle Missionen</span><span class=\"box-zahl\">" + fertig + "/" + l.length + "</span></summary><div class=\"box-inhalt\">" + alleInhalt + "</div></details>";
+      return "<div class=\"missionen-seite\">" + kopf + h.box("Aktuelle Mission", aktuell, "", " id=\"mission-aktuell\"") + tutorial + alle + "</div>";
     }
     return { seite: seite };
   };

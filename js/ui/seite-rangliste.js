@@ -19,7 +19,7 @@
       }).join("");
       var tab = "<div class=\"tabelle-huelle\"><table class=\"tabelle rl-tabelle\" id=\"rl-tabelle\"><thead><tr><th class=\"z\">Platz</th><th>Name</th><th>Art</th><th>Heimat</th><th class=\"z\">Punkte</th></tr></thead><tbody>" + zeilen + "</tbody></table></div>" +
         "<p class=\"hinweis\">Klick auf einen Eintrag öffnet sein Sonnensystem im Weltraum.</p>";
-      return h.box("Rangliste", tabs + tab, "", " id=\"rl-box\"");
+      return "<section class=\"box\" id=\"rl-box\"><div class=\"box-inhalt\">" + tabs + tab + "</div></section>";
     }
     return { seite: seite };
   };

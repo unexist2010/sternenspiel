@@ -6,7 +6,7 @@ const path = require("path");
 const { ladeSpiel } = require("./lade-spiel");
 const ROOT = path.join(__dirname, "..");
 const lies = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
-const VERSION = "0.41.1";
+const VERSION = "0.42.0";
 const D0 = Date.UTC(2026, 11, 13, 0, 0, 0), TAG = 86400000, T0 = D0 + 12 * 3600000;
 const J = (o) => JSON.parse(JSON.stringify(o));
 const sum = (o) => Object.values(o || {}).reduce((s, n) => s + n, 0);
