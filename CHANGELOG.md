@@ -1,5 +1,12 @@
 # Changelog – Sternenspiel
 
+## [0.43.0] – 2026-12-20
+
+### Neu & Verbessert
+- **Neue Desktop-Planetenkarte Produktion (v5):** Neue Basiskarte mit natürlichen Schotterstraßen und alle 8 Produktionsgebäude in 5 Ausbauzuständen (Leer, Baustelle, Klein, Mittel, Groß) – nahtlos ohne Pad-Overlays.
+- **Neue Desktop-Planetenkarte Anlagen (v3):** Forschungseinrichtung, Geologiestation, Werft, Verteidigungswerft und Raumflughafen mit 5 Ausbauzuständen; neuer Raumflughafen (Klein → Fels-Hangar B2 → Tiefstart-Anlage B3), der mit den Startplatz-Stufen wächst.
+- **Zuordnung:** 0 = Leer, im Bau = Baustelle, Stufe 1–3 = Klein, 4–7 = Mittel, ab 8 = Groß (Produktion & Anlagen einheitlich).
+
 ## [0.42.1] – 2026-12-19
 
 ### Neu & Verbessert

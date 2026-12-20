@@ -22,14 +22,14 @@ function helfer(SS, z) {
   };
 }
 
-test("Version 0.42.1 überall konsistent + PREMIUM_SIMULATOR false", () => {
+test("Version 0.43.0 überall konsistent + PREMIUM_SIMULATOR false", () => {
   const SS = ladeSpiel();
-  assert.equal(SS.VERSION, "0.42.1");
+  assert.equal(SS.VERSION, "0.43.0");
   assert.equal(SS.BALANCE.PREMIUM_SIMULATOR, false);
-  assert.equal(JSON.parse(lies("package.json")).version, "0.42.1");
+  assert.equal(JSON.parse(lies("package.json")).version, "0.43.0");
   const idx = lies("index.html");
-  assert.match(idx, /data-version="0\.42\.1"/);
-  assert.match(idx, /id="version-anzeige">0\.42\.1</);
+  assert.match(idx, /data-version="0\.43\.0"/);
+  assert.match(idx, /id="version-anzeige">0\.43\.0</);
   assert.match(lies("CHANGELOG.md"), /^## \[0\.42\.1\]/m);
 });
 

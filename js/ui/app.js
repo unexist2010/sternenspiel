@@ -764,8 +764,8 @@
     return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m + ":" + (x < 10 ? "0" : "") + x;
   }
   function karteInfo(tab) {
-    var p = hp(), Bau = SS.kern.bau, info = { stufen: {}, gesperrt: {} };
-    KARTE.ids(tab).forEach(function (id) { var d = D.gebaeudeNachId(id); info.stufen[id] = p.gebaeude[id] || 0; if (d && Bau.gebaeudeSperre(zustand, d)) info.gesperrt[id] = true; });
+    var p = hp(), Bau = SS.kern.bau, a = p.bauauftrag, info = { stufen: {}, gesperrt: {}, imBau: {} };
+    KARTE.ids(tab).forEach(function (id) { var d = D.gebaeudeNachId(id); info.stufen[id] = p.gebaeude[id] || 0; if (d && Bau.gebaeudeSperre(zustand, d)) info.gesperrt[id] = true; if (a && a.art === "gebaeude" && a.id === id) info.imBau[id] = true; });
     var liste = p.startplaetze || [], naechster = liste.filter(function (s) { return s.stufe === 0; })[0];
     info.startplaetze = { liste: liste, naechster: naechster ? naechster.buchstabe : null, naechsterFrei: naechster ? Bau.startplatzStatus(zustand, p, naechster.buchstabe).frei : false };
     return info;

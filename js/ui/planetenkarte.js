@@ -275,8 +275,10 @@
     if (t >= 4) Z.schornstein(-34, 20, 4, 30, basis, akzent);
   }
 
-  /** Wuchsstufe aus der Gebäudestufe: 0 = nicht gebaut, 1: 1–4, 2: 5–9, 3: 10–14, 4: ab 15. */
+  /** Wuchsstufe aus der Gebäudestufe (Anlagen/SVG): 0 = nicht gebaut, 1: 1–4, 2: 5–9, 3: 10–14, 4: ab 15. */
   function wuchs(n) { return n <= 0 ? 0 : n < 5 ? 1 : n < 10 ? 2 : n < 15 ? 3 : 4; }
+  /** 5-Stufen-Zuordnung Produktion (v5): 0 = Leer, 1 = Baustelle (0→1 im Bau), 2 = Klein (1–3), 3 = Mittel (4–7), 4 = Groß (8+). */
+  function wuchsProduktion(n, imBau) { return n <= 0 ? (imBau ? 1 : 0) : n <= 3 ? 2 : n <= 7 ? 3 : 4; }
   var SKALA = [0, 1.08, 1.22, 1.36, 1.5];
 
   // ---------- Bauplatz ----------
@@ -547,15 +549,21 @@
     var svg = "<svg class=\"kp-svg kp-bitmap kp-szene" + (HD ? " kp-hd" : "") + "\" viewBox=\"0 0 " + BB + " " + BH + "\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Planetenkarte " + (tab === "anlagen" ? "Anlagen" : "Produktion") + "\">";
     svg += img("bg-" + tab, [0, 0, BB, BH], "kp-hintergrund");
     LAYOUT[tab].forEach(function (pl) {
-      var e = daten[pl.id], n = (info.stufen && info.stufen[pl.id]) || 0, t = wuchs(n), gesperrt = !!(info.gesperrt && info.gesperrt[pl.id]);
+      var e = daten[pl.id], n = (info.stufen && info.stufen[pl.id]) || 0, imBau = !!(info.imBau && info.imBau[pl.id]);
+      var eff = n;
+      if (pl.gross && n > 0 && info.startplaetze && info.startplaetze.liste) {
+        var spSum = info.startplaetze.liste.reduce(function (a, x) { return a + (x.stufe || 0); }, 0);
+        eff = Math.max(n, spSum);
+      }
+      var t = wuchsProduktion(eff, imBau), gesperrt = !!(info.gesperrt && info.gesperrt[pl.id]);
       var inhalt, r;
       if (t === 0) {
         r = e.pad;
-        inhalt = img("pad-" + pl.id, e.pad, "kp-pad leer") + (gesperrt ? markeSchloss(pl.cx, pl.cy) : "");
+        inhalt = (e.ohnePad ? "" : img("pad-" + pl.id, e.pad, "kp-pad leer")) + (gesperrt ? markeSchloss(pl.cx, pl.cy) : "");
       } else {
         var st = e.stufen[t]; r = st.inhalt;
         inhalt = img(pl.id + "-" + t, st.bild, "kp-tile kp-gebaeude");
-        if (pl.gross) inhalt += startplatzMarken(e, t, info.startplaetze);
+        if (pl.gross && t >= 2) inhalt += startplatzMarken(e, t, info.startplaetze);
       }
       // Klickfläche: sichtbarer Inhalt (bzw. Pad), leicht vergrößert
       var x0 = r[0] - 6, y0 = r[1] - 6, w = r[2] + 12, h = r[3] + 12;
@@ -573,8 +581,8 @@
   }
 
   SS.ui.planetenkarte = {
-    szene: szene, szeneSvg: szeneSvg, szeneBild: szeneBild, wuchs: wuchs, LAYOUT: LAYOUT, BREITE: BB, HOEHE: BH, nurSvg: false,
-    bilder: function () { var l = ["bg-produktion", "bg-anlagen"]; ["produktion", "anlagen"].forEach(function (tab) { LAYOUT[tab].forEach(function (p) { l.push("pad-" + p.id); for (var i = 1; i <= 4; i++) l.push(p.id + "-" + i); }); }); return l.map(function (n) { return bild(n); }).concat(l.map(function (n) { return bild(n, true); })); },
+    szene: szene, szeneSvg: szeneSvg, szeneBild: szeneBild, wuchs: wuchs, wuchsProduktion: wuchsProduktion, LAYOUT: LAYOUT, BREITE: BB, HOEHE: BH, nurSvg: false,
+    bilder: function () { var l = ["bg-produktion", "bg-anlagen"]; ["produktion", "anlagen"].forEach(function (tab) { LAYOUT[tab].forEach(function (p) { if (!(SZ[tab] && SZ[tab][p.id] && SZ[tab][p.id].ohnePad)) l.push("pad-" + p.id); for (var i = 1; i <= 4; i++) l.push(p.id + "-" + i); }); }); return l.map(function (n) { return bild(n); }).concat(l.map(function (n) { return bild(n, true); })); },
     hdAktiv: hdAktiv,
     tabVon: function (id) { return LAYOUT.anlagen.some(function (p) { return p.id === id; }) ? "anlagen" : LAYOUT.produktion.some(function (p) { return p.id === id; }) ? "produktion" : null; },
     ids: function (tab) { return (LAYOUT[tab] || []).map(function (p) { return p.id; }); }

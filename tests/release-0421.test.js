@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, "..");
 
 test("0.42.1: Version & alle 34 individuellen Schutzplanen-Assets vorhanden", () => {
   const SS = ladeSpiel();
-  assert.equal(SS.VERSION, "0.42.1");
+  assert.equal(SS.VERSION, "0.43.0");
   assert.equal(typeof SS.DATEN.planeBild, "function");
 
   const alle = [];

@@ -27,7 +27,7 @@ function einlegen(z) {
   return { sp, id };
 }
 
-test("Version 0.42.1", () => { assert.equal(SS.VERSION, "0.42.1"); });
+test("Version 0.43.0", () => { assert.equal(SS.VERSION, "0.43.0"); });
 
 test("0.40.0-Stand lädt über profile/speicher, Werte bleiben, neue Felder ergänzt", () => {
   const alt = stand040(), { sp, id } = einlegen(alt);
